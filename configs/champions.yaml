@@ -1,0 +1,195 @@
+# Champion table v1 (Claude's estimates 2026-12-21, for Raphi to correct). Not yet used by the sim.
+# Scale 1-5 unless noted; 3 = average. Values are relative to the champion's role peers where that matters.
+#   tf    fight damage / impact in teamfights, WITHOUT crowd control (CC has its own value since the comp rules)
+#   du    duel / skirmish strength (1v1, 2v2, lane trades)
+#   ga    gold scaling (1 = early game, 5 = hypercarry)
+#   wc    waveclear
+#   eng   engage / gap close (starts fights, catches)
+#   dis   disengage / escape (dashes, shields, peel for itself)
+#   dur   durability (tanks 5)
+#   reach access to the enemy backline (assassins, divers)
+#   var   how random its fights are (skillshot / outplay heavy 5, point-and-click 1)
+#   poke  ranged chip damage
+#   ap    share of magic damage 0-1 (0 = full AD)
+#   cc    crowd control brought into fights
+#   ccv   how much its fighting suffers when crowd-controlled (immobile melee carries 5, tanks 1)
+#   burst damage timing: 5 front-loaded (Zed, Syndra), 1 ramping DPS that shreds tanks (Vayne, Kog'Maw)
+#   range attack range: 1 melee, 5 artillery (Xerath, Caitlyn)
+#   sus   self-sustain: regen out of fights, shrugs off poke (1 = none, Vladimir/Aatrox/Mundo 5)
+#   ench  enchanter power: shields / heals / speed for allies in the same fight (1 = none, Lulu/Soraka 5)
+# sus missing = 1.
+# Values may be decimals (e.g. 3.5).
+# roles: every role the champion is drafted in (the first is the main one).
+champions:
+  - {name: "Aatrox",       roles: [top],              tf: 4, du: 4, ga: 3, wc: 3, eng: 3, dis: 2, dur: 3, reach: 3, var: 4, poke: 2, ap: 0.0, cc: 3, ccv: 3, burst: 3, range: 1.5, sus: 5}
+  - {name: "Ahri",         roles: [mid],              tf: 3, du: 3, ga: 3, wc: 4, eng: 3, dis: 5, dur: 2, reach: 4, var: 4, poke: 3, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 3.5, sus: 2}
+  - {name: "Akali",        roles: [mid, top],         tf: 3, du: 4, ga: 3, wc: 3, eng: 3, dis: 5, dur: 2, reach: 5, var: 4, poke: 2, ap: 0.9, cc: 1, ccv: 3, burst: 4.5, range: 1, sus: 2}
+  - {name: "Akshan",       roles: [mid, top],         tf: 3, du: 4, ga: 3, wc: 3, eng: 2, dis: 4, dur: 2, reach: 3, var: 3, poke: 3, ap: 0.1, cc: 1, ccv: 4, burst: 3, range: 3}
+  - {name: "Alistar",      roles: [support],          tf: 1, du: 2, ga: 2, wc: 1, eng: 5, dis: 2, dur: 5, reach: 4, var: 2, poke: 1, ap: 0.6, cc: 5, ccv: 1, burst: 3, range: 1, ench: 1.5, sus: 2.5}
+  - {name: "Ambessa",      roles: [top, jungle],      tf: 3, du: 4, ga: 3, wc: 3, eng: 4, dis: 3, dur: 3, reach: 4, var: 3, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 3.5, range: 1.5, sus: 2.5}
+  - {name: "Amumu",        roles: [jungle, support],  tf: 3, du: 2, ga: 2, wc: 4, eng: 5, dis: 1, dur: 4, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 5, ccv: 2, burst: 3, range: 1}
+  - {name: "Anivia",       roles: [mid],              tf: 4, du: 3, ga: 4, wc: 5, eng: 1, dis: 3, dur: 2, reach: 1, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 4, burst: 2.5, range: 4}
+  - {name: "Annie",        roles: [mid, support],     tf: 4, du: 3, ga: 2, wc: 4, eng: 4, dis: 1, dur: 2, reach: 3, var: 2, poke: 2, ap: 1.0, cc: 4, ccv: 4, burst: 5, range: 3.5, ench: 1.5}
+  - {name: "Aphelios",     roles: [adc],              tf: 5, du: 3, ga: 5, wc: 4, eng: 1, dis: 1, dur: 1, reach: 1, var: 3, poke: 3, ap: 0.0, cc: 2, ccv: 5, burst: 2.5, range: 4, sus: 2.5}
+  - {name: "Ashe",         roles: [adc, support],     tf: 3, du: 2, ga: 3, wc: 3, eng: 3, dis: 2, dur: 1, reach: 1, var: 3, poke: 3, ap: 0.0, cc: 4, ccv: 4, burst: 2, range: 4}
+  - {name: "Aurelion Sol", roles: [mid],              tf: 5, du: 2, ga: 5, wc: 5, eng: 2, dis: 2, dur: 2, reach: 2, var: 3, poke: 4, ap: 1.0, cc: 3, ccv: 4, burst: 2, range: 4}
+  - {name: "Aurora",       roles: [mid, top],         tf: 3, du: 3, ga: 3, wc: 4, eng: 2, dis: 4, dur: 2, reach: 3, var: 4, poke: 3, ap: 1.0, cc: 3, ccv: 3, burst: 3.5, range: 3.5}
+  - {name: "Azir",         roles: [mid],              tf: 4, du: 3, ga: 5, wc: 4, eng: 3, dis: 3, dur: 2, reach: 2, var: 4, poke: 4, ap: 1.0, cc: 3, ccv: 4, burst: 2, range: 4}
+  - {name: "Bard",         roles: [support],          tf: 2, du: 2, ga: 2, wc: 1, eng: 3, dis: 4, dur: 2, reach: 3, var: 5, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 3, range: 3.5, ench: 2.5}
+  - {name: "Bel'Veth",     roles: [jungle],           tf: 3, du: 5, ga: 4, wc: 4, eng: 3, dis: 3, dur: 3, reach: 3, var: 3, poke: 1, ap: 0.1, cc: 2, ccv: 4, burst: 1.5, range: 1, sus: 4}
+  - {name: "Blitzcrank",   roles: [support],          tf: 1, du: 2, ga: 1, wc: 1, eng: 5, dis: 1, dur: 4, reach: 5, var: 5, poke: 1, ap: 1.0, cc: 5, ccv: 2, burst: 3.5, range: 1}
+  - {name: "Brand",        roles: [support, mid],     tf: 4, du: 3, ga: 2, wc: 5, eng: 1, dis: 1, dur: 1, reach: 1, var: 4, poke: 4, ap: 1.0, cc: 2, ccv: 4, burst: 3.5, range: 4}
+  - {name: "Braum",        roles: [support],          tf: 1, du: 2, ga: 2, wc: 1, eng: 3, dis: 4, dur: 5, reach: 2, var: 2, poke: 1, ap: 0.5, cc: 4, ccv: 1, burst: 2.5, range: 1, ench: 2.5}
+  - {name: "Briar",        roles: [jungle],           tf: 3, du: 4, ga: 2, wc: 4, eng: 5, dis: 1, dur: 3, reach: 5, var: 3, poke: 1, ap: 0.0, cc: 3, ccv: 4, burst: 2, range: 1, sus: 5}
+  - {name: "Caitlyn",      roles: [adc],              tf: 3, du: 3, ga: 3, wc: 4, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 5, ap: 0.0, cc: 2, ccv: 4, burst: 2.5, range: 5}
+  - {name: "Camille",      roles: [top],              tf: 3, du: 5, ga: 4, wc: 2, eng: 4, dis: 3, dur: 3, reach: 5, var: 3, poke: 1, ap: 0.1, cc: 3, ccv: 3, burst: 3.5, range: 1, sus: 2}
+  - {name: "Cassiopeia",   roles: [mid, top],         tf: 4, du: 4, ga: 4, wc: 4, eng: 2, dis: 1, dur: 2, reach: 2, var: 3, poke: 3, ap: 1.0, cc: 4, ccv: 4, burst: 1.5, range: 3.5}
+  - {name: "Cho'Gath",     roles: [top, mid],         tf: 2, du: 3, ga: 3, wc: 3, eng: 3, dis: 1, dur: 5, reach: 2, var: 3, poke: 2, ap: 0.9, cc: 4, ccv: 1, burst: 3.5, range: 2, sus: 3}
+  - {name: "Corki",        roles: [mid],              tf: 4, du: 3, ga: 4, wc: 4, eng: 2, dis: 3, dur: 2, reach: 3, var: 3, poke: 5, ap: 0.6, cc: 1, ccv: 4, burst: 3, range: 4}
+  - {name: "Darius",       roles: [top],              tf: 4, du: 5, ga: 2, wc: 3, eng: 3, dis: 1, dur: 4, reach: 2, var: 2, poke: 1, ap: 0.0, cc: 3, ccv: 4, burst: 3, range: 1, sus: 3}
+  - {name: "Diana",        roles: [jungle, mid],      tf: 4, du: 3, ga: 3, wc: 4, eng: 4, dis: 2, dur: 3, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 4, ccv: 3, burst: 4.5, range: 1, sus: 2}
+  - {name: "Dr. Mundo",    roles: [top, jungle],      tf: 2, du: 4, ga: 4, wc: 3, eng: 2, dis: 2, dur: 5, reach: 2, var: 2, poke: 2, ap: 0.3, cc: 2, ccv: 2, burst: 1.5, range: 1.5, sus: 5}
+  - {name: "Draven",       roles: [adc],              tf: 4, du: 5, ga: 3, wc: 3, eng: 1, dis: 2, dur: 1, reach: 1, var: 5, poke: 2, ap: 0.0, cc: 2, ccv: 5, burst: 3.5, range: 3.5, sus: 2}
+  - {name: "Ekko",         roles: [jungle, mid],      tf: 3, du: 4, ga: 3, wc: 4, eng: 3, dis: 4, dur: 2, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 2}
+  - {name: "Elise",        roles: [jungle],           tf: 3, du: 4, ga: 1, wc: 3, eng: 4, dis: 3, dur: 2, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 3, sus: 2}
+  - {name: "Evelynn",      roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 3, eng: 3, dis: 4, dur: 1, reach: 5, var: 3, poke: 1, ap: 1.0, cc: 2, ccv: 4, burst: 5, range: 1}
+  - {name: "Ezreal",       roles: [adc],              tf: 3, du: 3, ga: 3, wc: 3, eng: 1, dis: 5, dur: 1, reach: 1, var: 4, poke: 5, ap: 0.3, cc: 1, ccv: 3, burst: 3, range: 4.5}
+  - {name: "Fiddlesticks", roles: [jungle],           tf: 5, du: 2, ga: 3, wc: 4, eng: 4, dis: 1, dur: 2, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 4, ccv: 5, burst: 3.5, range: 3, sus: 3}
+  - {name: "Fiora",        roles: [top],              tf: 2, du: 5, ga: 4, wc: 3, eng: 3, dis: 4, dur: 3, reach: 3, var: 2, poke: 2, ap: 0.0, cc: 2, ccv: 3, burst: 1.5, range: 1, sus: 4}
+  - {name: "Fizz",         roles: [mid],              tf: 3, du: 4, ga: 3, wc: 3, eng: 4, dis: 5, dur: 2, reach: 5, var: 4, poke: 1, ap: 1.0, cc: 2, ccv: 3, burst: 4.5, range: 1}
+  - {name: "Galio",        roles: [mid, support],     tf: 2, du: 3, ga: 3, wc: 4, eng: 4, dis: 2, dur: 4, reach: 3, var: 3, poke: 2, ap: 1.0, cc: 5, ccv: 2, burst: 3, range: 2, ench: 1.5}
+  - {name: "Gangplank",    roles: [top, mid],         tf: 4, du: 4, ga: 5, wc: 4, eng: 1, dis: 2, dur: 2, reach: 2, var: 5, poke: 4, ap: 0.0, cc: 2, ccv: 4, burst: 4, range: 3}
+  - {name: "Garen",        roles: [top],              tf: 3, du: 4, ga: 2, wc: 3, eng: 3, dis: 2, dur: 4, reach: 3, var: 1, poke: 1, ap: 0.0, cc: 2, ccv: 2, burst: 4, range: 1, sus: 4}
+  - {name: "Gnar",         roles: [top],              tf: 3, du: 3, ga: 3, wc: 3, eng: 3, dis: 4, dur: 4, reach: 2, var: 4, poke: 4, ap: 0.0, cc: 4, ccv: 2, burst: 3, range: 3}
+  - {name: "Gragas",       roles: [jungle, top, support], tf: 3, du: 3, ga: 2, wc: 4, eng: 4, dis: 3, dur: 4, reach: 3, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 2, burst: 4, range: 2.5, sus: 3}
+  - {name: "Graves",       roles: [jungle],           tf: 4, du: 5, ga: 3, wc: 5, eng: 2, dis: 3, dur: 3, reach: 2, var: 3, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 3.5, range: 2.5, sus: 2}
+  - {name: "Gwen",         roles: [top, jungle],      tf: 4, du: 4, ga: 4, wc: 3, eng: 3, dis: 3, dur: 3, reach: 3, var: 3, poke: 1, ap: 1.0, cc: 1, ccv: 3, burst: 1.5, range: 1.5, sus: 3}
+  - {name: "Hecarim",      roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 5, eng: 5, dis: 3, dur: 4, reach: 4, var: 2, poke: 1, ap: 0.0, cc: 4, ccv: 3, burst: 3.5, range: 1, sus: 3}
+  - {name: "Heimerdinger", roles: [mid, top, support], tf: 3, du: 3, ga: 2, wc: 5, eng: 1, dis: 1, dur: 2, reach: 1, var: 3, poke: 4, ap: 1.0, cc: 3, ccv: 4, burst: 3, range: 3.5}
+  - {name: "Hwei",         roles: [mid, support],     tf: 4, du: 2, ga: 4, wc: 5, eng: 2, dis: 2, dur: 1, reach: 1, var: 4, poke: 5, ap: 1.0, cc: 4, ccv: 4, burst: 3.5, range: 4.5, ench: 1.5}
+  - {name: "Illaoi",       roles: [top],              tf: 4, du: 5, ga: 3, wc: 4, eng: 1, dis: 1, dur: 4, reach: 1, var: 4, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 2.5, range: 1.5, sus: 4}
+  - {name: "Irelia",       roles: [top, mid],         tf: 3, du: 5, ga: 3, wc: 3, eng: 4, dis: 4, dur: 3, reach: 4, var: 4, poke: 1, ap: 0.0, cc: 3, ccv: 4, burst: 3, range: 1, sus: 3}
+  - {name: "Ivern",        roles: [jungle],           tf: 2, du: 1, ga: 2, wc: 3, eng: 2, dis: 4, dur: 2, reach: 2, var: 3, poke: 1, ap: 1.0, cc: 3, ccv: 2, burst: 2, range: 3, ench: 4.5, sus: 2}
+  - {name: "Janna",        roles: [support],          tf: 1, du: 2, ga: 2, wc: 1, eng: 1, dis: 5, dur: 1, reach: 1, var: 3, poke: 2, ap: 1.0, cc: 4, ccv: 3, burst: 1.5, range: 3.5, ench: 4.5}
+  - {name: "Jarvan IV",    roles: [jungle, top],      tf: 3, du: 3, ga: 2, wc: 3, eng: 5, dis: 3, dur: 4, reach: 4, var: 3, poke: 1, ap: 0.0, cc: 5, ccv: 2, burst: 3, range: 1.5}
+  - {name: "Jax",          roles: [top, jungle],      tf: 3, du: 5, ga: 5, wc: 3, eng: 4, dis: 3, dur: 3, reach: 3, var: 2, poke: 1, ap: 0.3, cc: 3, ccv: 3, burst: 2, range: 1, sus: 2}
+  - {name: "Jayce",        roles: [top, mid],         tf: 3, du: 4, ga: 2, wc: 4, eng: 2, dis: 3, dur: 2, reach: 2, var: 4, poke: 5, ap: 0.0, cc: 2, ccv: 3, burst: 4, range: 4.5}
+  - {name: "Jhin",         roles: [adc],              tf: 4, du: 3, ga: 3, wc: 3, eng: 1, dis: 1, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.0, cc: 3, ccv: 4, burst: 3.5, range: 4.5}
+  - {name: "Jinx",         roles: [adc],              tf: 5, du: 2, ga: 5, wc: 4, eng: 1, dis: 2, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.0, cc: 2, ccv: 5, burst: 2, range: 4}
+  - {name: "K'Sante",      roles: [top],              tf: 2, du: 4, ga: 3, wc: 2, eng: 4, dis: 3, dur: 5, reach: 3, var: 2, poke: 1, ap: 0.1, cc: 5, ccv: 1, burst: 2.5, range: 1.5, sus: 1.5}
+  - {name: "Kai'Sa",       roles: [adc],              tf: 4, du: 3, ga: 4, wc: 3, eng: 3, dis: 4, dur: 2, reach: 4, var: 3, poke: 3, ap: 0.4, cc: 1, ccv: 4, burst: 3.5, range: 3.5}
+  - {name: "Kalista",      roles: [adc],              tf: 3, du: 4, ga: 2, wc: 3, eng: 3, dis: 4, dur: 1, reach: 2, var: 3, poke: 2, ap: 0.0, cc: 3, ccv: 4, burst: 2.5, range: 3.5, sus: 2}
+  - {name: "Karma",        roles: [support, mid],     tf: 2, du: 3, ga: 2, wc: 4, eng: 2, dis: 4, dur: 2, reach: 1, var: 3, poke: 4, ap: 1.0, cc: 2, ccv: 3, burst: 3, range: 3.5, ench: 3.5, sus: 2}
+  - {name: "Karthus",      roles: [jungle, mid],      tf: 5, du: 2, ga: 4, wc: 5, eng: 1, dis: 1, dur: 1, reach: 1, var: 3, poke: 3, ap: 1.0, cc: 2, ccv: 3, burst: 2, range: 4}
+  - {name: "Kassadin",     roles: [mid],              tf: 3, du: 3, ga: 5, wc: 3, eng: 4, dis: 5, dur: 2, reach: 5, var: 3, poke: 1, ap: 1.0, cc: 1, ccv: 3, burst: 4, range: 1.5}
+  - {name: "Katarina",     roles: [mid],              tf: 4, du: 3, ga: 4, wc: 4, eng: 3, dis: 5, dur: 1, reach: 5, var: 4, poke: 1, ap: 0.8, cc: 1, ccv: 5, burst: 4.5, range: 1, sus: 2}
+  - {name: "Kayle",        roles: [top, mid],         tf: 5, du: 3, ga: 5, wc: 4, eng: 1, dis: 2, dur: 2, reach: 1, var: 2, poke: 3, ap: 0.7, cc: 1, ccv: 4, burst: 1.5, range: 3.5, ench: 2}
+  - {name: "Kayn",         roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 4, eng: 3, dis: 4, dur: 3, reach: 5, var: 3, poke: 1, ap: 0.0, cc: 2, ccv: 3, burst: 3.5, range: 1, sus: 3.5}
+  - {name: "Kennen",       roles: [top, mid],         tf: 4, du: 3, ga: 2, wc: 3, eng: 4, dis: 3, dur: 2, reach: 3, var: 3, poke: 4, ap: 1.0, cc: 5, ccv: 3, burst: 3.5, range: 3}
+  - {name: "Kha'Zix",      roles: [jungle],           tf: 3, du: 5, ga: 3, wc: 3, eng: 3, dis: 4, dur: 1, reach: 5, var: 3, poke: 1, ap: 0.0, cc: 1, ccv: 4, burst: 5, range: 1}
+  - {name: "Kindred",      roles: [jungle],           tf: 4, du: 4, ga: 4, wc: 3, eng: 2, dis: 4, dur: 1, reach: 2, var: 3, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 2, range: 3.5, ench: 2, sus: 2}
+  - {name: "Kled",         roles: [top],              tf: 3, du: 5, ga: 2, wc: 3, eng: 5, dis: 2, dur: 3, reach: 4, var: 4, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 3, range: 1, sus: 2}
+  - {name: "Kog'Maw",      roles: [adc],              tf: 5, du: 2, ga: 5, wc: 4, eng: 1, dis: 1, dur: 1, reach: 1, var: 2, poke: 4, ap: 0.4, cc: 1, ccv: 5, burst: 1, range: 4}
+  - {name: "LeBlanc",      roles: [mid],              tf: 3, du: 4, ga: 2, wc: 3, eng: 3, dis: 5, dur: 1, reach: 5, var: 4, poke: 3, ap: 1.0, cc: 2, ccv: 4, burst: 5, range: 3.5}
+  - {name: "Lee Sin",      roles: [jungle],           tf: 3, du: 4, ga: 1, wc: 3, eng: 4, dis: 4, dur: 3, reach: 5, var: 5, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 2}
+  - {name: "Leona",        roles: [support],          tf: 2, du: 3, ga: 2, wc: 1, eng: 5, dis: 1, dur: 5, reach: 4, var: 2, poke: 1, ap: 0.6, cc: 5, ccv: 1, burst: 3, range: 1}
+  - {name: "Lillia",       roles: [jungle],           tf: 4, du: 3, ga: 3, wc: 5, eng: 2, dis: 4, dur: 2, reach: 2, var: 3, poke: 2, ap: 1.0, cc: 4, ccv: 3, burst: 2, range: 2, sus: 2}
+  - {name: "Lissandra",    roles: [mid],              tf: 3, du: 3, ga: 3, wc: 4, eng: 4, dis: 3, dur: 3, reach: 3, var: 2, poke: 2, ap: 1.0, cc: 5, ccv: 3, burst: 3.5, range: 3}
+  - {name: "Lucian",       roles: [adc, mid],         tf: 3, du: 4, ga: 2, wc: 3, eng: 2, dis: 4, dur: 1, reach: 2, var: 3, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 3.5, range: 3}
+  - {name: "Lulu",         roles: [support],          tf: 1, du: 2, ga: 3, wc: 1, eng: 1, dis: 4, dur: 2, reach: 1, var: 2, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 2, range: 3.5, ench: 5}
+  - {name: "Lux",          roles: [support, mid],     tf: 4, du: 2, ga: 3, wc: 4, eng: 2, dis: 2, dur: 1, reach: 1, var: 4, poke: 5, ap: 1.0, cc: 3, ccv: 4, burst: 4.5, range: 5, ench: 2}
+  - {name: "Malphite",     roles: [top, support],     tf: 3, du: 3, ga: 3, wc: 3, eng: 5, dis: 1, dur: 5, reach: 4, var: 2, poke: 2, ap: 0.7, cc: 5, ccv: 1, burst: 4, range: 1.5}
+  - {name: "Malzahar",     roles: [mid],              tf: 3, du: 3, ga: 3, wc: 5, eng: 2, dis: 1, dur: 2, reach: 2, var: 2, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 2.5, range: 3.5}
+  - {name: "Maokai",       roles: [support, top, jungle], tf: 2, du: 2, ga: 2, wc: 3, eng: 4, dis: 2, dur: 5, reach: 3, var: 3, poke: 2, ap: 1.0, cc: 5, ccv: 1, burst: 2.5, range: 2, sus: 3}
+  - {name: "Master Yi",    roles: [jungle],           tf: 4, du: 5, ga: 5, wc: 4, eng: 3, dis: 3, dur: 2, reach: 4, var: 2, poke: 1, ap: 0.1, cc: 1, ccv: 5, burst: 1.5, range: 1, sus: 4}
+  - {name: "Mel",          roles: [mid, support],     tf: 4, du: 3, ga: 4, wc: 4, eng: 2, dis: 3, dur: 2, reach: 1, var: 4, poke: 4, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 4}
+  - {name: "Milio",        roles: [support],          tf: 1, du: 2, ga: 3, wc: 1, eng: 1, dis: 3, dur: 2, reach: 1, var: 2, poke: 2, ap: 1.0, cc: 2, ccv: 3, burst: 1.5, range: 3.5, ench: 5, sus: 2}
+  - {name: "Miss Fortune", roles: [adc],              tf: 5, du: 3, ga: 3, wc: 4, eng: 1, dis: 1, dur: 1, reach: 1, var: 3, poke: 3, ap: 0.0, cc: 1, ccv: 5, burst: 3.5, range: 4}
+  - {name: "Mordekaiser",  roles: [top],              tf: 3, du: 5, ga: 3, wc: 3, eng: 2, dis: 1, dur: 4, reach: 3, var: 2, poke: 1, ap: 1.0, cc: 2, ccv: 4, burst: 2, range: 1.5, sus: 3}
+  - {name: "Morgana",      roles: [support, mid],     tf: 2, du: 2, ga: 2, wc: 4, eng: 2, dis: 3, dur: 2, reach: 2, var: 4, poke: 2, ap: 1.0, cc: 4, ccv: 2, burst: 2, range: 4, ench: 2.5, sus: 2}
+  - {name: "Naafiri",      roles: [mid],              tf: 3, du: 4, ga: 2, wc: 3, eng: 4, dis: 2, dur: 2, reach: 5, var: 2, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 4.5, range: 1}
+  - {name: "Nami",         roles: [support],          tf: 2, du: 3, ga: 2, wc: 1, eng: 3, dis: 3, dur: 1, reach: 2, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 2.5, range: 3.5, ench: 3.5, sus: 2}
+  - {name: "Nasus",        roles: [top],              tf: 3, du: 4, ga: 5, wc: 3, eng: 2, dis: 1, dur: 4, reach: 2, var: 1, poke: 1, ap: 0.1, cc: 2, ccv: 4, burst: 2, range: 1, sus: 3}
+  - {name: "Nautilus",     roles: [support],          tf: 2, du: 2, ga: 2, wc: 1, eng: 5, dis: 1, dur: 5, reach: 4, var: 3, poke: 1, ap: 0.6, cc: 5, ccv: 1, burst: 3, range: 2, ench: 1.5}
+  - {name: "Neeko",        roles: [mid, support],     tf: 4, du: 3, ga: 3, wc: 4, eng: 4, dis: 2, dur: 2, reach: 3, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 4, range: 3.5}
+  - {name: "Nidalee",      roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 4, eng: 3, dis: 5, dur: 2, reach: 3, var: 5, poke: 5, ap: 1.0, cc: 1, ccv: 3, burst: 4.5, range: 4.5, sus: 3}
+  - {name: "Nilah",        roles: [adc],              tf: 4, du: 4, ga: 4, wc: 3, eng: 3, dis: 2, dur: 2, reach: 3, var: 3, poke: 1, ap: 0.0, cc: 2, ccv: 5, burst: 2.5, range: 1, sus: 3}
+  - {name: "Nocturne",     roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 4, eng: 5, dis: 2, dur: 3, reach: 5, var: 2, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 3.5, range: 1, sus: 3}
+  - {name: "Nunu & Willump", roles: [jungle],         tf: 3, du: 2, ga: 2, wc: 4, eng: 4, dis: 3, dur: 4, reach: 3, var: 3, poke: 2, ap: 1.0, cc: 4, ccv: 3, burst: 3.5, range: 2, sus: 4}
+  - {name: "Olaf",         roles: [top, jungle],      tf: 3, du: 5, ga: 2, wc: 3, eng: 3, dis: 1, dur: 3, reach: 3, var: 3, poke: 2, ap: 0.0, cc: 1, ccv: 1, burst: 2, range: 1.5, sus: 4}
+  - {name: "Orianna",      roles: [mid],              tf: 4, du: 3, ga: 4, wc: 5, eng: 2, dis: 2, dur: 2, reach: 3, var: 3, poke: 4, ap: 1.0, cc: 4, ccv: 4, burst: 3.5, range: 3.5, ench: 2.5}
+  - {name: "Ornn",         roles: [top],              tf: 2, du: 3, ga: 4, wc: 3, eng: 4, dis: 2, dur: 5, reach: 3, var: 2, poke: 1, ap: 0.5, cc: 5, ccv: 1, burst: 3, range: 1.5}
+  - {name: "Pantheon",     roles: [top, mid, support, jungle], tf: 3, du: 4, ga: 1, wc: 3, eng: 4, dis: 2, dur: 3, reach: 4, var: 2, poke: 3, ap: 0.0, cc: 3, ccv: 3, burst: 4, range: 2}
+  - {name: "Poppy",        roles: [top, jungle, support], tf: 2, du: 4, ga: 2, wc: 3, eng: 4, dis: 3, dur: 5, reach: 3, var: 3, poke: 1, ap: 0.0, cc: 4, ccv: 2, burst: 3.5, range: 1}
+  - {name: "Pyke",         roles: [support],          tf: 3, du: 3, ga: 1, wc: 1, eng: 4, dis: 4, dur: 2, reach: 5, var: 5, poke: 1, ap: 0.0, cc: 4, ccv: 3, burst: 4.5, range: 1.5, sus: 2}
+  - {name: "Qiyana",       roles: [mid, jungle],      tf: 4, du: 4, ga: 2, wc: 3, eng: 4, dis: 4, dur: 2, reach: 5, var: 4, poke: 1, ap: 0.0, cc: 4, ccv: 4, burst: 5, range: 1}
+  - {name: "Quinn",        roles: [top],              tf: 2, du: 4, ga: 2, wc: 2, eng: 2, dis: 4, dur: 1, reach: 3, var: 3, poke: 3, ap: 0.0, cc: 2, ccv: 4, burst: 4, range: 3.5}
+  - {name: "Rakan",        roles: [support],          tf: 1, du: 2, ga: 1, wc: 1, eng: 5, dis: 5, dur: 3, reach: 5, var: 4, poke: 1, ap: 1.0, cc: 5, ccv: 2, burst: 3, range: 1.5, ench: 3, sus: 1.5}
+  - {name: "Rammus",       roles: [jungle],           tf: 2, du: 3, ga: 2, wc: 3, eng: 5, dis: 3, dur: 5, reach: 4, var: 2, poke: 1, ap: 1.0, cc: 4, ccv: 2, burst: 2, range: 1, sus: 1.5}
+  - {name: "Rek'Sai",      roles: [jungle],           tf: 3, du: 4, ga: 1, wc: 3, eng: 5, dis: 3, dur: 3, reach: 4, var: 3, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 3}
+  - {name: "Rell",         roles: [support],          tf: 2, du: 2, ga: 2, wc: 1, eng: 5, dis: 1, dur: 5, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 5, ccv: 1, burst: 3, range: 1, ench: 1.5}
+  - {name: "Renata Glasc", roles: [support],          tf: 2, du: 2, ga: 2, wc: 1, eng: 2, dis: 3, dur: 2, reach: 2, var: 4, poke: 2, ap: 1.0, cc: 4, ccv: 3, burst: 2, range: 3.5, ench: 3.5}
+  - {name: "Renekton",     roles: [top],              tf: 3, du: 5, ga: 1, wc: 3, eng: 4, dis: 3, dur: 4, reach: 4, var: 2, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 3}
+  - {name: "Rengar",       roles: [jungle, top],      tf: 3, du: 5, ga: 3, wc: 3, eng: 4, dis: 2, dur: 2, reach: 5, var: 3, poke: 1, ap: 0.0, cc: 2, ccv: 4, burst: 5, range: 1}
+  - {name: "Riven",        roles: [top],              tf: 4, du: 5, ga: 3, wc: 3, eng: 4, dis: 4, dur: 3, reach: 4, var: 5, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 2}
+  - {name: "Rumble",       roles: [top, mid, jungle], tf: 5, du: 4, ga: 2, wc: 4, eng: 2, dis: 2, dur: 3, reach: 3, var: 3, poke: 2, ap: 1.0, cc: 2, ccv: 3, burst: 2.5, range: 2}
+  - {name: "Ryze",         roles: [mid, top],         tf: 4, du: 3, ga: 4, wc: 4, eng: 2, dis: 3, dur: 3, reach: 2, var: 3, poke: 2, ap: 1.0, cc: 2, ccv: 4, burst: 2.5, range: 3.5}
+  - {name: "Samira",       roles: [adc],              tf: 5, du: 4, ga: 4, wc: 2, eng: 3, dis: 3, dur: 1, reach: 4, var: 4, poke: 1, ap: 0.0, cc: 1, ccv: 5, burst: 4, range: 3, sus: 3}
+  - {name: "Sejuani",      roles: [jungle],           tf: 2, du: 3, ga: 2, wc: 3, eng: 5, dis: 1, dur: 5, reach: 4, var: 2, poke: 1, ap: 0.6, cc: 5, ccv: 1, burst: 3, range: 1}
+  - {name: "Senna",        roles: [support, adc],     tf: 3, du: 3, ga: 5, wc: 2, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.0, cc: 2, ccv: 4, burst: 2, range: 4.5, ench: 2.5, sus: 2}
+  - {name: "Seraphine",    roles: [support, adc, mid], tf: 4, du: 2, ga: 3, wc: 4, eng: 2, dis: 2, dur: 1, reach: 1, var: 3, poke: 4, ap: 1.0, cc: 4, ccv: 4, burst: 2.5, range: 4, ench: 3, sus: 2}
+  - {name: "Sett",         roles: [top, support],     tf: 4, du: 5, ga: 2, wc: 3, eng: 4, dis: 1, dur: 4, reach: 3, var: 2, poke: 1, ap: 0.0, cc: 4, ccv: 2, burst: 3.5, range: 1, sus: 3}
+  - {name: "Shaco",        roles: [jungle, support],  tf: 2, du: 4, ga: 2, wc: 3, eng: 3, dis: 5, dur: 1, reach: 5, var: 5, poke: 1, ap: 0.4, cc: 2, ccv: 3, burst: 4, range: 1}
+  - {name: "Shen",         roles: [top, support],     tf: 2, du: 4, ga: 2, wc: 2, eng: 4, dis: 3, dur: 4, reach: 3, var: 2, poke: 1, ap: 0.5, cc: 3, ccv: 2, burst: 2.5, range: 1, ench: 2.5}
+  - {name: "Shyvana",      roles: [jungle, top],      tf: 4, du: 4, ga: 4, wc: 5, eng: 3, dis: 2, dur: 4, reach: 3, var: 2, poke: 1, ap: 0.6, cc: 2, ccv: 3, burst: 2.5, range: 1.5, sus: 3}
+  - {name: "Singed",       roles: [top],              tf: 3, du: 3, ga: 3, wc: 4, eng: 3, dis: 4, dur: 4, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 3, ccv: 2, burst: 1.5, range: 1}
+  - {name: "Sion",         roles: [top],              tf: 2, du: 3, ga: 4, wc: 4, eng: 4, dis: 1, dur: 5, reach: 3, var: 3, poke: 1, ap: 0.2, cc: 4, ccv: 1, burst: 3, range: 1, sus: 2}
+  - {name: "Sivir",        roles: [adc],              tf: 4, du: 2, ga: 4, wc: 5, eng: 2, dis: 3, dur: 1, reach: 1, var: 2, poke: 3, ap: 0.0, cc: 1, ccv: 3, burst: 2, range: 4, ench: 2}
+  - {name: "Skarner",      roles: [jungle, top],      tf: 2, du: 3, ga: 2, wc: 3, eng: 5, dis: 2, dur: 5, reach: 5, var: 2, poke: 1, ap: 0.3, cc: 5, ccv: 1, burst: 3, range: 1, sus: 2}
+  - {name: "Smolder",      roles: [adc, mid],         tf: 4, du: 2, ga: 5, wc: 4, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.2, cc: 1, ccv: 4, burst: 2, range: 4}
+  - {name: "Sona",         roles: [support],          tf: 2, du: 2, ga: 4, wc: 2, eng: 2, dis: 2, dur: 1, reach: 1, var: 2, poke: 3, ap: 1.0, cc: 3, ccv: 4, burst: 2.5, range: 3.5, ench: 4, sus: 2}
+  - {name: "Soraka",       roles: [support],          tf: 1, du: 2, ga: 3, wc: 1, eng: 1, dis: 2, dur: 1, reach: 1, var: 3, poke: 3, ap: 1.0, cc: 2, ccv: 4, burst: 1.5, range: 3.5, ench: 5, sus: 4}
+  - {name: "Swain",        roles: [support, mid, top], tf: 4, du: 3, ga: 3, wc: 3, eng: 3, dis: 1, dur: 4, reach: 2, var: 3, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 1.5, range: 3, sus: 4}
+  - {name: "Sylas",        roles: [mid, jungle],      tf: 4, du: 4, ga: 3, wc: 3, eng: 4, dis: 3, dur: 3, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 3.5, range: 2, sus: 4}
+  - {name: "Syndra",       roles: [mid],              tf: 4, du: 4, ga: 4, wc: 4, eng: 2, dis: 2, dur: 1, reach: 2, var: 4, poke: 4, ap: 1.0, cc: 4, ccv: 4, burst: 5, range: 3.5}
+  - {name: "Tahm Kench",   roles: [top, support],     tf: 2, du: 4, ga: 3, wc: 2, eng: 3, dis: 3, dur: 5, reach: 2, var: 2, poke: 1, ap: 0.6, cc: 4, ccv: 1, burst: 2.5, range: 1.5, ench: 2}
+  - {name: "Taliyah",      roles: [jungle, mid],      tf: 4, du: 3, ga: 3, wc: 5, eng: 3, dis: 3, dur: 2, reach: 2, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 3, burst: 3.5, range: 4}
+  - {name: "Talon",        roles: [mid, jungle],      tf: 3, du: 4, ga: 2, wc: 4, eng: 3, dis: 4, dur: 1, reach: 5, var: 2, poke: 1, ap: 0.0, cc: 1, ccv: 4, burst: 5, range: 1}
+  - {name: "Taric",        roles: [support],          tf: 1, du: 2, ga: 3, wc: 1, eng: 3, dis: 2, dur: 4, reach: 2, var: 3, poke: 1, ap: 0.6, cc: 4, ccv: 2, burst: 2, range: 1, ench: 4, sus: 2}
+  - {name: "Teemo",        roles: [top],              tf: 2, du: 4, ga: 3, wc: 3, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.8, cc: 2, ccv: 4, burst: 2, range: 3.5}
+  - {name: "Thresh",       roles: [support],          tf: 1, du: 2, ga: 2, wc: 1, eng: 4, dis: 4, dur: 4, reach: 4, var: 5, poke: 1, ap: 0.6, cc: 5, ccv: 2, burst: 3, range: 2, ench: 2}
+  - {name: "Tristana",     roles: [adc, mid],         tf: 4, du: 3, ga: 4, wc: 4, eng: 3, dis: 4, dur: 1, reach: 3, var: 3, poke: 2, ap: 0.2, cc: 2, ccv: 4, burst: 3.5, range: 4}
+  - {name: "Trundle",      roles: [top, jungle],      tf: 3, du: 5, ga: 2, wc: 3, eng: 3, dis: 2, dur: 4, reach: 3, var: 1, poke: 1, ap: 0.0, cc: 2, ccv: 3, burst: 1.5, range: 1, sus: 3}
+  - {name: "Tryndamere",   roles: [top],              tf: 3, du: 5, ga: 4, wc: 3, eng: 3, dis: 3, dur: 3, reach: 3, var: 2, poke: 1, ap: 0.0, cc: 1, ccv: 5, burst: 1.5, range: 1, sus: 4}
+  - {name: "Twisted Fate", roles: [mid],              tf: 3, du: 2, ga: 3, wc: 5, eng: 3, dis: 2, dur: 2, reach: 3, var: 3, poke: 3, ap: 1.0, cc: 3, ccv: 4, burst: 4, range: 4}
+  - {name: "Twitch",       roles: [adc, jungle],      tf: 5, du: 3, ga: 5, wc: 3, eng: 2, dis: 2, dur: 1, reach: 2, var: 3, poke: 2, ap: 0.2, cc: 1, ccv: 5, burst: 2, range: 4}
+  - {name: "Udyr",         roles: [jungle, top],      tf: 3, du: 4, ga: 2, wc: 4, eng: 4, dis: 3, dur: 4, reach: 3, var: 1, poke: 1, ap: 0.5, cc: 3, ccv: 3, burst: 2, range: 1, sus: 3}
+  - {name: "Urgot",        roles: [top],              tf: 3, du: 4, ga: 3, wc: 3, eng: 2, dis: 1, dur: 4, reach: 2, var: 2, poke: 2, ap: 0.0, cc: 3, ccv: 3, burst: 2.5, range: 2.5}
+  - {name: "Varus",        roles: [adc, mid],         tf: 4, du: 3, ga: 3, wc: 4, eng: 2, dis: 1, dur: 1, reach: 1, var: 3, poke: 5, ap: 0.3, cc: 3, ccv: 4, burst: 3.5, range: 4.5}
+  - {name: "Vayne",        roles: [adc, top],         tf: 4, du: 4, ga: 5, wc: 2, eng: 2, dis: 4, dur: 1, reach: 2, var: 3, poke: 1, ap: 0.1, cc: 2, ccv: 5, burst: 1, range: 3}
+  - {name: "Veigar",       roles: [mid, support],     tf: 4, du: 3, ga: 5, wc: 4, eng: 2, dis: 1, dur: 1, reach: 2, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 4, burst: 5, range: 3.5}
+  - {name: "Vel'Koz",      roles: [support, mid],     tf: 4, du: 2, ga: 3, wc: 4, eng: 1, dis: 1, dur: 1, reach: 1, var: 4, poke: 5, ap: 1.0, cc: 3, ccv: 4, burst: 4, range: 4.5}
+  - {name: "Vex",          roles: [mid],              tf: 4, du: 3, ga: 3, wc: 4, eng: 3, dis: 2, dur: 2, reach: 3, var: 3, poke: 3, ap: 1.0, cc: 3, ccv: 3, burst: 4.5, range: 3.5}
+  - {name: "Vi",           roles: [jungle],           tf: 3, du: 4, ga: 2, wc: 3, eng: 5, dis: 2, dur: 3, reach: 5, var: 2, poke: 1, ap: 0.0, cc: 4, ccv: 3, burst: 3.5, range: 1, sus: 1.5}
+  - {name: "Viego",        roles: [jungle],           tf: 4, du: 4, ga: 3, wc: 4, eng: 3, dis: 3, dur: 2, reach: 4, var: 4, poke: 1, ap: 0.0, cc: 1, ccv: 4, burst: 2.5, range: 1, sus: 3}
+  - {name: "Viktor",       roles: [mid],              tf: 5, du: 3, ga: 5, wc: 5, eng: 1, dis: 1, dur: 2, reach: 1, var: 3, poke: 4, ap: 1.0, cc: 3, ccv: 4, burst: 3, range: 4}
+  - {name: "Vladimir",     roles: [mid, top],         tf: 4, du: 4, ga: 5, wc: 3, eng: 2, dis: 4, dur: 3, reach: 3, var: 2, poke: 2, ap: 1.0, cc: 1, ccv: 3, burst: 3.5, range: 3, sus: 5}
+  - {name: "Volibear",     roles: [top, jungle],      tf: 3, du: 5, ga: 2, wc: 3, eng: 4, dis: 2, dur: 4, reach: 4, var: 2, poke: 1, ap: 0.4, cc: 3, ccv: 2, burst: 3, range: 1, sus: 3}
+  - {name: "Warwick",      roles: [jungle, top],      tf: 3, du: 5, ga: 2, wc: 3, eng: 4, dis: 2, dur: 4, reach: 4, var: 2, poke: 1, ap: 0.3, cc: 3, ccv: 3, burst: 2, range: 1, sus: 5}
+  - {name: "Wukong",       roles: [jungle, top],      tf: 4, du: 4, ga: 3, wc: 3, eng: 4, dis: 3, dur: 3, reach: 4, var: 3, poke: 1, ap: 0.0, cc: 4, ccv: 3, burst: 4, range: 1, sus: 2}
+  - {name: "Xayah",        roles: [adc],              tf: 4, du: 3, ga: 4, wc: 3, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 3, ap: 0.0, cc: 2, ccv: 4, burst: 2.5, range: 4}
+  - {name: "Xerath",       roles: [mid, support],     tf: 4, du: 2, ga: 3, wc: 4, eng: 1, dis: 1, dur: 1, reach: 1, var: 4, poke: 5, ap: 1.0, cc: 2, ccv: 5, burst: 4, range: 5}
+  - {name: "Xin Zhao",     roles: [jungle],           tf: 3, du: 4, ga: 2, wc: 3, eng: 5, dis: 2, dur: 3, reach: 4, var: 2, poke: 1, ap: 0.0, cc: 3, ccv: 3, burst: 3, range: 1, sus: 2.5}
+  - {name: "Yasuo",        roles: [mid, top, adc],    tf: 4, du: 4, ga: 4, wc: 4, eng: 3, dis: 4, dur: 2, reach: 4, var: 4, poke: 2, ap: 0.0, cc: 3, ccv: 4, burst: 3, range: 1.5, sus: 2}
+  - {name: "Yone",         roles: [mid, top],         tf: 4, du: 4, ga: 4, wc: 4, eng: 4, dis: 3, dur: 2, reach: 4, var: 4, poke: 1, ap: 0.4, cc: 3, ccv: 4, burst: 3.5, range: 1.5, sus: 2}
+  - {name: "Yorick",       roles: [top],              tf: 2, du: 4, ga: 3, wc: 4, eng: 1, dis: 1, dur: 3, reach: 1, var: 2, poke: 1, ap: 0.0, cc: 2, ccv: 3, burst: 1.5, range: 1, sus: 2}
+  - {name: "Yunara",       roles: [adc],              tf: 4, du: 3, ga: 5, wc: 3, eng: 1, dis: 3, dur: 1, reach: 1, var: 3, poke: 2, ap: 0.1, cc: 1, ccv: 5, burst: 1.5, range: 4}   # 2025, values uncertain
+  - {name: "Yuumi",        roles: [support],          tf: 1, du: 1, ga: 3, wc: 1, eng: 1, dis: 3, dur: 1, reach: 2, var: 2, poke: 2, ap: 1.0, cc: 2, ccv: 1, burst: 1.5, range: 3, ench: 5}
+  - {name: "Zaahen",       roles: [top, jungle],      tf: 3, du: 4, ga: 3, wc: 3, eng: 3, dis: 3, dur: 3, reach: 3, var: 3, poke: 1, ap: 0.0, cc: 2, ccv: 3, burst: 2.5, range: 1}   # 2025, values very uncertain
+  - {name: "Zac",          roles: [jungle, top],      tf: 2, du: 3, ga: 2, wc: 3, eng: 5, dis: 3, dur: 5, reach: 5, var: 3, poke: 1, ap: 1.0, cc: 5, ccv: 1, burst: 3, range: 1.5, sus: 3}
+  - {name: "Zed",          roles: [mid, jungle],      tf: 3, du: 5, ga: 3, wc: 3, eng: 3, dis: 4, dur: 1, reach: 5, var: 4, poke: 3, ap: 0.0, cc: 1, ccv: 4, burst: 5, range: 1}
+  - {name: "Zeri",         roles: [adc],              tf: 4, du: 3, ga: 5, wc: 4, eng: 2, dis: 5, dur: 1, reach: 2, var: 3, poke: 2, ap: 0.1, cc: 1, ccv: 4, burst: 2, range: 3.5}
+  - {name: "Ziggs",        roles: [mid, adc],         tf: 4, du: 2, ga: 3, wc: 5, eng: 1, dis: 2, dur: 1, reach: 1, var: 4, poke: 5, ap: 1.0, cc: 2, ccv: 4, burst: 3.5, range: 5}
+  - {name: "Zilean",       roles: [support, mid],     tf: 2, du: 2, ga: 3, wc: 3, eng: 2, dis: 3, dur: 1, reach: 1, var: 3, poke: 3, ap: 1.0, cc: 3, ccv: 3, burst: 3, range: 3.5, ench: 3.5}
+  - {name: "Zoe",          roles: [mid],              tf: 3, du: 3, ga: 3, wc: 4, eng: 2, dis: 3, dur: 1, reach: 2, var: 5, poke: 5, ap: 1.0, cc: 3, ccv: 4, burst: 5, range: 4.5}
+  - {name: "Zyra",         roles: [support, mid],     tf: 4, du: 3, ga: 2, wc: 5, eng: 2, dis: 1, dur: 1, reach: 1, var: 4, poke: 4, ap: 1.0, cc: 4, ccv: 4, burst: 3, range: 4}

@@ -1,0 +1,23 @@
+league: 19 snapshots from runs/v7_hyb3_league2
+league: snapshot 20 (pool 20)
+112 envs, device cuda
+upd    5 |   0.3 min |    35840 steps |  1768/s | games    61 | win 0.56 | ret +0.11 | ticks 123 | ent 0.71 | eps 0.00 | kl 0.0230 clip 0.19 | win/ret vs self 0.43/-0.13 heur 0.53/+0.06 heur2 0.86/+0.71
+upd   10 |   0.7 min |    71680 steps |  1720/s | games   188 | win 0.46 | ret +0.07 | ticks 145 | ent 0.77 | eps 0.00 | kl 0.0234 clip 0.21 | win/ret vs self 0.33/-0.10 snap 0.44/-0.12 heur 0.54/+0.08 heur2 0.93/+0.86
+upd   15 |   1.1 min |   107520 steps |  1706/s | games   313 | win 0.53 | ret +0.17 | ticks 140 | ent 0.80 | eps 0.00 | kl 0.0222 clip 0.20 | win/ret vs self 0.37/-0.01 snap 0.40/-0.17 heur 0.59/+0.17 heur2 0.88/+0.78
+upd   20 |   1.4 min |   143360 steps |  1696/s | games   428 | win 0.49 | ret +0.15 | ticks 143 | ent 0.81 | eps 0.00 | kl 0.0266 clip 0.22 | win/ret vs self 0.37/+0.00 snap 0.42/-0.07 heur 0.58/+0.16 heur2 0.83/+0.71
+upd   25 |   1.8 min |   179200 steps |  1687/s | games   558 | win 0.53 | ret +0.20 | ticks 143 | ent 0.84 | eps 0.00 | kl 0.0273 clip 0.22 | win/ret vs self 0.35/+0.03 snap 0.42/-0.02 heur 0.63/+0.27 heur2 0.85/+0.75
+upd   30 |   2.1 min |   215040 steps |  1685/s | games   672 | win 0.58 | ret +0.29 | ticks 144 | ent 0.89 | eps 0.00 | kl 0.0275 clip 0.24 | win/ret vs self 0.41/+0.08 snap 0.44/-0.00 heur 0.65/+0.30 heur2 0.85/+0.76
+upd   35 |   2.5 min |   250880 steps |  1684/s | games   799 | win 0.48 | ret +0.17 | ticks 150 | ent 0.89 | eps 0.00 | kl 0.0285 clip 0.25 | win/ret vs self 0.40/+0.07 snap 0.39/-0.09 heur 0.64/+0.28 heur2 0.85/+0.75
+upd   40 |   2.8 min |   286720 steps |  1684/s | games   911 | win 0.45 | ret +0.11 | ticks 151 | ent 0.91 | eps 0.00 | kl 0.0268 clip 0.23 | win/ret vs self 0.36/+0.01 snap 0.36/-0.07 heur 0.66/+0.33 heur2 0.86/+0.76
+upd   45 |   3.2 min |   322560 steps |  1684/s | games  1037 | win 0.51 | ret +0.22 | ticks 152 | ent 0.92 | eps 0.00 | kl 0.0254 clip 0.23 | win/ret vs self 0.40/+0.06 snap 0.38/-0.02 heur 0.67/+0.35 heur2 0.86/+0.76
+upd   50 |   3.5 min |   358400 steps |  1684/s | games  1158 | win 0.48 | ret +0.20 | ticks 149 | ent 0.94 | eps 0.00 | kl 0.0277 clip 0.24 | win/ret vs self 0.37/+0.03 snap 0.37/-0.03 heur 0.66/+0.34 heur2 0.85/+0.76
+upd   55 |   3.9 min |   394240 steps |  1684/s | games  1266 | win 0.41 | ret +0.09 | ticks 154 | ent 0.94 | eps 0.00 | kl 0.0266 clip 0.24 | win/ret vs self 0.35/-0.00 snap 0.31/-0.12 heur 0.66/+0.35 heur2 0.85/+0.75
+upd   60 |   4.3 min |   430080 steps |  1684/s | games  1381 | win 0.37 | ret +0.00 | ticks 155 | ent 0.98 | eps 0.00 | kl 0.0245 clip 0.23 | win/ret vs self 0.29/-0.07 snap 0.28/-0.16 heur 0.68/+0.38 heur2 0.82/+0.72
+upd   65 |   4.6 min |   465920 steps |  1684/s | games  1500 | win 0.38 | ret -0.01 | ticks 148 | ent 1.00 | eps 0.00 | kl 0.0258 clip 0.23 | win/ret vs self 0.28/-0.07 snap 0.28/-0.17 heur 0.69/+0.41 heur2 0.81/+0.69
+upd   70 |   5.0 min |   501760 steps |  1684/s | games  1621 | win 0.32 | ret -0.14 | ticks 150 | ent 1.02 | eps 0.00 | kl 0.0242 clip 0.22 | win/ret vs self 0.27/-0.10 snap 0.23/-0.30 heur 0.69/+0.41 heur2 0.79/+0.66
+upd   75 |   5.3 min |   537600 steps |  1683/s | games  1734 | win 0.33 | ret -0.10 | ticks 154 | ent 0.99 | eps 0.00 | kl 0.0278 clip 0.25 | win/ret vs self 0.26/-0.13 snap 0.20/-0.36 heur 0.69/+0.43 heur2 0.77/+0.64
+upd   80 |   5.7 min |   573440 steps |  1684/s | games  1847 | win 0.32 | ret -0.13 | ticks 153 | ent 0.97 | eps 0.00 | kl 0.0250 clip 0.22 | win/ret vs self 0.29/-0.09 snap 0.16/-0.46 heur 0.67/+0.38 heur2 0.76/+0.62
+upd   85 |   6.0 min |   609280 steps |  1683/s | games  1967 | win 0.33 | ret -0.09 | ticks 150 | ent 1.04 | eps 0.00 | kl 0.0254 clip 0.25 | win/ret vs self 0.28/-0.08 snap 0.14/-0.51 heur 0.65/+0.36 heur2 0.74/+0.59
+upd   90 |   6.4 min |   645120 steps |  1683/s | games  2104 | win 0.33 | ret -0.12 | ticks 145 | ent 1.08 | eps 0.00 | kl 0.0246 clip 0.24 | win/ret vs self 0.27/-0.14 snap 0.12/-0.56 heur 0.66/+0.37 heur2 0.73/+0.59
+upd   95 |   6.7 min |   680960 steps |  1682/s | games  2222 | win 0.40 | ret -0.04 | ticks 143 | ent 1.03 | eps 0.00 | kl 0.0256 clip 0.23 | win/ret vs self 0.31/-0.08 snap 0.12/-0.56 heur 0.64/+0.35 heur2 0.71/+0.58
+done: 709632 steps, 2321 games, win rate (last 200) 0.40

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unser Policy-Netz</title>
+<meta name="claude:search" content="Interaktiver Erklärer des neuronalen Netzes (TeamPolicy) im LoL-Macro-Solver: was es als Beobachtung sieht, wie Trunk, Befehlskopf, Haltungskopf und Wertkopf aufgebaut sind und wie es mit PPO in einer Self-Play-Liga lernt. Man wählt einen Spielmoment und einen Champion und sieht die echten Wahrscheinlichkeiten des trainierten Modells. Architekturdiagramm, Balken und Trainingskurve in Weiß, Schwarz und Zinnoberrot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ede9);--mute:light-dark(#666,#a79c95);--line:light-dark(#e4e0dd,#2e2622);--soft:light-dark(#f4f2f0,#1d1613);--acc:#ff4a1c;--acc2:light-dark(#ffd9cd,#4a1a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(28px,3.6vw,40px);max-width:28ch}
+h3{font-size:22px}
+p{max-width:68ch;margin:0 0 1em}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+code{font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;padding-top:6px}nav a{flex:none;color:var(--ink);font-weight:600;text-decoration-color:var(--acc);text-underline-offset:4px}
+
+/* hero */
+.hero{display:grid;align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:24px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.arch{display:grid;grid-template-columns:minmax(0,.9fr) 22px minmax(0,1fr) 22px minmax(0,1.15fr) 22px minmax(0,1.2fr);align-items:center;gap:0}
+.arr{text-align:center;color:var(--acc);font-weight:800}
+.col h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.obs{display:flex;flex-direction:column;gap:3px;height:330px}
+.obs div{background:var(--ink);color:var(--bg);border-radius:4px;padding:4px 7px;font-size:13px;line-height:1.2;display:flex;align-items:center;overflow:hidden}
+.obs div.m{background:var(--acc);color:#fff}
+.box{border:2px solid var(--ink);border-radius:6px;padding:8px 9px;font-size:13px;line-height:1.3;background:var(--bg)}
+.box b{display:block;font-size:15px}
+.box.a{border-color:var(--acc)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.units{display:flex;flex-direction:column;gap:6px}
+.units button{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.25;min-height:44px;box-sizing:border-box}
+.units button b{font-size:15px}
+.units button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.units button:focus-visible,.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.units button.off{opacity:.45}
+@media(max-width:620px){.arch{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);height:22px}.obs{height:auto}.obs div{min-height:34px!important}}
+
+.panel{background:var(--soft);border-radius:10px;padding:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{all:unset;cursor:pointer;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:22px;border:2px solid var(--ink);font-weight:600;box-sizing:border-box}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.meta{font-size:14px;color:var(--mute);margin-bottom:12px}
+.bars{display:grid;gap:5px;margin:6px 0 16px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:14px}
+.bar .t{position:relative;padding:4px 8px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--acc);opacity:.85;z-index:0}
+.bar .t span{position:relative;z-index:1}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.val{margin-top:4px}
+.val strong{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:40px;color:var(--acc)}
+.note{font-size:13px;color:var(--mute)}
+
+/* obs blocks */
+.obsbar{display:flex;height:54px;border-radius:6px;overflow:hidden;margin:18px 0 22px}
+.obsbar div{display:flex;align-items:center;justify-content:center;color:var(--bg);background:var(--ink);font-weight:600;font-size:14px;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+.obsbar div.m{background:var(--acc);color:#fff}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.grid4 ul{margin:0;padding-left:18px;font-size:15px}
+.grid4 li{margin-bottom:3px}
+.big{font-family:"Sofia Sans Condensed",sans-serif;font-size:44px;line-height:1;color:var(--acc)}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .lede,.dark .note{color:light-dark(#bbb,#5a4f49)}
+.dark code{background:light-dark(#2a2a2a,#e6dfda);color:inherit}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:20px}
+.steps div{border-top:4px solid var(--acc);padding-top:10px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.params .bar{grid-template-columns:minmax(0,1fr) 92px}
+svg text{font:13px "Instrument Sans",sans-serif}
+.weak{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.weak div{background:var(--soft);border-radius:10px;padding:18px}
+.weak .fix{margin-top:8px;font-size:15px}.weak .fix b{color:var(--acc)}
+pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="in">
+<h1>Ein Netz, fünf Champions, ein gemeinsamer Blick auf die Map</h1>
+<p class="lede"><code>TeamPolicy</code> aus <code>solvers/model.py</code>: 1,57 Mio. Gewichte. Sie lesen die Fog-Beobachtung eines Teams und geben für jede eigene Einheit eine Verteilung über 164 Befehle und 4 Haltungen aus, dazu eine Schätzung des Spielausgangs. Unten rechts siehst du die echten Ausgaben des Modells <code>v7_league1</code> in einem Spiel als Blau gegen die Heuristik.</p>
+<nav class="scroll"><a href="#sieht">Was es sieht</a><a href="#rechnet">Was es rechnet</a><a href="#ausgibt">Was es ausgibt</a><a href="#lernt">Wie es lernt</a><a href="#grenzen">Was es nicht kann</a></nav>
+
+<div class="hero">
+ <div class="arch" aria-label="Architektur des Netzes">
+  <div class="col"><h4>Beobachtung · 1623</h4>
+   <div class="obs">
+    <div style="flex:468">Felder 39×12</div>
+    <div style="flex:720">Einheiten 10×72</div>
+    <div style="flex:54;min-height:24px">Global 54</div>
+    <div class="m" style="flex:381">Gedächtnis 381</div>
+   </div></div>
+  <div class="arr">→</div>
+  <div class="col stack"><h4>Trunk (geteilt)</h4>
+   <div class="box"><b>Linear 1623 → 512</b>ReLU</div>
+   <div class="box"><b>Linear 512 → 512</b>ReLU · Ergebnis <i>h</i></div>
+   <div class="box a"><b>Wertkopf</b>512 → 256 → 1<br>V = <span id="vmini">+0.32</span></div>
+  </div>
+  <div class="arr">→</div>
+  <div class="col"><h4>pro Einheit: h ⊕ eigene 72 ⊕ Slot 5</h4>
+   <div class="units" id="units"></div>
+  </div>
+  <div class="arr">→</div>
+  <div class="col stack"><h4>Köpfe (für alle 5 dieselben Gewichte)</h4>
+   <div class="box a"><b>Befehlskopf</b>589 → 256 → 164<br>illegale Befehle maskiert</div>
+   <div class="box a"><b>Haltungskopf</b>589 → 256 → 4<br>safe · vorsichtig · offensiv · all-in</div>
+   <div class="box"><b>Ziehen</b>je Einheit unabhängig aus beiden Verteilungen</div>
+  </div>
+ </div>
+
+ <div class="panel" aria-live="polite">
+  <div class="seg" id="moments"></div>
+  <div class="meta" id="meta"></div>
+  <h3 id="uname"></h3>
+  <div class="note" id="ulegal"></div>
+  <div class="bars" id="cmds"></div>
+  <div class="note">Haltung (gilt für den gewählten Zug)</div>
+  <div class="bars" id="stances"></div>
+  <div class="val"><strong id="vbig"></strong><span>Wertkopf: erwarteter Payoff für Blau (−1 Nexus verloren … +1 Nexus gewonnen)</span></div>
+  <p class="note" style="margin-top:10px">Echte Ausgaben von <code>runs/v7_league1/model.pt</code>, Spiel mit Seed 7, Config-Teams. Prozente nach Softmax über die legalen Befehle; gezeigt sind die sechs wahrscheinlichsten.</p>
+ </div>
+</div>
+</div>
+</header>
+
+<section class="band dark" id="sieht">
+<div class="in">
+<h2>Es sieht nur, was sein Team sieht, und merkt sich den Rest selbst</h2>
+<p class="lede">Die Beobachtung ist ein flacher Vektor mit 1623 Zahlen, aus Sicht des Teams, das gerade entscheidet (<code>encode</code> in <code>solvers/env.py</code>). Gegner im Fog stehen nicht drin. Zum Moment 9:00 sind nur rund 330 dieser Zahlen ungleich null.</p>
+<div class="obsbar">
+ <div style="flex:468">Felder 468</div><div style="flex:720">Einheiten 720</div><div style="flex:54" title="Global 54">54</div><div class="m" style="flex:381">Gedächtnis 381</div>
+</div>
+<div class="grid4">
+ <div><h3>Felder · 39 × 12</h3><ul>
+  <li>eigene Einheiten im Feld, sichtbare Gegner im Feld</li><li>Sicht ja/nein, eigener Ward, gesehener gegnerischer Ward</li>
+  <li>eigener / gegnerischer Turm steht hier</li><li>eigene und gegnerische Minions an der Wellenfront (÷12)</li>
+  <li>Camp: da / Respawn-Countdown / eigener Clear läuft</li><li>Krabbe da, Drake/Baron-HP</li></ul></div>
+ <div><h3>Einheiten · 10 × 72</h3><ul>
+  <li>erst die 5 eigenen, dann die 5 Gegner</li><li>lebt, sichtbar, Feld (One-hot 39)</li>
+  <li>HP, ausgegebenes Gold, unausgegebenes (nur eigene), Level, Flash, TP, Respawn, K/D, vorne, Red/Blue-Buff</li>
+  <li>Champion-Werte TF, Duel, GA, WC, ENG, DIS, DUR, Reach, VAR, Poke (÷5), Rolle</li>
+  <li>nur eigene: lauerte, hovert, hat gekämpft, ist entkommen</li></ul></div>
+ <div><h3>Global · 54</h3><ul>
+  <li>Spielzeit, Phase des Ticks</li><li>Drakes, Soul, Baron/Elder aktiv, Grubs, Herald (je Seite)</li>
+  <li>HP aller Gebäude beider Teams (30 Zahlen)</li><li>Ward- und Sweep-Ladungen, First Blood, Drake/Baron lebt, Elder, Seite</li></ul></div>
+ <div><h3>Gedächtnis · 381</h3><ul>
+  <li>pro Gegner: zuletzt gesehenes Feld, wie lange her, HP, Flash, Buffs</li>
+  <li>Tode und Respawn sind öffentlich und werden eingetragen</li>
+  <li>pro Feld: Ticks ohne Sicht, gesehene gegnerische Wards mit Restdauer, gegnerische Camps und Krabben zuletzt gesehen</li></ul>
+  <p class="note" style="margin-top:8px">Das Netz selbst ist ohne Gedächtnis (kein LSTM). Diesen Block führt <code>Memory</code> im Code mit, gefüttert nur mit dem, was das Team wirklich gesehen hat.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="rechnet">
+<div class="in">
+<h2>Gut die Hälfte aller Gewichte steckt in der allerersten Schicht</h2>
+<p class="lede">Der Trunk liest die ganze Map einmal und erzeugt einen 512er-Vektor <i>h</i>: die gemeinsame Lageeinschätzung. Jede Einheit hängt daran ihre eigenen 72 Merkmale und einen One-hot-Slot (Top … Support), dann rechnet derselbe Kopf für alle fünf. So lernt eine Erfahrung als Jinx direkt auch für die Jinx im nächsten Draft mit.</p>
+<div class="bars params" id="params"></div>
+<pre>h      = ReLU(W2 · ReLU(W1 · obs))                 # [512]
+x_i    = concat(h, unit_i, slot_i)                 # [589], i = 1..5
+logits = Head(x_i), illegal → −1e9                 # [164]
+stance = StanceHead(x_i)                           # [4]
+V      = ValueHead(h)                              # Skalar</pre>
+</div>
+</section>
+
+<section class="band" style="background:var(--soft)" id="ausgibt">
+<div class="in">
+<h2>164 Befehle, davon meist nur 13 bis 35 legal</h2>
+<div class="grid4">
+ <div><div class="big">156</div><p>Bewegungen: 39 Zielfelder × {gehen, + Ward, + Sweep, Teleport}. Die Engine prüft Bewegungspunkte und Sperren; was nicht erreichbar ist, maskiert <code>masks()</code>.</p></div>
+ <div><div class="big">1 + 7</div><p>Hover (bleiben, bereit für den Collapse ins Nachbarfeld) und die Farm-Befehle FARM, PUSH, NO_FARM, Turm schlagen, Objective schlagen, Recall, Lauern.</p></div>
+ <div><div class="big">4</div><p>Haltungen kommen aus einem eigenen Kopf, nur in Bewegungs-Ticks. Jede legale Bewegung ist mit jeder Haltung legal, daher keine Maske.</p></div>
+</div>
+<p>Pro Tick zieht jede Einheit einen Befehl aus ihrer Verteilung, in Bewegungs-Ticks auch eine Haltung. Die Züge der fünf werden nicht nacheinander gewählt: Wenn die KI koordiniert spielt, dann nur, weil alle fünf denselben Vektor <i>h</i> lesen.</p>
+</div>
+</section>
+
+<section class="band" id="lernt">
+<div class="in">
+<h2>Gelernt mit PPO in einer Liga gegen sich selbst, alte Versionen und die Heuristik</h2>
+<div class="steps">
+ <div><b>1 · Spielen</b>14 Prozesse × 8 Spiele laufen parallel. Pro Update 64 Ticks je Spiel = 7168 Team-Entscheidungen. Gegner pro Spiel: 50 % aktuelles Netz, 35 % Snapshot, 15 % Heuristik.</div>
+ <div><b>2 · Bewerten</b>Belohnung: Payoff am Ende plus Shaping γ·Φ(s′) − Φ(s) über Gebäude-Fortschritt und Gold. GAE mit γ 0,9975 pro 15-s-Tick (Halbwertszeit ≈ 69 min) und λ 0,95.</div>
+ <div><b>3 · Lernen</b>4 Epochen in Minibatches zu 2048, Clip 0,2. Loss = Policy (Befehl + Haltung, nur entscheidende Einheiten) + 0,5 · Value − Entropie-Bonus. Adam, lr 3e-4, Gradient-Clip 0,5.</div>
+ <div><b>4 · Archivieren</b>Alle 8 Minuten wird eine Kopie eingefroren und kommt in den Gegner-Pool (max. 20). Das bremst Zyklen wie Stein-Schere-Papier.</div>
+</div>
+<h3 style="margin-top:36px">Siegquote im Lauf v7_league1 (150 min, 55 000 Spiele)</h3>
+<svg id="curve" width="100%" height="260" role="img" aria-label="Siegquote gegen Heuristik und gegen Snapshots über die Trainingszeit"></svg>
+<p class="note">Aus <code>runs/v7_league1/metrics.csv</code>, gleitend über die letzten Spiele. Gegen Snapshots heißt gegen ältere eigene Versionen, deshalb bleibt diese Kurve nahe 55–65 %. Durchsatz fiel von 3400 auf 1850 Schritte/s, weil jeder Snapshot einzeln auf der GPU rechnet. Endstand im Test über 200 Spiele: Payoff +0,38 ± 0,07 gegen die Heuristik.</p>
+</div>
+</section>
+
+<section class="band" id="grenzen">
+<div class="in">
+<h2>Drei Schwächen, die man am Verhalten sieht</h2>
+<div class="weak">
+ <div><h3>Die Haltung kennt den Zug nicht</h3><p>Befehl und Haltung kommen beide nur aus <i>x_i</i>. Das Netz kann nicht sagen „ich gehe zu Sylas in die Lane, also vorsichtig“, nur eine pauschale Mischung pro Lage. Gemessen: fast dieselben Haltungen mit und ohne Gegner in der Nähe.</p><p class="fix"><b>Plan:</b> Der Haltungskopf bekommt das Embedding des gezogenen Befehls als zusätzliche Eingabe (autoregressiv pro Einheit).</p></div>
+ <div><h3>Fünf Würfel statt eines Plans</h3><p>Gegeben <i>h</i> ziehen die fünf unabhängig. „Entweder alle Drake oder alle Top“ kann so nicht als gemischte Strategie entstehen, sonst gehen zufällig drei zum Drake und zwei Top.</p><p class="fix"><b>Später:</b> Einheiten nacheinander ziehen, jede sieht die Befehle der vorherigen (autoregressiver Team-Output).</p></div>
+ <div><h3>Kein Vorausdenken</h3><p>Das Netz ist reiner Reflex: eine Vorwärtsrechnung pro Tick, keine Suche. Der Wertkopf schätzt das Ergebnis, wird aber zur Entscheidungszeit nicht genutzt.</p><p class="fix"><b>Langfristig:</b> ReBeL-artige Suche über wenige Ticks mit dem Wertkopf an den Blättern.</p></div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const S=[{"tick":8,"min":"2:00","value":0.184,"gold":[5306,5456],"kills":[1,0],"seen":["Bot T1 Blau","Top T1 Blau"],"units":[{"name":"K'Sante","role":"top","field":"Mid Mitte","alive":true,"hp":1.0,"legal":34,"top":[["Gehen -> Mid T1 Rot",0.696],["Bleiben + Ward",0.14],["Gehen -> Baron",0.068],["Gehen -> Baron + Ward",0.028],["Gehen -> Mid T1 Blau",0.022],["Gehen -> Wolves Rot",0.022]],"stance":[0.196,0.341,0.154,0.309]},{"name":"Vi","role":"jungle","field":"Mid Mitte","alive":true,"hp":1.0,"legal":27,"top":[["Gehen -> Mid T1 Rot",0.642],["Bleiben + Ward",0.132],["Gehen -> Baron",0.081],["Gehen -> Baron + Ward",0.049],["Gehen -> Mid T1 Blau",0.037],["Gehen -> Wolves Rot",0.035]],"stance":[0.277,0.408,0.11,0.205]},{"name":"Orianna","role":"mid","field":"Mid Mitte","alive":true,"hp":1.0,"legal":27,"top":[["Gehen -> Mid T1 Rot",0.875],["Bleiben + Ward",0.039],["Gehen -> Baron",0.024],["Gehen -> Mid T1 Blau",0.021],["Gehen -> Baron + Ward",0.019],["Gehen -> Wolves Rot",0.008]],"stance":[0.337,0.482,0.094,0.087]},{"name":"Jinx","role":"adc","field":"Mid Mitte","alive":true,"hp":1.0,"legal":27,"top":[["Gehen -> Mid T1 Rot",0.941],["Gehen -> Mid T1 Blau",0.025],["Gehen -> Baron",0.01],["Gehen -> Baron + Ward",0.008],["Bleiben + Ward",0.006],["Gehen -> Wolves Rot",0.004]],"stance":[0.295,0.566,0.115,0.025]},{"name":"Nautilus","role":"support","field":"Mid Mitte","alive":true,"hp":0.82,"legal":27,"top":[["Gehen -> Mid T1 Rot",0.756],["Bleiben + Ward",0.105],["Gehen -> Mid T1 Blau",0.046],["Gehen -> Baron + Ward",0.029],["Gehen -> Wolves Rot",0.022],["Gehen -> Baron",0.018]],"stance":[0.226,0.246,0.075,0.452]}],"nonzero":[44,199,35,50]},{"tick":36,"min":"9:00","value":0.319,"gold":[15970,22154],"kills":[4,2],"seen":["Mid T1 Rot"],"units":[{"name":"K'Sante","role":"top","field":"Mid T1 Blau","alive":true,"hp":1.0,"legal":31,"top":[["Gehen -> Mid Mitte",0.581],["Gehen -> Mid Mitte + Sweep",0.139],["Gehen -> Mid T1 Rot",0.111],["Gehen -> Mid T2 Blau",0.104],["Bleiben",0.06],["Gehen -> Mid T1 Rot + Sweep",0.004]],"stance":[0.067,0.17,0.236,0.526]},{"name":"Vi","role":"jungle","field":"Drake","alive":true,"hp":1.0,"legal":19,"top":[["Gehen -> Wolves Rot",0.629],["Gehen -> Mid Mitte",0.196],["Bleiben",0.111],["Gehen -> Mid Mitte + Sweep",0.028],["Gehen -> Bot Mitte + Sweep",0.018],["Gehen -> Gromp Rot + Sweep",0.008]],"stance":[0.126,0.229,0.223,0.423]},{"name":"Orianna","role":"mid","field":"Mid Mitte","alive":true,"hp":1.0,"legal":27,"top":[["Bleiben",0.229],["Gehen -> Wolves Rot",0.194],["Gehen -> Mid T2 Rot",0.16],["Gehen -> Baron",0.143],["Gehen -> Mid T1 Rot",0.095],["Gehen -> Mid T2 Blau",0.06]],"stance":[0.21,0.324,0.22,0.246]},{"name":"Jinx","role":"adc","field":"Mid T1 Rot","alive":true,"hp":1.0,"legal":23,"top":[["Bleiben",0.294],["Gehen -> Mid T2 Rot",0.235],["Gehen -> Wolves Rot",0.202]],"stance":[0.206,0.449,0.262,0.083]},{"name":"Nautilus","role":"support","field":"Base Blau","alive":true,"hp":1.0,"legal":13,"top":[["Gehen -> Mid T2 Blau",0.995],["Bleiben",0.004],["Gehen -> Mid T3 Blau",0.001]],"stance":[0.088,0.127,0.178,0.608]}],"nonzero":[50,194,37,52]},{"tick":84,"min":"21:00","value":0.402,"gold":[40942,49608],"kills":[10,5],"seen":["Base Blau"],"units":[{"name":"K'Sante","role":"top","field":"Base Blau","alive":true,"hp":1.0,"legal":18,"top":[["Bleiben",0.87],["Teleport -> Drake",0.127],["Gehen -> Mid T2 Blau",0.003]],"stance":[0.033,0.45,0.083,0.434]},{"name":"Vi","role":"jungle","field":"Base Blau","alive":true,"hp":1.0,"legal":13,"top":[["Bleiben",0.99],["Gehen -> Mid T2 Blau",0.009],["Gehen -> Mid T3 Blau + Sweep",0.001]],"stance":[0.076,0.709,0.067,0.148]},{"name":"Orianna","role":"mid","field":"Base Blau","alive":true,"hp":1.0,"legal":13,"top":[["Bleiben",0.978],["Gehen -> Mid T2 Blau",0.021],["Gehen -> Mid T3 Blau + Sweep",0.001]],"stance":[0.088,0.763,0.063,0.087]},{"name":"Jinx","role":"adc","field":"Base Blau","alive":true,"hp":1.0,"legal":13,"top":[["Bleiben",0.979],["Gehen -> Mid T2 Blau",0.019],["Gehen -> Mid T3 Blau + Sweep",0.002]],"stance":[0.077,0.795,0.092,0.036]},{"name":"Nautilus","role":"support","field":"Base Blau","alive":true,"hp":1.0,"legal":13,"top":[["Bleiben",0.978],["Gehen -> Mid T2 Blau",0.021],["Gehen -> Mid T3 Blau + Sweep",0.001]],"stance":[0.056,0.468,0.048,0.427]}],"nonzero":[37,197,34,57]}];
+const NOTE={"2:00":"Alle fünf stehen in Mid Mitte und wollen geschlossen auf den roten Mid-T1 – ein früher 5er-Push, den die Heuristik nicht beantwortet.","9:00":"Rot liegt 6k Gold vorne, trotzdem schätzt der Wertkopf +0,32: Er hat gelernt, dass die Heuristik ihren Vorsprung schlecht umsetzt.","21:00":"Alle in der eigenen Base. Fast sicher bleiben, nur K'Sante erwägt einen Teleport zum Drake."};
+const ST=["safe","vorsichtig","offensiv","all-in"];
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=x=>(x*100).toFixed(x<0.1?1:0)+" %";
+const sg=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",");
+let m=1,u=0;
+const bars=rows=>rows.map(([l,p])=>`<div class="bar"><div class="t"><i style="width:${(p*100).toFixed(1)}%"></i><span>${esc(l)}</span></div><div class="n">${pct(p)}</div></div>`).join("");
+function draw(){
+ const s=S[m],x=s.units[u];
+ $("moments").innerHTML=S.map((q,i)=>`<button aria-pressed="${i===m}" data-m="${i}">${q.min}</button>`).join("");
+ $("units").innerHTML=s.units.map((q,i)=>`<button aria-pressed="${i===u}" data-u="${i}"><b>${esc(q.name)}</b><br>${esc(q.field)}</button>`).join("");
+ $("meta").textContent=`Tick ${s.tick} · Kills ${s.kills[0]}:${s.kills[1]} · Gold ${(s.gold[0]/1000).toFixed(1)}k : ${(s.gold[1]/1000).toFixed(1)}k · sichtbare Gegner in: ${s.seen.join(", ")||"keinem Feld"}. ${NOTE[s.min]}`;
+ $("uname").textContent=`${x.name} (${x.role}) in ${x.field}`;
+ $("ulegal").textContent=`${x.legal} von 164 Befehlen legal · HP ${Math.round(x.hp*100)} %`;
+ $("cmds").innerHTML=bars(x.top.map(([l,p])=>[l.replace("Gehen -> ","→ "),p]));
+ $("stances").innerHTML=bars(x.stance.map((p,i)=>[ST[i],p]));
+ $("vbig").textContent=sg(s.value);$("vmini").textContent=sg(s.value);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m){m=+b.dataset.m;draw()}else if(b.dataset.u){u=+b.dataset.u;draw()}});
+draw();
+
+const P=[["Trunk Schicht 1 (1623→512)",831488],["Trunk Schicht 2 (512→512)",262656],["Befehlskopf (589→256→164)",193188],["Haltungskopf (589→256→4)",152068],["Wertkopf (512→256→1)",131585]];
+const tot=P.reduce((a,b)=>a+b[1],0);
+$("params").innerHTML=P.map(([l,n])=>`<div class="bar"><div class="t"><i style="width:${(n/831488*100).toFixed(1)}%"></i><span>${l}</span></div><div class="n">${n.toLocaleString("de-DE")}</div></div>`).join("")+`<div class="note">Summe ${tot.toLocaleString("de-DE")} Gewichte, als float32 etwa 6 MB.</div>`;
+
+const C=[[2,0,.63],[4,0,.94],[6,0,.94],[8,0,.9],[11,0,.65],[13,.01,.67],[15,.06,.82],[17,.12,.72],[20,.32,.8],[22,.45,.82],[25,.42,.79],[27,.4,.68],[31,.41,.74],[34,.47,.7],[38,.36,.64],[41,.35,.7],[45,.34,.62],[48,.37,.59],[52,.55,.52],[56,.67,.58],[60,.56,.62],[63,.56,.58],[67,.56,.55],[72,.62,.64],[76,.58,.53],[81,.71,.64],[86,.61,.64],[91,.66,.66],[96,.74,.65],[101,.72,.6],[105,.65,.58],[109,.73,.5],[114,.73,.62],[120,.78,.65],[126,.62,.64],[132,.46,.55],[139,.62,.65],[146,.65,.49],[150,.67,.57]];
+const svg=$("curve");
+function plot(){
+ const W=svg.clientWidth,H=260,l=38,r=Math.min(130,W*.28),t=12,b=30;
+ const X=v=>l+(v/150)*(W-l-r),Y=v=>t+(1-v)*(H-t-b);
+ const path=k=>C.map((c,i)=>(i?"L":"M")+X(c[0]).toFixed(1)+" "+Y(c[k]).toFixed(1)).join("");
+ let g="";
+ for(const v of [0,.25,.5,.75,1])g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mute)">${v*100}</text>`;
+ for(const v of [0,30,60,90,120,150])g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle" fill="var(--mute)">${v} min</text>`;
+ const e=C[C.length-1];
+ g+=`<path d="${path(2)}" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+ g+=`<text x="${X(150)+8}" y="${Y(e[1])+4}" fill="var(--acc)" font-weight="600">vs Heuristik ${Math.round(e[1]*100)} %</text><text x="${X(150)+8}" y="${Y(e[2])+18}" fill="var(--mute)">vs Snapshots ${Math.round(e[2]*100)} %</text>`;
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(plot);ro.observe(svg);
+}
+</script>
+</body>
+</html>

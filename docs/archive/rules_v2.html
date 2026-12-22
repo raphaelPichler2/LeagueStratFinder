@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro game rules v2</title>
+<meta name="claude:search" content="Regelentwurf v2 für ein rundenbasiertes, vereinfachtes League-of-Legends-Macro-Spiel: 17 Felder, jede Einheit bekommt pro Tick einen Befehl. Enthält eine Karte, ein Tick-für-Tick-Beispiel zum Durchklicken, einen Fight-Rechner und alle Konstanten. Ähnlich einem Brettspiel-Regelheft mit Spielbeispiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efede7,#131714);--ink:light-dark(#18201c,#e6e9e4);--mute:light-dark(#56605a,#a3aca5);
+--panel:light-dark(#ffffff,#1c221e);--line:light-dark(#d3d0c6,#333b35);
+--rift:#0f2420;--riftink:#e8efe9;--blue:#3a7bd5;--red:#d9443a;--gold:#c9a227;--goldink:light-dark(#8a6d0b,#e0bd48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:600;margin-top:1.4em}
+p,li{max-width:70ch}
+code{font-size:.92em;background:light-dark(#e4e1d8,#262d28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--rift);color:var(--riftink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:#c9d6cd}
+.draft{display:inline-block;background:var(--gold);color:#1b1503;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:14px;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:22px 0 0;padding:0;list-style:none}
+.facts b{display:block;font-family:Archivo,sans-serif;font-size:26px;color:#fff;line-height:1.1}
+.facts span{font-size:14.5px;color:#b5c4ba}
+.mapbox{overflow-x:auto}
+svg.map{width:100%;min-width:460px;height:auto;display:block;background:var(--rift);border-radius:10px}
+.map .lane{stroke:#3d5a4f;stroke-width:3.2;stroke-linecap:round}
+.map .path{stroke:#2f4a40;stroke-width:1.3;stroke-dasharray:1.6 1.2}
+.map .river{stroke:#1d4a5c;stroke-width:9;stroke-linecap:round;opacity:.6}
+.map .nd{fill:#1a3a31;stroke:#6f8f83;stroke-width:.6}
+.map .ndB{fill:#1d3558;stroke:var(--blue)}.map .ndR{fill:#4a1f1c;stroke:var(--red)}
+.map .ndP{fill:#2f2a12;stroke:var(--gold)}
+.map text{font-family:"Source Sans 3",sans-serif;fill:#e8efe9}
+.map .lb{font-size:3.3px;font-weight:600;text-anchor:middle}
+.map .ux{font-size:2.7px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#fff}
+.map .tw{font-size:2.6px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#1b1503}
+.map .obj{font-size:2.8px;text-anchor:middle;fill:#e0bd48}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--bg);outline:2px solid var(--blue)}
+.scroll{overflow-x:auto}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,44px)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.formula{background:var(--rift);color:var(--riftink);padding:14px 18px;border-radius:8px;font:15px/1.7 ui-monospace,Consolas,monospace;overflow-x:auto;max-width:100%}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li b{font-family:Archivo,sans-serif}
+@media(max-width:600px){.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.b{color:var(--blue);font-weight:600}.r{color:var(--red);font-weight:600}.g{color:var(--goldink);font-weight:600}
+.dev{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0}
+.dev h3{margin-top:0}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;padding:0;list-style:none}
+.changes li{padding:10px 0;border-bottom:1px solid var(--line)}
+.changes b{display:block;font-family:Archivo,sans-serif}
+/* example */
+.ex{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ticks button,.nav2 button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ticks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ticks button:focus-visible,.nav2 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.nav2{display:flex;gap:8px}
+.cmds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0 14px}
+@media(max-width:520px){.cmds{grid-template-columns:minmax(0,1fr)}}
+.cmds div{background:var(--bg);border-radius:8px;padding:10px 12px;border-top:4px solid var(--blue)}
+.cmds div.rc{border-top-color:var(--red)}
+.cmds ul{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
+.cmds li{padding:2px 0}
+.cmds li i{font-style:normal;color:var(--mute)}
+.ev{padding:10px 0;border-bottom:1px solid var(--line)}
+.ev b{font-family:Archivo,sans-serif}
+.roll{display:grid;gap:4px;margin:8px 0 2px}
+.rr{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14.5px}
+.rr i{display:block;height:16px;border-radius:3px;background:var(--line)}
+.rr.hit{font-weight:600}
+.rr.hit i{background:var(--gold)}
+.rr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.learn{background:var(--rift);color:var(--riftink);border-radius:8px;padding:12px 16px;margin-top:14px}
+.sight{font-size:15px;color:var(--mute);margin-top:10px}
+.note{font-size:14px;color:var(--mute)}
+/* calc */
+.calc{background:var(--bg);border-radius:10px;padding:18px;display:grid;gap:14px}
+.calc label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.calc input[type=range]{width:100%;height:32px;accent-color:var(--blue)}
+.calc select{font:16px "Source Sans 3",sans-serif;padding:8px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:3px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}
+.flow div{background:var(--bg);border-radius:8px;padding:12px 14px;border-left:4px solid var(--line)}
+.flow div.f{border-left-color:var(--red)}.flow div.e{border-left-color:var(--gold)}.flow div.t{border-left-color:var(--blue)}
+.flow b{display:block;font-family:Archivo,sans-serif}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q b{font-family:Archivo,sans-serif}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<div>
+<span class="draft">Entwurf v2, zum Absegnen</span>
+<h1>Das Macro-Spiel: Regeln v2</h1>
+<p>Jeder Tick ist ein Spielzug. Beide Teams geben gleichzeitig jeder ihrer fünf Einheiten einen Befehl: ein Feld weiter gehen, farmen, pushen, Turm schlagen, traden, angreifen oder recallen. Pläne wie „1-3-1“ oder „Drake setup“ gibt es nicht mehr als Aktion. Sie sollen aus den Einzelbefehlen entstehen.</p>
+<ul class="facts">
+<li><b>17 Felder</b><span>9 Lane-Felder, 4 Jungle, 2 River-Pits, 2 Bases</span></li>
+<li><b>1 Feld pro Tick</b><span>für alle gleich, Mobilität zählt nur bei Flucht</span></li>
+<li><b>5 Befehle</b><span>pro Team und Tick, einer pro Einheit</span></li>
+<li><b>Tick ≈ 30 s</b><span>nur zum Kalibrieren, die Regeln kennen keine Sekunden</span></li>
+</ul>
+</div>
+<figure style="margin:0">
+<div class="mapbox"><svg class="map" id="heroMap" viewBox="-10 -6 120 114" role="img" aria-label="Karte mit 17 Feldern: drei Lanes mit je drei Feldern, vier Jungle-Quadranten, Baron und Drake im River, zwei Bases. Zum Start stehen alle Einheiten in der Base."></svg></div>
+</figure>
+</div></header>
+
+<nav class="scroll" aria-label="Abschnitte">
+<a href="#aenderungen">Änderungen</a><a href="#einwaende">Einwände</a><a href="#beispiel">Beispiel</a><a href="#map">Map</a><a href="#einheiten">Einheiten</a><a href="#befehle">Befehle</a><a href="#ablauf">Tick-Ablauf</a><a href="#begegnung">Begegnungen</a><a href="#waves">Waves &amp; Türme</a><a href="#gold">Gold</a><a href="#objectives">Objectives</a><a href="#vision">Vision</a><a href="#konstanten">Konstanten</a><a href="#offen">Offen</a>
+</nav>
+
+<section class="band" id="aenderungen"><div class="wrap">
+<h2>Was sich gegenüber v1 ändert</h2>
+<ul class="changes">
+<li><b>Keine Sekunden mehr</b>Alles zählt in Ticks: Respawn, Wards, Camps, Buffs. Ein Tick entspricht grob 30 s. Das brauchen wir nur, um Gold-Raten zu kalibrieren.</li>
+<li><b>Lanes haben drei Felder</b>Eigenes Turmfeld, Mitte, gegnerisches Turmfeld. Wo die Welle steht, bestimmt, wie weit vorne man farmt.</li>
+<li><b>Jungle nicht an Sidelanes</b>Vom Jungle kommt man nur über den River oder über Mid in eine Sidelane.</li>
+<li><b>Befehle pro Einheit statt Pläne</b>Die KI soll Pläne selbst finden. Was das kostet, steht unter Einwände.</li>
+<li><b>Start in der Base</b>Tick 0 ist 0:00, alle zehn Einheiten stehen in der Base.</li>
+<li><b>Keine Rollen</b>Nur ein Rest bleibt: Eine Einheit pro Team hat Smite und farmt den Jungle voll.</li>
+<li><b>Gold-Abhängigkeit statt Phasen</b>Statt tf_early/mid/late gibt es Teamfight, Duel und einen Wert, wie stark ein Champion mit Gold skaliert.</li>
+<li><b>HP in drei Stufen</b>Fights und Trades kosten HP. Man kann einen Fight gewinnen, ohne zu killen.</li>
+<li><b>Engage, Trade, Flucht</b>Engaged nur eine Seite, entscheidet ein Flucht-Wurf, ob es zum Fight kommt. Turm und Sicht helfen dabei.</li>
+<li><b>Weniger Strukturen</b>Ein Turm pro Lane und Seite (9 HP), keine Inhibitoren. Grubs und Herald fallen weg.</li>
+<li><b>Baron belagert</b>Baron gibt Gold, doppelten Turmschaden und Wellen, die von selbst pushen.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="einwaende"><div class="wrap">
+<h2>Wo ich widerspreche und was deine Wünsche kosten</h2>
+<div class="two">
+<div>
+<div class="dev"><h3>Einzelbefehle sprengen den Aktionsraum</h3>
+<p>Eine Einheit hat je nach Feld 8 bis 20 legale Befehle. Für ein Team sind das pro Tick 10<sup>5</sup> bis 10<sup>6</sup> Kombinationen, statt 14 Pläne. Ich trage die Entscheidung trotzdem mit, weil nur so unerwartete Pläne entstehen können. Sie hat aber drei Folgen:</p>
+<ul>
+<li><b>Tabulares CFR</b> geht nur noch in Spots mit ein bis drei freien Einheiten. Die übrigen Einheiten spielen dort fest oder nach Heuristik.</li>
+<li><b>Fürs Full Game</b> brauchen wir ein Netz mit <b>autoregressivem</b> Output: Es gibt die Befehle Einheit für Einheit aus, und jede sieht die Befehle davor. Unabhängige Köpfe pro Einheit wären billiger, könnten aber keine korrelierten Team-Aktionen darstellen, zum Beispiel „alle vier auf Drake oder alle vier weg“. Dann gilt die Nash-Garantie fürs Team-Spiel nicht mehr.</li>
+<li><b>Lesbarkeit:</b> Spot-Charts zeigen dann Befehle pro Einheit. Daraus clustern wir erkennbare Calls, statt sie vorzugeben.</li>
+</ul></div>
+<div class="dev"><h3>Ein Feld pro Tick heißt kurze Ticks</h3>
+<p>Von der Base bis zur Lane-Mitte sind es zwei Felder. Mit 60-s-Ticks wäre das eine Minute pro Feld, viel zu langsam. Bei etwa 30 s passt es: Die Minions treffen sich bei 1:30, und genau dann kommen die Laner an. Ein Spiel bis 30:00 hat dafür etwa 60 statt 30 Entscheidungen. Für R-NaD ist das kein Problem, für Search am Spielende schon eher.</p></div>
+</div>
+<div>
+<div class="dev"><h3>Die Reaktion auf einen Engage braucht eine feste Regel</h3>
+<p>Beide Teams ziehen gleichzeitig. Ein Verteidiger kann also nicht mehr entscheiden, ob er bleibt oder flieht, nachdem er engaged wurde. Ein zweiter Entscheidungsschritt pro Fight würde den Baum verdoppeln. Deshalb gilt eine Micro-Regel: Wer engaged wird, nimmt den Fight an, wenn er ihn eher gewinnt. Sonst versucht er zu fliehen. Das ist Micro und gehört nach unserem Abstraktionsprinzip in die Regeln, nicht in die Aktionen.</p></div>
+<div class="dev"><h3>Wards auf Feldern, nicht auf Pfaden</h3>
+<p>Weil jede Einheit am Tick-Ende auf einem Feld steht, sieht ein Feld-Ward jeden, der dort ankommt oder stehen bleibt. Ein Pfad-Ward würde fast dasselbe zeigen, nur zusätzlich die Laufrichtung. Dafür gäbe es 28 statt 15 Ward-Orte, und Sicht hinge an Kanten statt an Feldern. Die Laufrichtung steckt außerdem schon im „zuletzt gesehen“. Mein Vorschlag sind deshalb Feld-Wards. Pfad-Wards kommen nur dazu, wenn ein Transfer-Test zeigt, dass uns die Richtung fehlt.</p></div>
+<div class="dev"><h3>Kleine Vereinfachungen, die du kennen solltest</h3>
+<p>Zwei Einheiten, die dieselbe Kante in Gegenrichtung laufen, treffen sich nicht. Gekämpft wird nur dort, wo man am Tick-Ende steht. Champions, die ohne Gold spät stark werden, etwa Late-Game-Supports, fehlen vorerst, wie besprochen. Falls nötig, ergänzen wir später einen Zeit-Term.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="beispiel"><div class="wrap">
+<h2>Ein Beispiel: Ward am Drake, Catch auf Nidalee, Cross-Map-Antwort</h2>
+<p>Fünf Ticks von 4:00 bis 6:30. Die Karte zeigt den Zustand am Ende des Ticks. Pfeile zeigen die Bewegungen in diesem Tick: gestrichelt für Gehen, durchgezogen für Angreifen, gepunktet für Recall. Goldene Ringe markieren, wo die Welle steht. Die Zahl am Turm ist seine HP.</p>
+<p class="note">Champions, Werte und Würfelergebnisse sind Beispiele. Die Wahrscheinlichkeiten sind mit den Formeln weiter unten gerechnet.</p>
+<div class="ex">
+<div>
+<div class="mapbox"><svg class="map" id="exMap" viewBox="-10 -6 120 114" role="img" aria-label="Karte des Beispiels im gewählten Tick"></svg></div>
+<div class="ticks" id="ticks"></div>
+<div class="nav2"><button id="prev" type="button">← Zurück</button><button id="next" type="button">Weiter →</button></div>
+</div>
+<div id="exPanel" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="map"><div class="wrap">
+<h2>17 Felder, jede Kante kostet einen Tick</h2>
+<div class="two">
+<div>
+<ul>
+<li><b>Bases:</b> Hier spawnt und respawnt man. Wer hier ankommt, gibt Gold aus und hat volle HP. Der Nexus steht hier. Solange alle drei Türme eines Teams stehen, wird in seiner Base nicht gekämpft.</li>
+<li><b>Lanes:</b> Jede Lane hat drei Felder: das blaue Turmfeld, die Mitte und das rote Turmfeld. Die Welle steht immer in genau einem davon.</li>
+<li><b>Jungle:</b> Vier Quadranten. Jeder grenzt an die eigene Base, an Mid Mitte und an seinen River-Pit, aber nicht an eine Sidelane.</li>
+<li><b>River:</b> Baron oben, Drake unten. Hier spawnen die Objectives, und hier führt der Weg vom Jungle in die Sidelane.</li>
+</ul>
+<p>Pro Tick bewegt sich eine Einheit höchstens ein Feld weit. Ausnahme ist der Recall: Er bringt eine Einheit in einem Tick aus jedem Feld in die Base.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Wege in Ticks</h3>
+<table class="stack">
+<thead><tr><th>Von</th><th>Nach</th><th>Ticks</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>Lane-Mitte (jede Lane)</td><td class="n">2</td></tr>
+<tr><td>Base</td><td>eigener Quadrant</td><td class="n">1</td></tr>
+<tr><td>Eigener oberer Quadrant</td><td>Top Mitte (über Baron)</td><td class="n">2</td></tr>
+<tr><td>Eigener oberer Quadrant</td><td>eigener unterer Quadrant (über Mid oder Base)</td><td class="n">2</td></tr>
+<tr><td>Baron oder Drake</td><td>Mid Mitte oder angrenzende Sidelane-Mitte</td><td class="n">1</td></tr>
+<tr><td>Top Mitte</td><td>Bot Mitte (über Baron, Mid, Drake)</td><td class="n">4</td></tr>
+</tbody></table>
+<p class="note">Kanten: Base mit eigenen Turmfeldern und Quadranten. Turmfeld mit Lane-Mitte. Top Mitte mit Baron, Bot Mitte mit Drake. Mid Mitte mit Baron, Drake und allen vier Quadranten. Baron mit beiden oberen, Drake mit beiden unteren Quadranten. Insgesamt sind es 28 Kanten.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="einheiten"><div class="wrap">
+<h2>Champions haben fünf Werte, Power wächst mit ausgegebenem Gold</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Champion (statisch, 1–5)</h3>
+<table class="stack">
+<thead><tr><th>Wert</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td><b>TF</b> Teamfight</td><td>Fights mit mehr als zwei Einheiten auf einer Seite</td></tr>
+<tr><td><b>DU</b> Duel</td><td>Fights und Trades mit höchstens zwei Einheiten pro Seite, Anteil am Lane-Gold</td></tr>
+<tr><td><b>GA</b> Gold-Abhängigkeit</td><td>Wie schwach der Champion ohne Gold ist und wie stark er mit viel Gold wird</td></tr>
+<tr><td><b>WC</b> Waveclear</td><td>Push-Kraft</td></tr>
+<tr><td><b>MO</b> Mobilität</td><td>Flucht-Chance und wie schwer man zu fangen ist</td></tr>
+</tbody></table>
+<p>Dazu kommt Smite als Flag für genau eine Einheit pro Team.</p>
+<h3>Einheit (dynamisch)</h3>
+<p>Feld, HP ∈ {3, 2, 1} (bei 0 tot), Respawn-Zähler, ausgegebenes Gold (<i>spent</i>) und verdientes, noch nicht ausgegebenes Gold (<i>unspent</i>). Unspent wird zu spent, sobald die Einheit in der Base steht. XP und Level stecken im Gold.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Power</h3>
+<div class="formula">m = (spent / 3000)<sup>0.08 · GA</sup><br>Power = Wert · m · HP-Faktor · Team-Bonus<br>HP-Faktor: 3 → 1.0 · 2 → 0.75 · 1 → 0.5<br>Team-Bonus = 1 + 0.05 · Drakes (+0.15 mit Soul)</div>
+<p>„Wert“ ist TF oder DU, je nach Größe des Fights. Bei 3000 Gold haben alle m = 1. Darunter sind gold-abhängige Champions schwächer, darüber stärker.</p>
+<table>
+<thead><tr><th>GA</th><th>500 Gold</th><th>3000</th><th>8000</th><th>15000</th></tr></thead>
+<tbody id="gaTable"></tbody>
+</table>
+<p class="note">Lesebeispiel: Mit GA 5 hat ein Champion bei Spielstart nur 49 % seiner Power und mit vollem Build 190 %. Mit GA 1 liegt er immer zwischen 87 % und 114 %.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="befehle"><div class="wrap">
+<h2>Ein Befehl pro Einheit und Tick</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Befehl</th><th>Legal wenn</th><th>Wirkung</th></tr></thead>
+<tbody>
+<tr><td><b>Gehen → X</b></td><td>X grenzt an</td><td>Am Tick-Ende steht die Einheit in X. Im Feld tut sie nichts.</td></tr>
+<tr><td><b>Angreifen → X</b></td><td>X grenzt an, oder X ist das eigene Feld</td><td>Wie Gehen, aber das Team engaged in X. Damit laufen Gank, Dive, Collapse und Catch.</td></tr>
+<tr><td><b>Recall</b></td><td>nicht in der Base</td><td>Am Tick-Ende steht die Einheit in der Base, gibt Gold aus und hat volle HP. Wird sie im Startfeld engaged, bricht der Recall ab.</td></tr>
+<tr><td><b>Farmen</b></td><td>Lane-Feld mit Welle, oder Quadrant mit Camps</td><td>Anteil am Lane-Gold oder das Camp-Gold. Die Welle bewegt sich dadurch nicht.</td></tr>
+<tr><td><b>Pushen</b></td><td>Lane-Feld mit Welle</td><td>Anteil am Lane-Gold, dazu Push-Kraft gleich WC</td></tr>
+<tr><td><b>Turm schlagen</b></td><td>gegnerisches Turmfeld (oder Base) mit eigener Welle darin</td><td>1 Schaden, mit Baron 2. Steht am Tick-Ende ein lebender Gegner im Feld, gibt es keinen Schaden.</td></tr>
+<tr><td><b>Objective schlagen</b></td><td>Drake- oder Baron-Feld, Objective lebt</td><td>Schaden gleich Gold-Multiplikator m</td></tr>
+<tr><td><b>Traden</b></td><td>ein Gegner steht im Feld</td><td>Poke-Duel ohne Kill-Risiko. Im selben Tick farmt die Einheit nur mit halbem Gewicht.</td></tr>
+<tr><td><b>Halten</b></td><td>immer</td><td>Steht, hält Sicht, tut sonst nichts.</td></tr>
+<tr><td><b>+ Ward</b></td><td>Zusatz zu jedem Befehl, Team hat eine Charge, Endfeld ist nicht die Base</td><td>Ward im Endfeld, hält 6 Ticks</td></tr>
+<tr><td><b>+ Sweep</b></td><td>Zusatz zu jedem Befehl, Team hat eine Sweep-Charge</td><td>Entfernt gegnerische Wards im Endfeld</td></tr>
+</tbody></table></div>
+<p>Tote Einheiten bekommen keinen Befehl. Wer respawnt, steht zu Beginn des Ticks in der Base und bekommt normal einen Befehl.</p>
+</div></section>
+
+<section class="band" id="ablauf"><div class="wrap">
+<h2>Ein Tick in sieben Phasen, immer in dieser Reihenfolge</h2>
+<ol class="steps">
+<li><b>Befehle</b><span>Beide Teams geben gleichzeitig jeder lebenden Einheit einen legalen Befehl. Grundlage ist die eigene Observation.</span></li>
+<li><b>Bewegung</b><span>Alle Gehen- und Angreifen-Züge passieren gleichzeitig. Recallende Einheiten bleiben vorerst im Startfeld, weil sie dort noch gefangen werden können.</span></li>
+<li><b>Vision</b><span>Neue Wards werden im Endfeld gesetzt, Sweeps entfernen gegnerische Wards.</span></li>
+<li><b>Begegnungen</b><span>In jedem Feld mit lebenden Einheiten beider Teams: Engage, Micro-Regel, Flucht-Wurf, dann Fight oder Trade. Danach gehen Recalls ohne Begegnung durch.</span></li>
+<li><b>Feld-Aktionen</b><span>Farmen, Pushen, Turm und Objective schlagen. Wer in diesem Tick gekämpft hat oder geflohen ist, macht nichts davon.</span></li>
+<li><b>Wellen &amp; Türme</b><span>Die Push-Kraft bewegt die Welle. Turm-Schaden und Turm-Gold werden verrechnet.</span></li>
+<li><b>Gold &amp; Uhr</b><span>Passiv-Gold, Camp-Respawns, Respawn-Zähler, Ward-Dauer und Charges, Objective-Spawns. Fällt ein Nexus, ist das Spiel aus.</span></li>
+</ol>
+</div></section>
+
+<section class="band alt" id="begegnung"><div class="wrap">
+<h2>Wer engaged, wer flieht, wer gewinnt</h2>
+<p>Eine Begegnung gibt es in jedem Feld, in dem am Tick-Ende lebende Einheiten beider Teams stehen. Dort zählt, welche Seite einen Angreifen-Befehl in dieses Feld hat.</p>
+<div class="flow">
+<div class="t"><b>Keiner engaged</b>Nichts passiert, beide farmen das Feld gemeinsam. Hat eine Seite Traden gewählt, gibt es einen Trade.</div>
+<div class="f"><b>Beide engagen</b>Es kommt sofort zum Fight.</div>
+<div class="e"><b>Eine Seite engaged</b>Micro-Regel: Ist x aus Sicht des Angreifers ≤ 0, nimmt der Verteidiger den Fight an. Sonst würfelt er auf Flucht. Gelingt sie, geht er ein Feld Richtung Base, und es gibt keinen Fight. Misslingt sie, wird gekämpft.</div>
+</div>
+<div class="two">
+<div>
+<h3>Fight</h3>
+<div class="formula">P = Σ Power der Einheiten im Feld<br>x = 4 · ln(P_Blau / P_Rot)<br>&nbsp;&nbsp;± 1.2 Turm (Team, dessen Turm im Feld steht)<br>&nbsp;&nbsp;± 2.0 Nexus (Verteidiger in der Base)<br>&nbsp;&nbsp;± 0.5 Überraschung (Angreifer kam ungesehen)<br>&nbsp;&nbsp;∓ 0.4 / 0.8 Team schlägt gerade Drake / Baron<br>P(Ergebnis ≥ k) = σ(x − θ_k), θ = (2.5, 0.7, −0.7, −2.5)</div>
+<p>Weil Power summiert wird, sind Überzahlen schon eingerechnet. Unter dem gegnerischen Turm zu kämpfen kostet 1.2 Logit. Mit Überzahl kann man trotzdem diven: 2 gegen 1 bei gleichen Einheiten ergibt x = 2.77 − 1.2 = 1.57.</p>
+<table class="stack">
+<thead><tr><th>Ergebnis</th><th>Verlierer</th><th>Sieger</th></tr></thead>
+<tbody>
+<tr><td><b>Stomp</b></td><td>alle tot</td><td>keine HP verloren</td></tr>
+<tr><td><b>Win</b></td><td>der schwächste stirbt, die übrigen verlieren 2 HP</td><td>je −1 HP</td></tr>
+<tr><td><b>Even</b></td><td colspan="2">alle −1 HP, beide bleiben im Feld</td></tr>
+</tbody></table>
+<p>Nach Stomp oder Win ziehen sich die überlebenden Verlierer ein Feld Richtung eigene Base zurück. Kill-Gold: 300 pro Kill, geteilt auf die Sieger im Feld. Respawn: 1 Tick bis 15:00, 2 bis 30:00, danach 3.</p>
+</div>
+<div>
+<h3>Flucht</h3>
+<div class="formula">P(Flucht) = σ(−0.8<br>&nbsp;&nbsp;+ 1.2 · [eigener Turm steht im Feld]<br>&nbsp;&nbsp;+ 1.0 · [alle Angreifer kamen gesehen]<br>&nbsp;&nbsp;+ 0.3 · (MO Verteidiger − MO Angreifer))</div>
+<p>„Gesehen“ heißt: Das Feld, aus dem jeder Angreifer kam, war zu Tick-Beginn im Blick des Verteidigers. Wer schon im Feld stand, gilt als gesehen. Läuft man also ohne Sicht in fremdes Gebiet, fehlt der Bonus, und man wird leichter gecatcht. Das MO ist jeweils der Schnitt der Seite.</p>
+<h3>Trade</h3>
+<div class="formula">x_T = 4 · ln(DU_Trader / DU_Gegner)<br>P(Trader gewinnt) = σ(x_T − 0.5)<br>P(Trader verliert) = σ(−x_T − 0.5)<br>sonst: nichts</div>
+<p>Wer den Trade verliert, verliert 1 HP. Bei mehreren Einheiten trifft es die mit den meisten HP. Weniger HP heißt weniger Power, also auch ein kleinerer Anteil am Lane-Gold. So funktioniert Zoning.</p>
+</div>
+</div>
+<h3>Fight- und Flucht-Rechner</h3>
+<div class="calc">
+<div class="ctrl">
+<label for="ratio">Power Blau : Rot <span id="rv">1.00</span><input id="ratio" type="range" min="-1.2" max="1.2" step="0.01" value="0"></label>
+<label for="tow">Turm im Feld<select id="tow"><option value="0">keiner</option><option value="1.2">blauer Turm</option><option value="-1.2">roter Turm</option></select></label>
+<label for="sur">Überraschung<select id="sur"><option value="0">keine</option><option value="0.5">Blau kam ungesehen</option><option value="-0.5">Rot kam ungesehen</option></select></label>
+<label for="obj">Objective<select id="obj"><option value="0">keins</option><option value="-0.4">Blau schlägt Drake</option><option value="-0.8">Blau schlägt Baron</option></select></label>
+</div>
+<div class="bars" id="bars"></div>
+<p id="micro" style="margin:0"></p>
+</div>
+</div></section>
+
+<section class="band" id="waves"><div class="wrap">
+<h2>Die Welle steht in einem Feld, Pushen verschiebt sie</h2>
+<div class="two">
+<div>
+<p>Jede Lane hat eine Front w ∈ {Blaue Base, Blaues Turmfeld, Mitte, Rotes Turmfeld, Rote Base}. In eine Base kommt die Welle nur, wenn der Turm dieser Lane gefallen ist. Die ersten Wellen treffen sich zu Tick 3 in der Mitte.</p>
+<div class="formula">F = Σ WC der blauen Pusher im Front-Feld<br>&nbsp;&nbsp;− Σ WC der roten Pusher<br>&nbsp;&nbsp;± 2 Baron-Buff<br>F ≥ 1 → Front ein Feld Richtung Rot<br>F ≤ −1 → ein Feld Richtung Blau</div>
+<ul>
+<li>Farmen hält die Welle, nur Pushen bewegt sie.</li>
+<li>Steht im Front-Feld niemand und hat keiner Baron, wandert die Front ein Feld zur Mitte. So bouncet sie vom Turm zurück.</li>
+<li>Eine Welle am gegnerischen Turm ist das Fenster für Recall, Roam oder Turm schlagen. Wer weit vorne farmt, steht weit weg vom eigenen Turm und ist damit leichter zu ganken.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Türme und Nexus</h3>
+<ul>
+<li>Pro Lane und Seite steht ein Turm mit <b>9 HP</b>. Er steht für die ganze Turmkette. Alle 3 verlorenen HP bekommt das gegnerische Team 250 Gold, geteilt auf alle lebenden Einheiten.</li>
+<li><b>Turm schlagen</b> geht nur, wenn die eigene Welle im Turmfeld steht und am Tick-Ende kein lebender Gegner dort ist. Wer verteidigen will, muss also nur im Feld stehen.</li>
+<li>Ein Turm gibt Sicht auf sein Feld, im Fight +1.2 für sein Team und +1.2 auf die Flucht.</li>
+<li>Ist ein Turm gefallen, kann die Welle in die Base. Dort steht der <b>Nexus mit 5 HP</b>, und Verteidiger haben im Fight +2.0. Fällt der Nexus, endet das Spiel.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="gold"><div class="wrap">
+<h2>Gold kommt aus Wellen, Camps, Kills und Objectives</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Lane</h3>
+<p>Das Front-Feld gibt pro Tick <b>120 Gold</b>. Sie werden auf alle Einheiten verteilt, die dort farmen, pushen oder traden. Zwischen den Teams wird nach Duel-Power geteilt:</p>
+<div class="formula">Anteil_Blau = DU_Blau² / (DU_Blau² + DU_Rot²)</div>
+<p>Im Team wird gleich verteilt. Trader zählen dabei halb. Gold, das niemand farmt, verfällt. Wer im Lane-Duel stärker ist, nimmt dem Gegner also Farm weg. Wer zusätzlich Trades gewinnt, senkt dessen HP und damit seinen Anteil weiter.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Jungle</h3>
+<p>Ein Quadrant hat Camps oder ist leer. Wer dort farmt, bekommt <b>300 Gold</b> mit Smite oder 150 ohne. Danach ist der Quadrant <b>6 Ticks</b> leer. Farmen mehrere Einheiten gleichzeitig, teilen sie die Auszahlung. Ein Invade folgt derselben Regel und nimmt dem Gegner das Gold weg.</p>
+<p>Ein Clear-Zyklus sieht so aus: Quadrant A farmen, zwei Ticks laufen, Quadrant B farmen, zwei Ticks zurück. Bis A wieder da ist, bleiben ein bis zwei Ticks für Gank, Recall oder Invade.</p>
+<h3>Sonstiges</h3>
+<p>Passiv: 50 Gold pro Einheit und Tick, auch für Tote. Start: 500 Gold, schon ausgegeben. Kill 300, Turm 250 alle 3 HP, Drake 50 pro anwesender Einheit, Baron 300 pro lebender Einheit. Alles Gold landet auf unspent.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="objectives"><div class="wrap">
+<h2>Drake gibt Stacks, Baron beendet das Spiel</h2>
+<table class="stack">
+<thead><tr><th>Objective</th><th>Spawn</th><th>HP</th><th>Effekt</th></tr></thead>
+<tbody>
+<tr><td><b>Drake</b></td><td>Tick 10 (5:00), danach 10 Ticks nach dem Kill</td><td class="n">2 + Tick / 20</td><td>+5 % Power fürs ganze Team, dauerhaft. Beim vierten Drake die Soul mit weiteren +15 %. Danach gibt es keine Drakes mehr.</td></tr>
+<tr><td><b>Baron</b></td><td>Tick 40 (20:00), danach 12 Ticks nach dem Kill</td><td class="n">8 + Tick / 10</td><td>300 Gold pro lebender Einheit. Für 6 Ticks gilt: doppelter Schaden an Türmen und Nexus, +2 Push-Kraft in jeder Lane. Am gegnerischen Turm machen Baron-Minions auch ohne Champion 1 Schaden pro Tick, wenn kein Verteidiger im Feld steht.</td></tr>
+</tbody></table>
+<p>Objective schlagen macht Schaden in Höhe von m. Früh im Spiel braucht ein Drake mit drei Einheiten etwa zwei Ticks, ein Baron mit fünf Einheiten um 20:00 ebenfalls etwa zwei. Daraus entsteht ein Contest-Fenster. Kommt es im Objective-Feld zum Fight, hat das Team, das gerade schlägt, −0.4 Logit beim Drake und −0.8 beim Baron. Im Fight-Tick gibt es keinen Objective-Schaden.</p>
+</div></section>
+
+<section class="band alt" id="vision"><div class="wrap">
+<h2>Vision entscheidet, wer gecatcht wird</h2>
+<div class="two">
+<div>
+<p>Ein Team sieht ein Feld am Tick-Ende, wenn mindestens eins davon gilt:</p>
+<ul>
+<li>Eine eigene lebende Einheit steht dort.</li>
+<li>Ein eigener Ward steht dort.</li>
+<li>Ein eigener Turm oder die eigene Base steht dort.</li>
+</ul>
+<p>Ward-Charges pro Team: Start mit 2, höchstens 3, alle 4 Ticks kommt eine dazu. Ein Ward hält 6 Ticks. Sweep: eine Charge pro Team, die nach 6 Ticks wiederkommt. Gegnerische Wards sieht man nicht.</p>
+<p>Sicht wirkt zweimal. Sie bestimmt, was man weiß. Und sie zählt im Flucht-Wurf und bei der Überraschung: Wer ungesehen angreift, bekommt +0.5. Wer gesehen wurde, verliert für den Verteidiger den Flucht-Bonus nicht.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Observation pro Team</h3>
+<table class="stack">
+<thead><tr><th>Information</th><th>Wer sieht sie</th></tr></thead>
+<tbody>
+<tr><td>Tick, Türme, Nexus, Wellen-Fronten, Objectives, Drake-Stacks, Baron-Buff</td><td>beide</td></tr>
+<tr><td>Verdientes Gold, Kills, Tode, Respawn-Zähler, Fight-Ergebnisse</td><td>beide (Scoreboard, Kill-Feed)</td></tr>
+<tr><td>Eigene Einheiten, eigene Wards, eigene Camps</td><td>eigenes Team</td></tr>
+<tr><td>Gegnerische Einheit: Feld und HP</td><td>nur bei Sicht, sonst Feld und Ticks seit „zuletzt gesehen“</td></tr>
+<tr><td>Gegnerisches unspent, gegnerische Wards, gegnerische Camps</td><td>niemand</td></tr>
+</tbody></table>
+<p>Das Information Set ist die Folge der eigenen Observations plus die eigenen Befehle. Damit ist perfect recall erfüllt.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="konstanten"><div class="wrap">
+<h2>Alle Konstanten an einem Ort</h2>
+<p>Diese Werte kommen 1:1 in <code>configs/default.yaml</code>. Es sind Startwerte zum Kalibrieren mit eurem Team.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Name</th><th>Default</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>tick_seconds_nominal</td><td class="n">30</td><td>Nur zum Kalibrieren und für die Anzeige</td></tr>
+<tr><td>time_cap</td><td class="n">100 Ticks</td><td>Danach zählt der Heuristik-Payoff</td></tr>
+<tr><td>gold_pivot / ga_exponent</td><td class="n">3000 / 0.08</td><td>m = (spent / pivot)^(ga_exponent · GA)</td></tr>
+<tr><td>hp_factor</td><td class="n">1.0 / 0.75 / 0.5</td><td>Power bei 3 / 2 / 1 HP</td></tr>
+<tr><td>duel_max_side</td><td class="n">2</td><td>Bis zu dieser Größe pro Seite zählt DU statt TF</td></tr>
+<tr><td>fight_beta / thresholds</td><td class="n">4.0 / ±2.5, ±0.7</td><td>Ordered Logit</td></tr>
+<tr><td>tower / nexus / surprise</td><td class="n">1.2 / 2.0 / 0.5</td><td>Logit-Boni</td></tr>
+<tr><td>obj_penalty</td><td class="n">0.4 / 0.8</td><td>Drake / Baron</td></tr>
+<tr><td>escape</td><td class="n">−0.8 / 1.2 / 1.0 / 0.3</td><td>Basis / Turm / gesehen / pro MO-Punkt</td></tr>
+<tr><td>trade_margin</td><td class="n">0.5</td><td>Bereich „nichts passiert“ beim Trade</td></tr>
+<tr><td>respawn</td><td class="n">1 / 2 / 3 Ticks</td><td>bis Tick 30 / bis Tick 60 / danach</td></tr>
+<tr><td>passive / lane / start gold</td><td class="n">50 / 120 / 500</td><td>pro Einheit und Tick / pro Front-Feld und Tick / Start</td></tr>
+<tr><td>camp_gold / smite_factor / camp_respawn</td><td class="n">300 / 0.5 / 6</td><td>Gold mit Smite / Faktor ohne / Ticks leer</td></tr>
+<tr><td>kill / tower / drake / baron gold</td><td class="n">300 / 250 / 50 / 300</td><td>wie im Abschnitt Gold</td></tr>
+<tr><td>tower_hp / nexus_hp</td><td class="n">9 / 5</td><td>Turm-Gold alle 3 HP</td></tr>
+<tr><td>first_wave_tick</td><td class="n">3</td><td>Ab hier steht in jeder Lane eine Front</td></tr>
+<tr><td>drake</td><td class="n">Tick 10, +10, HP 2 + t/20</td><td>+5 % pro Stack, Soul +15 %</td></tr>
+<tr><td>baron</td><td class="n">Tick 40, +12, HP 8 + t/10</td><td>6 Ticks: Turmschaden ×2, +2 Push</td></tr>
+<tr><td>wards</td><td class="n">2 / 3 / 4 / 6</td><td>Start / Max / Ticks pro Charge / Dauer</td></tr>
+<tr><td>sweep</td><td class="n">1 / 6</td><td>Charges / Ticks bis zur nächsten</td></tr>
+<tr><td>cap_payoff</td><td class="n">4000, 0.15, 0.5, 0.3</td><td>h = Gold/4000 + 0.15·Turm-HP-Diff/3 + 0.5·Soul + 0.3·Baron aktiv; Payoff 2σ(h) − 1</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="offen"><div class="wrap">
+<h2>Was ich von dir brauche</h2>
+<div class="q"><b>Tick ≈ 30 s?</b> Damit passen Laufwege und die erste Welle. Die Alternative wären 45 s und dafür längere Wege.</div>
+<div class="q"><b>Micro-Regel beim Engage?</b> Der Verteidiger nimmt an, wenn er den Fight eher gewinnt, sonst flieht er.</div>
+<div class="q"><b>Wards auf Feldern?</b> Das ist meine Empfehlung. Pfad-Wards sehen zusätzlich die Laufrichtung, kosten aber deutlich mehr Regelwerk.</div>
+<div class="q"><b>Ein Turm mit 9 HP pro Lane?</b> Die Alternative sind drei Türme, aber dann braucht jede Lane wieder mehr Felder.</div>
+<div class="q"><b>Smite als einzige Rolle?</b> Ohne Smite würde die KI eventuell mehrere Einheiten in den Jungle schicken. Mit Smite bleibt das möglich, lohnt sich aber weniger.</div>
+<div class="q"><b>Erster Spot?</b> Mein Vorschlag ist das Beispiel oben ab Tick 9: Bot-Duo, Vi und Nidalee frei, alle anderen fest. Das sind vier freie Einheiten, also schon an der Grenze für tabulares CFR.</div>
+</div></section>
+
+<footer>Regelentwurf v2. v1 liegt unter <code>docs/archive/rules_v1.html</code>. Wenn sich eine Regel ändert, werden diese Seite, die CLAUDE.md und <code>configs/default.yaml</code> gemeinsam aktualisiert.</footer>
+
+<script>
+{
+const NODES={BB:[8,92,'Base Blau'],RB:[92,8,'Base Rot'],TB:[8,52,'Top Blau'],TM:[10,10,'Top Mitte'],TR:[50,8,'Top Rot'],
+MB:[30,70,'Mid Blau'],MM:[50,50,'Mid Mitte'],MR:[70,30,'Mid Rot'],BOB:[50,92,'Bot Blau'],BOM:[90,90,'Bot Mitte'],BOR:[92,48,'Bot Rot'],
+JBO:[22,44,'Jgl Blau oben'],JBU:[56,78,'Jgl Blau unten'],JRO:[44,22,'Jgl Rot oben'],JRU:[78,56,'Jgl Rot unten'],BAR:[28,28,'Baron'],DRA:[72,72,'Drake']};
+const LANES=[['BB','TB'],['TB','TM'],['TM','TR'],['TR','RB'],['BB','MB'],['MB','MM'],['MM','MR'],['MR','RB'],['BB','BOB'],['BOB','BOM'],['BOM','BOR'],['BOR','RB']];
+const PATHS=[['BB','JBO'],['BB','JBU'],['RB','JRO'],['RB','JRU'],['TM','BAR'],['BOM','DRA'],['MM','BAR'],['MM','DRA'],['MM','JBO'],['MM','JBU'],['MM','JRO'],['MM','JRU'],['BAR','JBO'],['BAR','JRO'],['DRA','JBU'],['DRA','JRU']];
+const TOWERS={TB:'b',MB:'b',BOB:'b',TR:'r',MR:'r',BOR:'r'};
+const U={KS:["K'Sante",'b'],VI:['Vi','b'],OR:['Orianna','b'],JX:['Jinx','b'],NA:['Nautilus','b'],FI:['Fiora','r'],NI:['Nidalee','r'],SY:['Sylas','r'],KA:["Kai'Sa",'r'],RA:['Rakan','r']};
+const ORDER=['KS','VI','OR','JX','NA','FI','NI','SY','KA','RA'];
+const col=t=>t==='b'?'var(--blue)':'var(--red)';
+
+const mapSVG=st=>{
+  let s=`<defs><marker id="ab${st.k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#6ea8ff"/></marker><marker id="ar${st.k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ff7a70"/></marker></defs>`;
+  s+=`<line class="river" x1="4" y1="4" x2="96" y2="96"/>`;
+  for(const [a,b] of PATHS){const [x1,y1]=NODES[a],[x2,y2]=NODES[b];s+=`<line class="path" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  for(const [a,b] of LANES){const [x1,y1]=NODES[a],[x2,y2]=NODES[b];s+=`<line class="lane" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  // fronts
+  for(const f of Object.values(st.fronts||{})){const [x,y]=NODES[f];s+=`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#e0bd48" stroke-width=".9" stroke-dasharray="1.4 .9"/>`;}
+  // nodes
+  for(const [id,[x,y,l]] of Object.entries(NODES)){
+    const c=id==='BB'?'nd ndB':id==='RB'?'nd ndR':(id==='BAR'||id==='DRA')?'nd ndP':'nd';
+    s+=`<circle class="${c}" cx="${x}" cy="${y}" r="${id==='BB'||id==='RB'?5.5:4.2}"/><text class="lb" x="${x}" y="${y-6.4}">${l}</text>`;
+  }
+  // towers
+  for(const [id,t] of Object.entries(TOWERS)){
+    const hp=(st.towers&&st.towers[id]!=null)?st.towers[id]:9; if(hp<=0) continue;
+    const [x,y]=NODES[id];
+    s+=`<rect x="${x-2.2}" y="${y-2.2}" width="4.4" height="4.4" rx=".6" fill="${t==='b'?'#9cc0f5':'#f5a49c'}"/><text class="tw" x="${x}" y="${y+.15}">${hp}</text>`;
+  }
+  // wards
+  for(const [id,t] of (st.wards||[])){
+    const [x,y]=NODES[id];const dx=t==='b'?-5.2:5.2;
+    s+=`<path d="M${x+dx} ${y-5.6}l1.6 1.6l-1.6 1.6l-1.6 -1.6z" fill="${col(t)}" stroke="#e0bd48" stroke-width=".5"/>`;
+  }
+  if(st.obj) for(const [id,txt] of st.obj){const [x,y]=NODES[id];s+=`<text class="obj" x="${x}" y="${y+18}">${txt}</text>`;}
+  // moves
+  const seen=new Set();
+  for(const [u,a,b,kind] of (st.moves||[])){
+    const key=a+b+kind+U[u][1]; if(seen.has(key)) continue; seen.add(key);
+    const [x1,y1]=NODES[a],[x2,y2]=NODES[b];const d=Math.hypot(x2-x1,y2-y1)||1;
+    const ux=(x2-x1)/d,uy=(y2-y1)/d,t=U[u][1];
+    const off=t==='b'?-1:1;
+    const sx=x1+ux*5-uy*off,sy=y1+uy*5+ux*off,ex=x2-ux*6.5-uy*off,ey=y2-uy*6.5+ux*off;
+    const dash=kind==='g'?'2 1.3':kind==='r'?'.5 1':'none';
+    s+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${t==='b'?'#6ea8ff':'#ff7a70'}" stroke-width="${kind==='a'?1.2:.8}" stroke-dasharray="${dash}" stroke-linecap="round" marker-end="url(#a${t}${st.k})"/>`;
+  }
+  // units
+  const at={};
+  for(const id of ORDER){const p=st.u[id];if(!p)continue;const node=p[2]?(U[id][1]==='b'?'BB':'RB'):p[0];(at[node]=at[node]||[]).push(id);}
+  for(const [node,ids] of Object.entries(at)){
+    const [x,y]=NODES[node];
+    ids.forEach((id,i)=>{
+      const row=Math.floor(i/3),inRow=Math.min(3,ids.length-row*3),k=i%3;
+      const ux=x+(k-(inRow-1)/2)*6.4,uy=y+(node==='BB'||node==='RB'?8.6:7.6)+row*6.4;
+      const [name,t]=U[id],p=st.u[id],dead=p[2];
+      s+=`<g opacity="${dead?.4:1}"><circle cx="${ux}" cy="${uy}" r="3" fill="${col(t)}" stroke="#0f2420" stroke-width=".5"/><text class="ux" x="${ux}" y="${uy}">${id}</text>`;
+      if(!dead&&p[1]<3) for(let h=0;h<3;h++) s+=`<rect x="${ux-2.4+h*1.7}" y="${uy+3.4}" width="1.4" height=".9" fill="${h<p[1]?'#7be08a':'#5a2a2a'}"/>`;
+      if(dead) s+=`<line x1="${ux-2.2}" y1="${uy-2.2}" x2="${ux+2.2}" y2="${uy+2.2}" stroke="#fff" stroke-width=".6"/>`;
+      s+=`<title>${name}</title></g>`;
+    });
+  }
+  return s;
+};
+
+// hero: tick 0
+const hero={k:'h',u:{},fronts:{},wards:[],obj:[['DRA','ab Tick 10'],['BAR','ab Tick 40']]};
+for(const id of ORDER) hero.u[id]=[U[id][1]==='b'?'BB':'RB',3];
+document.getElementById('heroMap').innerHTML=mapSVG(hero);
+
+// gold curve table
+const m=(g,ga)=>Math.pow(g/3000,0.08*ga);
+document.getElementById('gaTable').innerHTML=[1,2,3,4,5].map(ga=>`<tr><td><b>${ga}</b></td>${[500,3000,8000,15000].map(g=>`<td class="n">${m(g,ga).toFixed(2)}</td>`).join('')}</tr>`).join('');
+
+// example
+const base={TB:9,MB:9,BOB:9,TR:9,MR:9,BOR:9};
+const S=[
+{t:'Ausgangslage · Tick 8 · 4:00',
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOM',3],NA:['BOM',3],KA:['BOM',3],RA:['BOM',3],VI:['JBU',3],NI:['JRO',3]},fronts:{t:'TM',m:'MM',b:'BOM'},wards:[['DRA','b']],towers:base,obj:[['DRA','spawnt Tick 10']]},
+ intro:'Alle Laner stehen in der Lane-Mitte, die Wellen treffen sich dort. Vi steht im unteren blauen Quadranten, ihre Camps sind da. Nidalee hat gerade oben gefarmt. Blau hat seit Tick 6 einen Ward am Drake. Alle haben bisher 500 Gold ausgegeben, recallt hat noch niemand.',
+ sight:'Blau sieht Drake (Ward) und alle Lanes. Rot weiß nicht, wo Vi ist.'},
+{t:'Tick 8 · 4:00 → 4:30',
+ cb:[["K'Sante",'Farmen'],['Vi','Farmen, Jgl Blau unten'],['Orianna','Farmen'],['Jinx','Pushen'],['Nautilus','Pushen']],
+ cr:[['Fiora','Traden'],['Nidalee','Gehen → Mid Mitte'],['Sylas','Farmen'],["Kai'Sa",'Farmen'],['Rakan','Farmen']],
+ ev:[
+  {h:'Top-Trade',p:"Fiora tradet K'Sante. Duel-Power 2.82 gegen 3.00 (Fiora hat GA 4 und ist mit 500 Gold noch schwach), also x = −0.25.",roll:[['Fiora gewinnt',32,1],['nichts',24],['Fiora verliert',44]],r:"Fiora gewinnt den Trade trotzdem. K'Sante fällt auf 2 HP."},
+  {h:'Bot-Push',p:'Push-Kraft F = 4 (Jinx) + 1 (Nautilus) − 0 = 5, die Front wandert ins rote Turmfeld. Die 120 Gold werden nach Duel² geteilt: Blau 46, Rot 74.'},
+  {h:'Jungle',p:'Vi farmt den Quadranten: +300 Gold. Er ist bis Tick 14 leer.'},
+  {h:'Nidalee in Mid',p:'Orianna steht in Mid Mitte, also sieht Blau Nidalee. Keiner engaged, es passiert nichts.'}],
+ st:{u:{KS:['TM',2],FI:['TM',3],OR:['MM',3],SY:['MM',3],NI:['MM',3],JX:['BOM',3],NA:['BOM',3],KA:['BOM',3],RA:['BOM',3],VI:['JBU',3]},fronts:{t:'TM',m:'MM',b:'BOR'},wards:[['DRA','b']],towers:base,obj:[['DRA','spawnt Tick 10']],moves:[['NI','JRO','MM','g']]},
+ sight:'Blau sieht Nidalee in Mid. Rot weiß nicht, dass Blau den Drake sieht.',
+ learn:'Die Bot-Welle steht jetzt am roten Turm. Jinx und Nautilus können einen Tick lang etwas anderes tun, ohne Farm zu verlieren.'},
+{t:'Tick 9 · 4:30 → 5:00',
+ cb:[["K'Sante",'Farmen'],['Vi','Angreifen → Drake'],['Orianna','Farmen'],['Jinx','Recall'],['Nautilus','Angreifen → Drake']],
+ cr:[['Fiora','Pushen'],['Nidalee','Gehen → Drake + Ward'],['Sylas','Farmen'],["Kai'Sa",'Gehen → Bot Rot'],['Rakan','Gehen → Bot Rot']],
+ ev:[
+  {h:'Begegnung am Drake',p:'Vi und Nautilus engagen, Nidalee nicht. Aus Sicht Blau ist x = 4·ln(3.99 / 2.60) + 0.5 Überraschung = 2.21. Das ist größer als 0, also versucht Nidalee zu fliehen.'},
+  {h:'Flucht-Wurf',p:'Basis −0.8. Kein eigener Turm. Vi kam aus dem Fog, also gibt es keinen Sicht-Bonus. Mobilität 5 gegen 2.5 bringt +0.75. Zusammen σ(−0.05).',roll:[['Flucht gelingt',49],['misslingt',51,1]],r:'Die Flucht misslingt.'},
+  {h:'Fight, 2 gegen 1 (Duel)',p:'x = 2.21.',roll:[['Stomp Blau',43],['Win Blau',39,1],['Even',13],['Win Rot',4],['Stomp Rot',1]],r:'Blau gewinnt. Nidalee stirbt als schwächster Verlierer, Vi und Nautilus verlieren je 1 HP und bekommen je 150 Kill-Gold. Nidalee respawnt zu Beginn von Tick 11.'},
+  {h:'Nidalees Ward',p:'Wards werden vor den Begegnungen gesetzt. Der Ward steht also, und Rot sieht ab jetzt den Drake.'},
+  {h:'Recall und Lanes',p:'Jinx recallt ungestört: 1300 Gold ausgegeben, volle HP. Top: Fiora pusht (WC 3 gegen 0), die Welle läuft zum blauen Turm. Bot: Kai’Sa und Rakan laufen zu ihrer Welle und farmen erst nächsten Tick.'}],
+ st:{u:{KS:['TM',2],FI:['TM',3],OR:['MM',3],SY:['MM',3],NI:['DRA',0,1],VI:['DRA',2],NA:['DRA',2],JX:['BB',3],KA:['BOR',3],RA:['BOR',3]},fronts:{t:'TB',m:'MM',b:'BOR'},wards:[['DRA','b'],['DRA','r']],towers:base,obj:[['DRA','spawnt Tick 10']],moves:[['VI','JBU','DRA','a'],['NA','BOM','DRA','a'],['NI','MM','DRA','g'],['JX','BOM','BB','r'],['KA','BOM','BOR','g']]},
+ sight:'Beide sehen den Drake. Keiner sieht den Ward des anderen.',
+ learn:'Ward am Drake plus gepushte Bot-Lane ergibt den Collapse auf den Jungler. Weil Rot keine Sicht auf Vi hatte, fehlte Nidalee der Flucht-Bonus.'},
+{t:'Tick 10 · 5:00 → 5:30',
+ cb:[["K'Sante",'Recall'],['Vi','Drake schlagen'],['Orianna','Gehen → Drake'],['Jinx','Gehen → Bot Blau'],['Nautilus','Drake schlagen']],
+ cr:[['Fiora','Gehen → Top Blau'],['Nidalee','tot'],['Sylas','Pushen'],["Kai'Sa",'Farmen'],['Rakan','Farmen']],
+ ev:[
+  {h:'Drake',p:'Der Drake ist gespawnt und hat 2 + 10/20 = 2.5 HP. Vi macht 0.75 Schaden, Nautilus 0.87, es bleiben 0.88. Orianna kommt an und schlägt erst nächsten Tick mit.'},
+  {h:'Mid',p:'Orianna ist weg, Sylas pusht mit F = 3. Die Welle läuft zum blauen Mid-Turm.'},
+  {h:'Top',p:"K'Sante recallt mit 2 HP und kauft (spent 1300). Fiora läuft zu ihrer Welle am blauen Turm."},
+  {h:'Bot',p:'Kai’Sa und Rakan farmen an ihrem Turm, die 120 Gold gehen komplett an Rot.'}],
+ st:{u:{KS:['BB',3],FI:['TB',3],OR:['DRA',3],SY:['MM',3],NI:['DRA',0,1],VI:['DRA',2],NA:['DRA',2],JX:['BOB',3],KA:['BOR',3],RA:['BOR',3]},fronts:{t:'TB',m:'MB',b:'BOR'},wards:[['DRA','b'],['DRA','r']],towers:base,obj:[['DRA','Drake 0.88 HP']],moves:[['KS','TM','BB','r'],['FI','TM','TB','g'],['OR','MM','DRA','g'],['JX','BB','BOB','g']]},
+ sight:'Rot sieht über den eigenen Ward, dass Blau den Drake macht. Mit Nidalee tot ist ein Contest aussichtslos, also baut Rot Druck in Top und Mid auf.',
+ learn:'Ein Cross-Map-Trade, den niemand als Plan gewählt hat. Er entsteht aus fünf Einzelbefehlen pro Team.'},
+{t:'Tick 11 · 5:30 → 6:00',
+ cb:[["K'Sante",'Gehen → Top Blau'],['Vi','Drake schlagen'],['Orianna','Drake schlagen'],['Jinx','Gehen → Bot Mitte'],['Nautilus','Drake schlagen']],
+ cr:[['Fiora','Turm schlagen'],['Nidalee','Gehen → Jgl Rot unten'],['Sylas','Gehen → Mid Blau'],["Kai'Sa",'Farmen'],['Rakan','Farmen']],
+ ev:[
+  {h:'Drake für Blau',p:'Schaden 0.75 + 0.65 + 0.87 = 2.27, das reicht für die restlichen 0.88. Blau hat den ersten Stack: +5 % Power fürs ganze Team und 50 Gold für jede anwesende Einheit. Der nächste Drake spawnt in Tick 21.'},
+  {h:'Top',p:"K'Sante kommt an seinem Turm an. Fiora schlägt den Turm, aber am Tick-Ende steht ein Gegner im Feld, also gibt es keinen Schaden. Keiner engaged."},
+  {h:'Nidalee',p:'Sie respawnt in der Base und geht in ihren unteren Quadranten.'}],
+ st:{u:{KS:['TB',3],FI:['TB',3],OR:['DRA',3],SY:['MB',3],NI:['JRU',3],VI:['DRA',2],NA:['DRA',2],JX:['BOM',3],KA:['BOR',3],RA:['BOR',3]},fronts:{t:'TB',m:'MB',b:'BOR'},wards:[['DRA','b'],['DRA','r']],towers:base,obj:[['DRA','Blau: 1 Drake']],moves:[['KS','BB','TB','g'],['SY','MM','MB','g'],['NI','RB','JRU','g'],['JX','BOB','BOM','g']]},
+ sight:'Rot sieht Blau am Drake. Blau sieht Sylas am eigenen Mid-Turm.',
+ learn:'Verteidigen heißt nur, im Turmfeld zu stehen. Wer nicht dort steht, verliert Turm-HP.'},
+{t:'Tick 12 · 6:00 → 6:30',
+ cb:[["K'Sante",'Angreifen (eigenes Feld)'],['Vi','Gehen → Mid Mitte'],['Orianna','Gehen → Mid Mitte'],['Jinx','Halten'],['Nautilus','Gehen → Bot Mitte']],
+ cr:[['Fiora','Turm schlagen'],['Nidalee','Farmen'],['Sylas','Turm schlagen'],["Kai'Sa",'Farmen'],['Rakan','Farmen']],
+ ev:[
+  {h:'Dive-Abwehr Top',p:"K'Sante engaged unter dem eigenen Turm. Aus Sicht Blau ist x = 4·ln(3.50 / 2.82) + 1.2 Turm = 2.06. Das ist größer als 0, also flieht Fiora. Basis −0.8, gesehen +1.0 (K'Sante stand schon im Feld), Mobilität 3 gegen 2 bringt +0.3.",roll:[['Flucht gelingt',62,1],['misslingt',38]],r:'Fiora zieht sich nach Top Mitte zurück. Kein Fight und kein Turmschaden.'},
+  {h:'Mid-Turm',p:'Sylas schlägt den Turm, und kein Blauer steht im Feld: 9 → 8. Vi und Orianna kommen vom Drake nur bis Mid Mitte. Es gibt keine Kante vom Drake zum blauen Mid-Turm.'},
+  {h:'Jungle',p:'Nidalee farmt ihren Quadranten: +300 Gold. Blaus Ward am Drake läuft am Ende dieses Ticks aus.'}],
+ st:{u:{KS:['TB',3],FI:['TM',3],OR:['MM',3],VI:['MM',2],SY:['MB',3],NI:['JRU',3],NA:['BOM',2],JX:['BOM',3],KA:['BOR',3],RA:['BOR',3]},fronts:{t:'TB',m:'MB',b:'BOR'},wards:[['DRA','r']],towers:{...base,MB:8},obj:[['DRA','nächster Tick 21']],moves:[['FI','TB','TM','g'],['VI','DRA','MM','g'],['OR','DRA','MM','g'],['NA','DRA','BOM','g']]},
+ sight:'Blau sieht Sylas in Mid Blau, Rot sieht Vi und Orianna nicht. Sylas steht neben zwei Gegnern, ohne es zu wissen.',
+ learn:'Der Drake hat Blau einen Teil des Mid-Turms gekostet. Im nächsten Tick können Vi und Orianna von Mid Mitte auf Sylas collapsen, außer er geht vorher zurück.'}
+];
+S.forEach((s,i)=>s.st.k='e'+i);
+
+const esc=v=>String(v);
+const panel=document.getElementById('exPanel'),ticks=document.getElementById('ticks'),exMap=document.getElementById('exMap');
+ticks.innerHTML=S.map((s,i)=>`<button type="button" data-i="${i}">${i===0?'Start':'Tick '+(7+i)}</button>`).join('');
+let cur=0;
+const show=i=>{
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  exMap.innerHTML=mapSVG(s.st);
+  ticks.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===cur)));
+  let h=`<h3 style="margin-top:0">${s.t}</h3>`;
+  if(s.intro) h+=`<p>${s.intro}</p>`;
+  if(s.cb) h+=`<div class="cmds"><div><b class="b">Blau</b><ul>${s.cb.map(([n,c])=>`<li>${n}: <i>${c}</i></li>`).join('')}</ul></div><div class="rc"><b class="r">Rot</b><ul>${s.cr.map(([n,c])=>`<li>${n}: <i>${c}</i></li>`).join('')}</ul></div></div>`;
+  if(s.ev) h+=s.ev.map(e=>`<div class="ev"><b>${e.h}</b><br>${e.p}${e.roll?`<div class="roll">${e.roll.map(([l,p,hit])=>`<div class="rr${hit?' hit':''}"><span>${l}</span><i style="width:${p}%"></i><em>${p} %</em></div>`).join('')}</div>`:''}${e.r?`<div>${e.r}</div>`:''}</div>`).join('');
+  h+=`<p class="sight"><b>Sicht:</b> ${s.sight}</p>`;
+  if(s.learn) h+=`<div class="learn">${s.learn}</div>`;
+  panel.innerHTML=h;
+};
+ticks.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});
+document.getElementById('prev').addEventListener('click',()=>show(cur-1));
+document.getElementById('next').addEventListener('click',()=>show(cur+1));
+document.getElementById('beispiel').addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);});
+show(0);
+
+// calculator
+const sig=x=>1/(1+Math.exp(-x));
+const $=id=>document.getElementById(id);
+const cols={bs:'var(--blue)',bw:'color-mix(in srgb,var(--blue) 55%,var(--bg))',e:'var(--mute)',rw:'color-mix(in srgb,var(--red) 55%,var(--bg))',rs:'var(--red)'};
+const draw=()=>{
+  const lr=+$('ratio').value;
+  const x=4*lr+(+$('tow').value)+(+$('sur').value)+(+$('obj').value);
+  const a=sig(x-2.5),b=sig(x-0.7),c=sig(x+0.7),d=sig(x+2.5);
+  const o=[['Stomp Blau',a,'bs'],['Win Blau',b-a,'bw'],['Even',c-b,'e'],['Win Rot',d-c,'rw'],['Stomp Rot',1-d,'rs']];
+  $('rv').textContent=Math.exp(lr).toFixed(2);
+  $('bars').innerHTML=o.map(([n,p,k])=>`<div class="bar"><span>${n}</span><i style="width:${(p*100).toFixed(1)}%;background:${cols[k]}"></i><em>${Math.round(p*100)} %</em></div>`).join('');
+  const twR=+$('tow').value<0?1.2:0;
+  const flee=[0,1].map(seen=>Math.round(sig(-0.8+twR+seen)*100));
+  $('micro').innerHTML=`x = ${x.toFixed(2)}. Engaged Blau, ${x<=0?'<b>nimmt Rot den Fight an</b>':`<b>flieht Rot</b>: Chance ${flee[0]} % ohne und ${flee[1]} % mit Sicht auf die Angreifer, bei gleicher Mobilität`}.`;
+};
+['ratio','tow','sur','obj'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+}
+</script>
+</body>
+</html>

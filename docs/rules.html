@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro game rules v7</title>
+<meta name="claude:search" content="Regelwerk v7 für ein rundenbasiertes, vereinfachtes League-of-Legends-Macro-Spiel: 39 Felder an echten Map-Koordinaten, 15-Sekunden-Ticks mit Bewegungspunkten, verdeckte Haltungen (safe, vorsichtig, offensiv, all-in) statt Kampfphase, automatischer Flash, Turmschaden nach Power, Krabbe im Pit-Feld. Mit Karte, Heatmap, illustrierten Beispielen und allen Konstanten. Ähnlich einem Brettspiel-Regelheft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efede7,#131714);--ink:light-dark(#18201c,#e6e9e4);--mute:light-dark(#56605a,#a3aca5);
+--panel:light-dark(#ffffff,#1c221e);--line:light-dark(#d3d0c6,#333b35);
+--rift:#0f2420;--riftink:#e8efe9;--blue:#3a7bd5;--red:#d9443a;--gold:#c9a227;--goldink:light-dark(#8a6d0b,#e0bd48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:600;margin-top:1.4em}
+p,li{max-width:70ch}
+code{font-size:.92em;background:light-dark(#e4e1d8,#262d28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--rift);color:var(--riftink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:#c9d6cd}
+.draft{display:inline-block;background:var(--gold);color:#1b1503;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:14px;font-size:14px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0;padding:0;list-style:none}
+@media(max-width:520px){.phases{grid-template-columns:minmax(0,1fr)}}
+.phases li{background:#173129;border-radius:8px;padding:10px 12px;font-size:14.5px;color:#b5c4ba}
+.phases b{display:block;font-family:Archivo,sans-serif;font-size:19px;color:#fff;line-height:1.2}
+.mapbox{overflow-x:auto}
+svg.map{width:100%;min-width:460px;height:auto;display:block;background:var(--rift);border-radius:10px}
+.map .lane{stroke:#3d5a4f;stroke-width:3.2;stroke-linecap:round}
+.map .path{stroke:#2f4a40;stroke-width:1.3;stroke-dasharray:1.6 1.2}
+.map .river{stroke:#1d4a5c;stroke-width:9;stroke-linecap:round;opacity:.6}
+.map .nd{fill:#1a3a31;stroke:#6f8f83;stroke-width:.6}
+.map .ndB{fill:#1d3558;stroke:var(--blue)}.map .ndR{fill:#4a1f1c;stroke:var(--red)}
+.map .ndP{fill:#2f2a12;stroke:var(--gold)}
+.map text{font-family:"Source Sans 3",sans-serif;fill:#e8efe9}
+.map .lb{font-size:3.3px;font-weight:600;text-anchor:middle}
+.map .ux{font-size:2.7px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#fff}
+.map .tw{font-size:2.6px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#1b1503}
+.map .obj{font-size:2.8px;text-anchor:middle;fill:#e0bd48}
+.map .vv{font-size:2.6px;font-weight:600;fill:#e0bd48}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--bg);outline:2px solid var(--blue)}
+.scroll{overflow-x:auto}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,44px)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.formula{background:var(--rift);color:var(--riftink);padding:14px 18px;border-radius:8px;font:15px/1.7 ui-monospace,Consolas,monospace;overflow-x:auto;max-width:100%}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li b{font-family:Archivo,sans-serif}
+@media(max-width:600px){.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.b{color:var(--blue);font-weight:600}.r{color:var(--red);font-weight:600}.g{color:var(--goldink);font-weight:600}
+.dev{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0}
+.dev h3{margin-top:0}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;padding:0;list-style:none}
+.changes li{padding:10px 0;border-bottom:1px solid var(--line)}
+.changes b{display:block;font-family:Archivo,sans-serif}
+.ex{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ticks button,.nav2 button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ticks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ticks button:focus-visible,.nav2 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.nav2{display:flex;gap:8px}
+.ph{margin-top:14px;padding-top:10px;border-top:2px solid var(--line)}
+.ph h4{font:600 16px Archivo,sans-serif;margin:0 0 6px}
+.cmds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 8px}
+@media(max-width:520px){.cmds{grid-template-columns:minmax(0,1fr)}}
+.cmds div{background:var(--bg);border-radius:8px;padding:8px 12px;border-top:4px solid var(--blue);font-size:15px}
+.cmds div.rc{border-top-color:var(--red)}
+.cmds ul{margin:2px 0 0;padding:0;list-style:none}
+.cmds li i{font-style:normal;color:var(--mute)}
+.ev{padding:8px 0}
+.ev b{font-family:Archivo,sans-serif}
+.roll{display:grid;gap:4px;margin:8px 0 2px}
+.rr{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14.5px}
+.rr i{display:block;height:16px;border-radius:3px;background:var(--line)}
+.rr.hit{font-weight:600}
+.rr.hit i{background:var(--gold)}
+.rr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.learn{background:var(--rift);color:var(--riftink);border-radius:8px;padding:12px 16px;margin-top:14px}
+.sight{font-size:15px;color:var(--mute);margin-top:10px}
+.note{font-size:14px;color:var(--mute)}
+.calc{background:var(--bg);border-radius:10px;padding:18px;display:grid;gap:14px}
+.calc label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.calc input[type=range]{width:100%;height:32px;accent-color:var(--blue)}
+.calc select{font:16px "Source Sans 3",sans-serif;padding:8px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:3px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.big{font:800 clamp(28px,4vw,40px) Archivo,sans-serif;color:var(--goldink)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}
+.flow div{background:var(--bg);border-radius:8px;padding:12px 14px;border-left:4px solid var(--line)}
+.flow div.f{border-left-color:var(--red)}.flow div.e{border-left-color:var(--gold)}.flow div.t{border-left-color:var(--blue)}
+.flow b{display:block;font-family:Archivo,sans-serif}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q b{font-family:Archivo,sans-serif}
+.v7sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.v7sum div{background:var(--rift);color:#b5c4ba;border-radius:8px;padding:12px 14px;font-size:15px}
+.v7sum b{display:block;font:600 18px Archivo,sans-serif;color:#fff}
+.stances{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.st ul{margin:8px 0 0;padding-left:1.1em;font-size:15px}
+.chip{display:inline-block;font:600 15px Archivo,sans-serif;padding:3px 12px;border-radius:99px}
+.s0 .chip{background:#8aa39a;color:#10201a}.s1 .chip{background:#a9b86a;color:#10201a}.s2 .chip{background:#e0a030;color:#1b1503}.s3 .chip{background:#c0392b;color:#fff}
+.heat{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
+.hc{padding:12px 4px;text-align:center;border-radius:4px;font-weight:600;background:color-mix(in srgb,#c9a227 calc(var(--p)*1%),var(--panel));color:var(--ink)}
+.hc[style*="--p:100"],.hc[style*="--p:80"],.hc[style*="--p:55"]{color:#1b1503}
+.hc.hh{background:none;color:var(--mute);font-size:13.5px;font-weight:600;padding:12px 2px}
+.band3{background:var(--panel);border-radius:10px;padding:14px}
+.bl{display:flex;gap:8px;font-size:14px;color:var(--mute)}
+.stk{display:flex;height:30px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 8px}
+.stk i{display:flex;align-items:center;justify-content:center;font:600 13px "Source Sans 3",sans-serif;font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.band3 ul{padding-left:1.1em;margin:0}
+.scns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:10px}
+.scn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.scn svg{width:100%;height:auto;display:block}
+.scn h4{font:600 18px Archivo,sans-serif;margin:12px 0 4px}
+.scn ul{padding-left:1.1em;margin:0;font-size:15.5px}
+.gold7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.gold7 div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:15px;border-top:3px solid var(--gold)}
+.gold7 b{display:block;font-family:Archivo,sans-serif}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<div>
+<span class="draft">v7, abgesegnet 17.12.2026</span>
+<h1>Das Macro-Spiel: Regeln v7</h1>
+<p>Jeder Tick ist ein Spielzug von 15 s. Alle bewegen sich gleichzeitig und wählen dabei verdeckt eine Haltung. Wo sich Gegner treffen, entscheiden die Haltungen, ob ein Fight ausbricht; Flucht und Flash würfelt das Spiel selbst. Zuletzt farmt, pusht, schlägt oder recallt, wer nicht gekämpft hat. Befehle gibt es für jede Einheit einzeln.</p>
+<ul class="phases">
+<li><b>1 Bewegung</b>9 Bewegungspunkte, Haltung safe / vorsichtig / offensiv / all-in, Ward, Sweep, TP, Collapse</li>
+<li><b>2 Kontakt</b>automatisch: Fight-Chance aus den Haltungen, Flucht, Flash, sonst Poke</li>
+<li><b>3 Farmen</b>Farmen, Pushen (ab offensiv), Lauern, Turm, Objective, Krabbe, Recall</li>
+</ul>
+</div>
+<figure style="margin:0">
+<svg viewBox="0 0 740 740" style="width:100%;max-width:740px;height:auto;background:#0f2420;border-radius:10px;display:block" role="img" aria-label="Map v7 (ohne Beschriftung): 39 Felder, 64 Kanten; Baron- und Drake-Pit sind zugleich die Krabben-Felder"><line x1="40" y1="40" x2="700" y2="700" stroke="#1d4a5c" stroke-width="26" stroke-linecap="round" opacity=".45"/><line x1="78" y1="658" x2="58" y2="526" stroke="#888" stroke-width="2"/><line x1="78" y1="658" x2="182" y2="555" stroke="#888" stroke-width="2"/><line x1="78" y1="658" x2="214" y2="678" stroke="#888" stroke-width="2"/><line x1="662" y1="82" x2="526" y2="62" stroke="#888" stroke-width="2"/><line x1="662" y1="82" x2="558" y2="185" stroke="#888" stroke-width="2"/><line x1="662" y1="82" x2="682" y2="214" stroke="#888" stroke-width="2"/><line x1="58" y1="526" x2="76" y2="405" stroke="#888" stroke-width="2"/><line x1="58" y1="526" x2="182" y2="555" stroke="#888" stroke-width="2"/><line x1="76" y1="405" x2="49" y2="218" stroke="#888" stroke-width="2"/><line x1="76" y1="405" x2="106" y2="318" stroke="#888" stroke-width="2"/><line x1="49" y1="218" x2="115" y2="115" stroke="#888" stroke-width="2"/><line x1="49" y1="218" x2="106" y2="318" stroke="#888" stroke-width="2"/><line x1="115" y1="115" x2="215" y2="52" stroke="#888" stroke-width="2"/><line x1="115" y1="115" x2="220" y2="260" stroke="#b58ad0" stroke-width="2"/><line x1="215" y1="52" x2="394" y2="74" stroke="#888" stroke-width="2"/><line x1="215" y1="52" x2="320" y2="135" stroke="#888" stroke-width="2"/><line x1="394" y1="74" x2="526" y2="62" stroke="#888" stroke-width="2"/><line x1="394" y1="74" x2="320" y2="135" stroke="#888" stroke-width="2"/><line x1="526" y1="62" x2="558" y2="185" stroke="#888" stroke-width="2"/><line x1="182" y1="555" x2="252" y2="500" stroke="#888" stroke-width="2"/><line x1="182" y1="555" x2="214" y2="678" stroke="#888" stroke-width="2"/><line x1="252" y1="500" x2="292" y2="420" stroke="#888" stroke-width="2"/><line x1="252" y1="500" x2="189" y2="418" stroke="#888" stroke-width="2"/><line x1="252" y1="500" x2="347" y2="468" stroke="#888" stroke-width="2"/><line x1="292" y1="420" x2="370" y2="370" stroke="#888" stroke-width="2"/><line x1="292" y1="420" x2="189" y2="418" stroke="#888" stroke-width="2"/><line x1="292" y1="420" x2="347" y2="468" stroke="#888" stroke-width="2"/><line x1="370" y1="370" x2="448" y2="320" stroke="#888" stroke-width="2"/><line x1="370" y1="370" x2="315" y2="315" stroke="#888" stroke-width="2"/><line x1="370" y1="370" x2="425" y2="425" stroke="#888" stroke-width="2"/><line x1="448" y1="320" x2="488" y2="240" stroke="#888" stroke-width="2"/><line x1="448" y1="320" x2="551" y2="322" stroke="#888" stroke-width="2"/><line x1="448" y1="320" x2="393" y2="272" stroke="#888" stroke-width="2"/><line x1="488" y1="240" x2="558" y2="185" stroke="#888" stroke-width="2"/><line x1="488" y1="240" x2="551" y2="322" stroke="#888" stroke-width="2"/><line x1="488" y1="240" x2="393" y2="272" stroke="#888" stroke-width="2"/><line x1="558" y1="185" x2="682" y2="214" stroke="#888" stroke-width="2"/><line x1="214" y1="678" x2="346" y2="666" stroke="#888" stroke-width="2"/><line x1="346" y1="666" x2="525" y2="688" stroke="#888" stroke-width="2"/><line x1="346" y1="666" x2="420" y2="605" stroke="#888" stroke-width="2"/><line x1="525" y1="688" x2="625" y2="625" stroke="#888" stroke-width="2"/><line x1="525" y1="688" x2="420" y2="605" stroke="#888" stroke-width="2"/><line x1="625" y1="625" x2="691" y2="522" stroke="#888" stroke-width="2"/><line x1="625" y1="625" x2="520" y2="480" stroke="#b58ad0" stroke-width="2"/><line x1="691" y1="522" x2="664" y2="335" stroke="#888" stroke-width="2"/><line x1="691" y1="522" x2="634" y2="422" stroke="#888" stroke-width="2"/><line x1="664" y1="335" x2="682" y2="214" stroke="#888" stroke-width="2"/><line x1="664" y1="335" x2="634" y2="422" stroke="#888" stroke-width="2"/><line x1="106" y1="318" x2="194" y2="345" stroke="#888" stroke-width="2"/><line x1="194" y1="345" x2="189" y2="418" stroke="#888" stroke-width="2"/><line x1="194" y1="345" x2="220" y2="260" stroke="#888" stroke-width="2"/><line x1="347" y1="468" x2="393" y2="535" stroke="#888" stroke-width="2"/><line x1="347" y1="468" x2="425" y2="425" stroke="#888" stroke-width="2"/><line x1="393" y1="535" x2="420" y2="605" stroke="#888" stroke-width="2"/><line x1="393" y1="535" x2="520" y2="480" stroke="#888" stroke-width="2"/><line x1="634" y1="422" x2="546" y2="395" stroke="#888" stroke-width="2"/><line x1="546" y1="395" x2="551" y2="322" stroke="#888" stroke-width="2"/><line x1="546" y1="395" x2="520" y2="480" stroke="#888" stroke-width="2"/><line x1="393" y1="272" x2="347" y2="205" stroke="#888" stroke-width="2"/><line x1="393" y1="272" x2="315" y2="315" stroke="#888" stroke-width="2"/><line x1="347" y1="205" x2="320" y2="135" stroke="#888" stroke-width="2"/><line x1="347" y1="205" x2="220" y2="260" stroke="#888" stroke-width="2"/><line x1="315" y1="315" x2="220" y2="260" stroke="#b58ad0" stroke-width="2"/><line x1="425" y1="425" x2="520" y2="480" stroke="#b58ad0" stroke-width="2"/><circle cx="78" cy="658" r="14" fill="#2a5d9f" stroke="#0f2420" stroke-width="2"/><circle cx="662" cy="82" r="14" fill="#9f2a2a" stroke="#0f2420" stroke-width="2"/><circle cx="58" cy="526" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="76" cy="405" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="49" cy="218" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="115" cy="115" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><circle cx="215" cy="52" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="394" cy="74" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="526" cy="62" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="182" cy="555" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="252" cy="500" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="292" cy="420" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="370" cy="370" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><circle cx="448" cy="320" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="488" cy="240" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="558" cy="185" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="214" cy="678" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="346" cy="666" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="525" cy="688" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><circle cx="625" cy="625" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><circle cx="691" cy="522" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="664" cy="335" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="682" cy="214" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><circle cx="106" cy="318" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="194" cy="345" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="189" cy="418" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="347" cy="468" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="393" cy="535" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="420" cy="605" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="634" cy="422" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="546" cy="395" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="551" cy="322" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="393" cy="272" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="347" cy="205" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="320" cy="135" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><circle cx="315" cy="315" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><circle cx="425" cy="425" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><circle cx="220" cy="260" r="14" fill="#9b59b6" stroke="#0f2420" stroke-width="2"/><circle cx="230" cy="270" r="5" fill="#5bc0be" stroke="#0f2420" stroke-width="1.5"/><circle cx="520" cy="480" r="14" fill="#9b59b6" stroke="#0f2420" stroke-width="2"/><circle cx="530" cy="490" r="5" fill="#5bc0be" stroke="#0f2420" stroke-width="1.5"/></svg>
+</figure>
+</div></header>
+
+<nav class="scroll" aria-label="Abschnitte">
+<a href="#v72">v7.2</a><a href="#v7">v7</a><a href="#v7beispiele">v7 Beispiele</a><a href="#v6">v6</a><a href="#aenderungen">Änderungen</a><a href="#beispiel">Beispiel</a><a href="#map">Map</a><a href="#einheiten">Einheiten</a><a href="#ablauf">Tick-Ablauf</a><a href="#kampf">Kampf</a><a href="#waves">Wellen</a><a href="#tuerme">Türme &amp; Nexus</a><a href="#gold">Gold</a><a href="#objectives">Objectives</a><a href="#vision">Vision</a><a href="#konstanten">Konstanten</a><a href="#offen">Offen</a>
+</nav>
+
+<section class="band" id="v72"><div class="wrap">
+<h2>Nachträge v7.2 (18.–21.12.2026): Level-Gold, Fight-Feinschliff, Objectives, Comp</h2>
+<p><b>Geht v7 und allem darunter vor.</b> Alle Werte stehen in <code>configs/default.yaml</code>.</p>
+<h3>Stärke und Fights</h3>
+<ul>
+<li><b>Level als Gold:</b> Stärke = TF × gold_mult(Item-Gold + Level-Gold) × Ult-Stufe. Level-Gold = 5000 (L1-Stats) + 1500 für L2 und L3 + 1000 pro weiteres Level. XP bestimmt nur das Level, XP-Gold gestrichen. <code>gold_exponent</code> 2.1.</li>
+<li><b>Runde in 5 Teilschritten:</b> Wer mitten in der Runde stirbt, macht nur bis dahin Schaden. Team-Rauschen schrumpft mit der Fight-Größe, der Engage-Burst ebenso.</li>
+<li><b>Turm im Fight:</b> einmal pro Fight der Turm-Aggro-Anteil der max. HP nach Angreifer-Level (90/50/30 % bei L1/6/16), Nexustürme ×0.83, Nexus selbst 0.</li>
+<li><b>Haltung im Fight:</b> ausgeteilter Schaden ×0.85/0.95/1/1.1, erhaltener ×0.8/0.9/1/1.35 (safe … all-in). Wer im selben Tick gekämpft hat, cleart die Welle nur halb.</li>
+<li><b>Engage-Richtung:</b> Flucht von vorne +1.0 nur für safe, von der Seite −0.5, von hinten (abgeschnitten) −2.0; +0.8 auf Level 1, ab Level 3 nichts; vorsichtig −0.6.</li>
+<li><b>Recall</b> nur ohne jeden Schaden im selben Tick.</li>
+</ul>
+<h3>Objectives und Gold</h3>
+<ul>
+<li><b>Leash-Reset:</b> Ein Objective, das einen Tick niemand schlägt, hat wieder volle HP. Baron-HP = 1.6 × Schaden von 5 Ø-Champions pro Tick (zu fünft meist 2 Ticks).</li>
+<li><b>Drake:</b> +2 % Fight-Stärke pro Drake (vorher 5 %), Soul +15 %.</li>
+<li><b>Baron (Wiki V26.01):</b> 150 Gold pro lebendem Champion + 100 für den Smite-Träger; Hand of Baron = flaches Kampf-Gold pro Champion für 180 s, fest beim Holen: 400 (20:00) bis 1650 (ab 40:00), linear. Gebäude ×2 bleibt.</li>
+<li><b>Camps</b> nach Patch 26.1: Buffs/Wolves/Raptors 0:55, Gromp/Krugs 1:07, Krabbe 2:55.</li>
+<li><b>Objective-Bounty wie League:</b> nur Gold-Rückstand, ab 14:00 und nach 60 s Rückstand, Basis + 10 % des Rückstands, max. 1000.</li>
+</ul>
+<h3>Team-Comp: AD/AP und CC (21.12.)</h3>
+<ul>
+<li><b>Neue Champion-Werte:</b> <code>ap</code> 0–1 (Magieschaden-Anteil), <code>cc</code> 1–5 (bringt CC), <code>ccv</code> 1–5 (leidet unter CC: Yi/Samira 5, Tanks 1).</li>
+<li><b>AD/AP:</b> AP-Anteil des Teams nach Stärke gewichtet über alle 5 (ein AP-Support zählt wenig). Außerhalb von 25–75 % sinkt der Fight-Schaden bis −10 % (Full AD/AP), Rampe von 10:00 bis 25:00 (Resistenz-Items).</li>
+<li><b>CC im Fight:</b> CC-Budget einer Seite = Σ (cc − 1)/4. Es verteilt sich zu (1 − α) gleichmäßig und zu α nach Schadensanteil auf die Gegner; α wird pro Fight und Seite gewürfelt (Ø 0.75, mehr bei hohem Reach), dazu Zufall pro Champion. Schaden × (1 − 0.45 · (ccv − 1)/4 · Effekt(Last)), Sättigung bei Last 4.</li>
+<li><b>CC beim Catchen:</b> Flucht vor und im Fight −1.5 × ((1 − e<sup>−Last</sup>) − Referenz eines Ø-Champions). Ohne CC entkommt man leichter.</li>
+<li><b>Kalibrierung</b> (<code>analysis/comp_lab.py</code>, 5v5 Level 16): Full AD vs gemischt ~42 %, ohne CC vs CC 4 30 %, Funnel (24k ADC) vs gleich verteiltes Gold 56 % (ohne CC 62 %), Funnel-Samira vs viel CC 36 %. Fight-Varianz unverändert.</li>
+</ul>
+</div></section>
+
+<section class="band" id="v7"><div class="wrap">
+<h2>Regeln v7: Haltung statt Kampfphase, Turm-Paket, Krabbe im Pit</h2>
+<p><b>Dieser Abschnitt geht allem darunter vor, auch v6.</b> Grundlage sind Raphis Entscheidungen vom 17.12.2026. Alles, was hier nicht steht, gilt wie in v6.</p>
+
+<div class="v7sum">
+<div><b>1 Bewegung + Haltung</b>Jede Einheit wählt mit dem Bewegungsbefehl verdeckt eine Haltung: safe, vorsichtig, offensiv oder all-in.</div>
+<div><b>2 Kontakt (automatisch)</b>Wo beide Teams stehen, entscheiden die Haltungen: Fight oder nur Poke. Flucht und Flash würfelt das Spiel selbst.</div>
+<div><b>3 Farmen</b>Wie bisher. Last-Hit-Anteil und Pushen hängen von der Haltung ab.</div>
+</div>
+<p class="note">Gestrichen: Phase 2 Kampf (<code>CombatCmd</code>), der Flash-Befehl (<code>FlashCmd</code>), Trades, Zoning und geteilter Lane-Farm, die Druck-Stufen und die verdeckte Team-Haltung Frontline/Dive (Raphi: Micro-Entscheidung; Fokus auf Carries kommt nur noch über Reach).</p>
+
+<h3 id="haltung">Vier Haltungen</h3>
+<div class="stances">
+<div class="st s0"><span class="chip">safe</span><ul><li>60 % der Last-Hits</li><li>kein Pushen</li><li>Flucht vor dem Fight, Bonus +1.0</li><li>fast nie Fight</li></ul></div>
+<div class="st s1"><span class="chip">vorsichtig</span><ul><li>85 % der Last-Hits</li><li>kein Pushen</li><li>Flucht vor dem Fight, Bonus +0.3</li></ul></div>
+<div class="st s2"><span class="chip">offensiv</span><ul><li>100 % der Last-Hits</li><li>Pushen erlaubt</li><li>keine Flucht vor dem Fight</li><li>gilt im nächsten Tick als „vorne“</li></ul></div>
+<div class="st s3"><span class="chip">all-in</span><ul><li>100 % der Last-Hits</li><li>Pushen erlaubt</li><li>keine Flucht vor dem Fight</li><li>Fight fast sicher</li></ul></div>
+</div>
+<p>Die Haltung ist verdeckt und fällt vor dem Wissen, wer im Feld landet. Daraus entsteht das Ratespiel: Wer immer safe spielt, verliert 40 % Farm, wer immer offensiv spielt, läuft in Trapping. Lauern (<code>LURK</code>) bleibt ein Farm-Befehl wie in v5.1.</p>
+
+<h3>Wann bricht ein Fight aus?</h3>
+<div class="two">
+<div>
+<ol>
+<li><b>Stufe jeder Einheit</b> = Haltung (0 bis 3) + 0.25 × (ENG − 3). Ein Nautilus (ENG 5) auf vorsichtig hat 1.5, eine Jinx (ENG 1) auf offensiv 1.5.</li>
+<li><b>Stufe einer Seite</b> = die höchste Stufe ihrer Einheiten im Feld. Ein offensiver Mitspieler zieht die anderen mit hinein.</li>
+<li><b>Fight-Chance pro Tick</b> aus der Tabelle rechts, zwischen den Stufen linear interpoliert (Stufen unter 0 zählen als 0, über 3 als 3).</li>
+<li><b>Aggressor</b> ist die Seite, deren Stufe um mindestens 0.5 höher ist. Sonst sind beide engaged, und niemand darf vorher fliehen.</li>
+<li><b>Hinterhalt:</b> Lauerte eine Seite unsichtbar im Feld und die andere lief hinein, gibt es immer einen Fight, und die Lauernden sind Aggressor (wie v5.1).</li>
+</ol>
+</div>
+<figure style="margin:0">
+<div class="heat" role="table" aria-label="Fight-Chance pro Tick nach Stufe beider Seiten">
+<div class="hc hh"></div><div class="hc hh">Rot safe</div><div class="hc hh">vorsichtig</div><div class="hc hh">offensiv</div><div class="hc hh">all-in</div>
+<div class="hc hh">Blau safe</div><div class="hc" style="--p:0">0 %</div><div class="hc" style="--p:0">0 %</div><div class="hc" style="--p:10">10 %</div><div class="hc" style="--p:35">35 %</div>
+<div class="hc hh">vorsichtig</div><div class="hc" style="--p:0">0 %</div><div class="hc" style="--p:0">0 %</div><div class="hc" style="--p:20">20 %</div><div class="hc" style="--p:55">55 %</div>
+<div class="hc hh">offensiv</div><div class="hc" style="--p:10">10 %</div><div class="hc" style="--p:20">20 %</div><div class="hc" style="--p:45">45 %</div><div class="hc" style="--p:80">80 %</div>
+<div class="hc hh">all-in</div><div class="hc" style="--p:35">35 %</div><div class="hc" style="--p:55">55 %</div><div class="hc" style="--p:80">80 %</div><div class="hc" style="--p:100">100 %</div>
+</div>
+<figcaption class="note">Chance pro 15-s-Tick, dass ein Fight ausbricht (<code>stance.fight_prob</code>). Symmetrisch: es zählt nur, welche Stufe welche Seite hat.</figcaption>
+</figure>
+</div>
+
+<h3>Aggressor und Verteidiger</h3>
+<div class="flow">
+<div class="f"><b>Aggressor</b>Gewinnt leichter: Runde-1-Burst wie bisher der Engager, Überraschungs-Burst, wenn er aus dem Fog kam. Dafür zwei Nachteile: Die gegnerischen Minions im Feld schießen ihn (Zusatzschaden 0.2 × min(Minions/6, 2) HP pro Runde, fällt bis 20:00 linear auf 0), und verliert er, flieht er schlechter (−0.8 auf die Flucht-Logit im Fight).</div>
+<div class="t"><b>Verteidiger auf safe/vorsichtig</b>Würfeln vor dem Fight einzeln die Flucht. Logit = −0.5 + 0.4 × (DIS − höchster ENG der Aggressoren) + Haltungsbonus (safe +1.0, vorsichtig +0.3) + eigener Turm 1.2 + „nicht vorne“ 1.0 + Aggressor gesehen 0.8 + Gelände (Korridor −0.5, Pit nach Objective −1.0) − Red-Buff-Slow 0.5 − Hinterhalt 1.5. Die Chance gilt für 30 s, pro Tick also p<sup>0.5</sup>.</div>
+<div class="e"><b>Flucht gelingt</b>Die Einheit bleibt im Feld und farmt weiter (mit ihrem Last-Hit-Anteil), verliert aber HP: 10 % × Powerverhältnis Aggressor/Verteidiger (0.5 bis 2) × Lethality. Nie tödlich. Auf Level 1 ist das ~3 %, ab Level 6 ~10 %.</div>
+<div><b>Verteidiger auf offensiv/all-in</b>Nehmen den Fight an. Der Fight selbst läuft wie bisher (bis 3 Runden, Flucht pro Runde, Collapse ab Runde 2).</div>
+</div>
+<p>„Vorne“ ist, wer im Tick davor offensiv/all-in war oder gepusht hat, oder im gegnerischen Turmfeld steht. Wer gepusht hat, macht im nächsten Tick außerdem 15 % weniger Fight-Schaden (Fähigkeiten auf Minions).</p>
+
+<h3>Flash ist automatisch</h3>
+<div class="two">
+<div>
+<p>Flash gibt es nicht mehr als Befehl. Das Spiel setzt ihn nur ein, wenn er den Ausgang der Flucht ändert (Cooldown 300 s):</p>
+<ul>
+<li>Aggressor-Flash: −2.0 auf die Flucht-Logit („hinterher“).</li>
+<li>Verteidiger-Flash: +2.0 („weg“).</li>
+<li>Haben beide Flash und würde einer den Ausgang drehen, flashen beide und heben sich auf. Das Ergebnis ist dann dasselbe wie ohne Flash, aber beide Flashes sind weg.</li>
+</ul>
+<p>Technisch: ein Wurf r. Liegt r unter der Chance mit Aggressor-Flash, entkommt man ohne Flash. Liegt r im Band darüber, entscheidet der Aggressor-Flash. Liegt r im Band über der Grundchance, entscheidet der eigene Flash.</p>
+</div>
+<figure style="margin:0">
+<div class="band3">
+<div class="bl"><b>r</b> <span>0</span><span style="margin-left:auto">1</span></div>
+<div class="stk"><i style="width:56%;background:#3c8d40">entkommt</i><i style="width:32%;background:#c9a227;color:#1b1503">Band A</i><i style="width:10%;background:#d9843a">Band B</i><i style="width:2%;background:#9f2a2a"></i></div>
+<ul class="note">
+<li><b>Grün</b>: entkommt auch gegen Flash, keiner flasht.</li>
+<li><b>Band A</b>: entkommt, außer der Aggressor flasht hinterher. Hat der Verteidiger Flash, flashen beide → entkommt.</li>
+<li><b>Band B</b>: gefangen, außer der Verteidiger flasht weg. Hat der Aggressor Flash, flashen beide → gefangen.</li>
+<li><b>Rot</b>: gefangen, auch mit Flash.</li>
+</ul>
+</div>
+<figcaption class="note">Bandbreiten aus Beispiel 3 (Kai'Sa vorsichtig gegen Nautilus).</figcaption>
+</figure>
+</div>
+
+<h3>Kein Fight: Poke</h3>
+<p>Bricht kein Fight aus, obwohl beide Teams im Feld stehen, chippt jeder Champion mit POKE &gt; 1 einen zufälligen Gegner: im Schnitt 0.12 × (POKE − 1)/4 HP pro Tick (bei 3 HP Maximum: POKE 5 ≈ 4 %, POKE 3 ≈ 2 %), gleichverteilt zwischen 0 und dem Doppelten. Poke bringt niemanden unter 0.25 HP (8 %). Lane-Druck entsteht damit aus Poke, Last-Hit-Verlust und der Drohung eines Fights, nicht mehr aus Trade- und Zone-Befehlen.</p>
+
+<h3 id="v7beispiele">Drei Beispiele</h3>
+<div class="scns">
+
+<article class="scn">
+<svg viewBox="0 0 300 150" role="img" aria-label="Mid-Mitte: Orianna offensiv, Sylas safe">
+<rect x="0" y="0" width="300" height="150" rx="10" fill="#1b3a30"/><rect x="0" y="55" width="300" height="40" fill="#5a5444" opacity=".6"/>
+<g fill="#6ea8ff"><rect x="110" y="66" width="7" height="7"/><rect x="110" y="78" width="7" height="7"/><rect x="100" y="72" width="7" height="7"/></g>
+<g fill="#f5a49c"><rect x="183" y="66" width="7" height="7"/><rect x="183" y="78" width="7" height="7"/><rect x="193" y="72" width="7" height="7"/></g>
+<circle cx="80" cy="75" r="17" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><text x="80" y="80" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Ori</text>
+<circle cx="230" cy="75" r="17" fill="#d9443a" stroke="#fff" stroke-width="2"/><text x="230" y="80" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Syl</text>
+<rect x="45" y="104" width="70" height="20" rx="10" fill="#e0a030"/><text x="80" y="118" font-size="12" font-weight="700" fill="#1b1503" text-anchor="middle">offensiv</text>
+<rect x="200" y="104" width="60" height="20" rx="10" fill="#8aa39a"/><text x="230" y="118" font-size="12" font-weight="700" fill="#10201a" text-anchor="middle">safe</text>
+<text x="150" y="30" font-size="13" fill="#e8efe9" text-anchor="middle">Mid-Mitte, Sylas hat Ori kommen sehen</text>
+</svg>
+<h4>1 · Orianna offensiv, Sylas safe</h4>
+<ul>
+<li>Stufen: Ori 2 − 0.25 = <b>1.75</b>, Sylas 0 + 0.25 = <b>0.25</b>. Ori ist Aggressor.</li>
+<li>Fight bricht aus: <b>10 %</b>. Dann flieht Sylas zu <b>97 %</b> (mit Ori-Flash ohne eigenen nur 82 %; haben beide Flash, bleibt es 97 %).</li>
+<li>Gefangen wird Sylas also in ~0.3 % der Ticks. Dafür bekommt er nur <b>60 %</b> der Last-Hits und darf nicht pushen. Ori farmt 100 %, darf pushen und pokt in 90 % der Ticks (POKE 4).</li>
+<li>Variante: Sylas auch offensiv. Stufe 2.25 gegen 1.75, jetzt ist <b>Sylas</b> Aggressor (ENG 4), Fight 48 %, keine Flucht.</li>
+</ul>
+</article>
+
+<article class="scn">
+<svg viewBox="0 0 300 150" role="img" aria-label="Rote Raptors: Vi läuft all-in hinein, Nidalee lauert">
+<rect x="0" y="0" width="300" height="150" rx="10" fill="#1b3a30"/>
+<ellipse cx="200" cy="78" rx="62" ry="34" fill="#2f5a2c"/><ellipse cx="200" cy="78" rx="62" ry="34" fill="none" stroke="#7be08a" stroke-dasharray="4 4"/>
+<circle cx="205" cy="78" r="17" fill="#d9443a" stroke="#fff" stroke-width="2" opacity=".85"/><text x="205" y="83" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Nid</text>
+<text x="205" y="125" font-size="12" fill="#7be08a" text-anchor="middle">lauert, unsichtbar</text>
+<path d="M40 78 L150 78" stroke="#6ea8ff" stroke-width="3" marker-end="url(#arv)"/>
+<defs><marker id="arv" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#6ea8ff"/></marker></defs>
+<circle cx="40" cy="78" r="17" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><text x="40" y="83" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Vi</text>
+<rect x="10" y="104" width="60" height="20" rx="10" fill="#c0392b"/><text x="40" y="118" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">all-in</text>
+<text x="150" y="30" font-size="13" fill="#e8efe9" text-anchor="middle">Invade in die roten Raptors (Korridor)</text>
+</svg>
+<h4>2 · Jungler all-in läuft in einen Lauernden</h4>
+<ul>
+<li>Nidalee lauerte im Tick davor im Busch, Blau hatte keine Sicht. Vi läuft hinein: <b>Hinterhalt</b>, Fight sicher, Nidalee ist Aggressor mit +15 % Schaden und Überraschungs-Burst.</li>
+<li>Vi ist all-in: keine Flucht vor dem Fight. Ihre Haltung hilft ihr hier nichts.</li>
+<li>Wäre Vi vorsichtig gekommen (und im Tick davor nicht vorne): Flucht 41 % (Korridor −0.5, Hinterhalt −1.5). Mit eigenem Flash gegen eine Nidalee ohne Flash 77 %.</li>
+<li>Andersherum: Vi all-in gegen eine Nidalee, die farmt statt lauert und vorsichtig ist, ergibt 55 % Fight, und Nidalee (DIS 5) entkommt meist. Darum lohnt sich Lauern nur, wenn der Gegner kommen muss.</li>
+</ul>
+</article>
+
+<article class="scn">
+<svg viewBox="0 0 300 150" role="img" aria-label="Bot-Lane: Nautilus all-in gegen Kai'Sa vorsichtig, beide mit Flash">
+<rect x="0" y="0" width="300" height="150" rx="10" fill="#1b3a30"/><rect x="0" y="55" width="300" height="40" fill="#5a5444" opacity=".6"/>
+<circle cx="60" cy="68" r="15" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><text x="60" y="73" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Naut</text>
+<circle cx="35" cy="95" r="13" fill="#3a7bd5" stroke="#fff" stroke-width="1.5" opacity=".8"/><text x="35" y="99" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Jinx</text>
+<circle cx="225" cy="68" r="15" fill="#d9443a" stroke="#fff" stroke-width="2"/><text x="225" y="73" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Kai</text>
+<circle cx="255" cy="95" r="13" fill="#d9443a" stroke="#fff" stroke-width="1.5" opacity=".8"/><text x="255" y="99" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Rak</text>
+<circle cx="74" cy="56" r="5" fill="#f2d14b"/><circle cx="239" cy="56" r="5" fill="#f2d14b"/>
+<rect x="30" y="118" width="60" height="20" rx="10" fill="#c0392b"/><text x="60" y="132" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">all-in</text>
+<rect x="190" y="118" width="70" height="20" rx="10" fill="#a9b86a"/><text x="225" y="132" font-size="12" font-weight="700" fill="#10201a" text-anchor="middle">vorsichtig</text>
+<text x="150" y="30" font-size="13" fill="#e8efe9" text-anchor="middle">Bot-Mitte, gelber Punkt = Flash bereit</text>
+</svg>
+<h4>3 · Flash-Duell in der Bot-Lane</h4>
+<ul>
+<li>Stufen: Blau 3 + 0.5 = 3.5 (Nautilus), Rot 1 + 0.5 = 1.5 (Rakan vorsichtig). Fight <b>68 %</b>, Blau ist Aggressor.</li>
+<li>Kai'Sa (DIS 4 gegen ENG 5, hat Naut gesehen, nicht vorne) flieht ohne Flash zu <b>88 %</b>, gegen Naut-Flash allein zu 56 %, mit eigenem Flash allein zu 98 %.</li>
+<li>Beide haben Flash: Im Band 56–88 % flashen beide und Kai'Sa entkommt, im Band 88–98 % flashen beide und sie bleibt drin. Ergebnis wie ohne Flash (88 %), aber beide Flashes sind weg. Das ist der Flash-Trade aus League.</li>
+<li>Rakan würfelt getrennt. Gewinnt Rot den Fight trotzdem, flieht Blau als Aggressor mit −0.8, und die roten Minions haben auf Naut und Jinx geschossen.</li>
+</ul>
+</article>
+</div>
+
+<h3>Turm-Paket v6.1</h3>
+<div class="two">
+<div>
+<ul>
+<li><b>Champion-Gebäudeschaden wächst mit der Power:</b> 0.5 HP pro Tick × (Gold-Multiplikator × Level-Faktor / 2.5)<sup>0.7</sup>. Referenz 2.5 ist die Ø-Power bei 14:00, dort ist der Schaden wie vorher.</li>
+<li><b>Bulwark:</b> Jeder Schläger macht 1 / (1 + 0.08 × (Schläger − 1)) seines Schadens. Fünf Champions machen also je 76 %, zusammen 3.8-mal so viel wie einer.</li>
+<li><b>Ohne Minions</b> nur 20 % Schaden, anteilig für den Teil des Ticks, den keine Minions abdecken (volle Deckung ab 4 Minions).</li>
+<li><b>Fortification</b> nur auf Top- und Mid-T1: halber Schaden bis 5:00. Bot-T1 ist ab Minute 0 normal.</li>
+</ul>
+</div>
+<div>
+<p class="note" style="margin:0 0 6px">Gebäudeschaden pro Champion, relativ zu 14:00 (Heuristik-Spiele)</p>
+<div class="bars">
+<div class="bar"><span>Minute 3</span><i style="width:16%;background:var(--gold)"></i><em>~30 %</em></div>
+<div class="bar"><span>Minute 14</span><i style="width:53%;background:var(--gold)"></i><em>100 %</em></div>
+<div class="bar"><span>Minute 35</span><i style="width:100%;background:var(--gold)"></i><em>~190 %</em></div>
+</div>
+<p class="note" style="margin:14px 0 6px">Schaden aller Schläger zusammen (Bulwark)</p>
+<div class="bars">
+<div class="bar"><span>1 Champion</span><i style="width:26%;background:var(--blue)"></i><em>1.0×</em></div>
+<div class="bar"><span>2</span><i style="width:49%;background:var(--blue)"></i><em>1.85×</em></div>
+<div class="bar"><span>3</span><i style="width:68%;background:var(--blue)"></i><em>2.6×</em></div>
+<div class="bar"><span>5</span><i style="width:100%;background:var(--blue)"></i><em>3.8×</em></div>
+</div>
+</div>
+</div>
+<h4 style="font:600 17px Archivo,sans-serif;margin:18px 0 6px">Turm-Gold (Saison 2026, Patch 26.1)</h4>
+<div class="gold7">
+<div><b>T1</b>600 Plates lokal + 250 global</div>
+<div><b>T2</b>600 Plates lokal + 125 global</div>
+<div><b>T3</b>600 Plates lokal + 125 global</div>
+<div><b>Nexusturm</b>250 global</div>
+<div><b>Erster Turm</b>+300 an die Angreifer im Feld (sonst ans Team)</div>
+</div>
+<p class="note">Plates zahlen anteilig zum Schaden an die schlagenden Champions im Turmfeld (steht niemand da, ist das Gold weg). Global ist die Team-Summe, verteilt auf die lebenden Spieler (T1 50, T2/T3 25, Nexusturm 50 pro Kopf). Grubs bleiben unverändert (+8 % Gebäudeschaden pro Grub).</p>
+
+<h3 id="map7">Map v7: Krabbe und Pit sind ein Feld</h3>
+<div class="two">
+<figure style="margin:0"><svg viewBox="0 0 740 740" style="width:100%;max-width:740px;height:auto;background:#0f2420;border-radius:10px;display:block" role="img" aria-label="Map v7: 39 Felder, 64 Kanten; Baron- und Drake-Pit sind zugleich die Krabben-Felder"><line x1="40" y1="40" x2="700" y2="700" stroke="#1d4a5c" stroke-width="26" stroke-linecap="round" opacity=".45"/><line x1="78" y1="658" x2="58" y2="526" stroke="#888" stroke-width="2"/><text x="68" y="596" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="78" y1="658" x2="182" y2="555" stroke="#888" stroke-width="2"/><text x="130" y="610" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="78" y1="658" x2="214" y2="678" stroke="#888" stroke-width="2"/><text x="146" y="672" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="662" y1="82" x2="526" y2="62" stroke="#888" stroke-width="2"/><text x="594" y="76" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="662" y1="82" x2="558" y2="185" stroke="#888" stroke-width="2"/><text x="610" y="137" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="662" y1="82" x2="682" y2="214" stroke="#888" stroke-width="2"/><text x="672" y="152" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="58" y1="526" x2="76" y2="405" stroke="#888" stroke-width="2"/><text x="67" y="469" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="58" y1="526" x2="182" y2="555" stroke="#888" stroke-width="2"/><text x="120" y="544" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="76" y1="405" x2="49" y2="218" stroke="#888" stroke-width="2"/><text x="62" y="315" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">8</text><line x1="76" y1="405" x2="106" y2="318" stroke="#888" stroke-width="2"/><text x="91" y="365" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="49" y1="218" x2="115" y2="115" stroke="#888" stroke-width="2"/><text x="82" y="170" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="49" y1="218" x2="106" y2="318" stroke="#888" stroke-width="2"/><text x="77" y="272" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="115" y1="115" x2="215" y2="52" stroke="#888" stroke-width="2"/><text x="165" y="87" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="115" y1="115" x2="220" y2="260" stroke="#b58ad0" stroke-width="2"/><text x="167" y="191" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">9</text><line x1="215" y1="52" x2="394" y2="74" stroke="#888" stroke-width="2"/><text x="304" y="67" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">8</text><line x1="215" y1="52" x2="320" y2="135" stroke="#888" stroke-width="2"/><text x="267" y="97" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="394" y1="74" x2="526" y2="62" stroke="#888" stroke-width="2"/><text x="460" y="72" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="394" y1="74" x2="320" y2="135" stroke="#888" stroke-width="2"/><text x="357" y="108" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="526" y1="62" x2="558" y2="185" stroke="#888" stroke-width="2"/><text x="542" y="127" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="182" y1="555" x2="252" y2="500" stroke="#888" stroke-width="2"/><text x="217" y="531" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="182" y1="555" x2="214" y2="678" stroke="#888" stroke-width="2"/><text x="198" y="620" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="252" y1="500" x2="292" y2="420" stroke="#888" stroke-width="2"/><text x="272" y="464" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="252" y1="500" x2="189" y2="418" stroke="#888" stroke-width="2"/><text x="220" y="463" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="252" y1="500" x2="347" y2="468" stroke="#888" stroke-width="2"/><text x="299" y="488" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="292" y1="420" x2="370" y2="370" stroke="#888" stroke-width="2"/><text x="331" y="399" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="292" y1="420" x2="189" y2="418" stroke="#888" stroke-width="2"/><text x="240" y="423" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="292" y1="420" x2="347" y2="468" stroke="#888" stroke-width="2"/><text x="319" y="448" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">3</text><line x1="370" y1="370" x2="448" y2="320" stroke="#888" stroke-width="2"/><text x="409" y="349" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="370" y1="370" x2="315" y2="315" stroke="#888" stroke-width="2"/><text x="342" y="346" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">3</text><line x1="370" y1="370" x2="425" y2="425" stroke="#888" stroke-width="2"/><text x="397" y="401" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">3</text><line x1="448" y1="320" x2="488" y2="240" stroke="#888" stroke-width="2"/><text x="468" y="284" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="448" y1="320" x2="551" y2="322" stroke="#888" stroke-width="2"/><text x="499" y="325" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="448" y1="320" x2="393" y2="272" stroke="#888" stroke-width="2"/><text x="420" y="300" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">3</text><line x1="488" y1="240" x2="558" y2="185" stroke="#888" stroke-width="2"/><text x="523" y="216" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="488" y1="240" x2="551" y2="322" stroke="#888" stroke-width="2"/><text x="519" y="285" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="488" y1="240" x2="393" y2="272" stroke="#888" stroke-width="2"/><text x="440" y="260" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="558" y1="185" x2="682" y2="214" stroke="#888" stroke-width="2"/><text x="620" y="203" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="214" y1="678" x2="346" y2="666" stroke="#888" stroke-width="2"/><text x="280" y="676" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="346" y1="666" x2="525" y2="688" stroke="#888" stroke-width="2"/><text x="435" y="681" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">8</text><line x1="346" y1="666" x2="420" y2="605" stroke="#888" stroke-width="2"/><text x="383" y="639" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="525" y1="688" x2="625" y2="625" stroke="#888" stroke-width="2"/><text x="575" y="660" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="525" y1="688" x2="420" y2="605" stroke="#888" stroke-width="2"/><text x="472" y="650" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="625" y1="625" x2="691" y2="522" stroke="#888" stroke-width="2"/><text x="658" y="577" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="625" y1="625" x2="520" y2="480" stroke="#b58ad0" stroke-width="2"/><text x="572" y="556" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">9</text><line x1="691" y1="522" x2="664" y2="335" stroke="#888" stroke-width="2"/><text x="677" y="432" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">8</text><line x1="691" y1="522" x2="634" y2="422" stroke="#888" stroke-width="2"/><text x="662" y="476" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="664" y1="335" x2="682" y2="214" stroke="#888" stroke-width="2"/><text x="673" y="278" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">5</text><line x1="664" y1="335" x2="634" y2="422" stroke="#888" stroke-width="2"/><text x="649" y="382" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="106" y1="318" x2="194" y2="345" stroke="#888" stroke-width="2"/><text x="150" y="335" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="194" y1="345" x2="189" y2="418" stroke="#888" stroke-width="2"/><text x="191" y="385" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="194" y1="345" x2="220" y2="260" stroke="#888" stroke-width="2"/><text x="207" y="306" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="347" y1="468" x2="393" y2="535" stroke="#888" stroke-width="2"/><text x="370" y="505" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="347" y1="468" x2="425" y2="425" stroke="#888" stroke-width="2"/><text x="386" y="450" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="393" y1="535" x2="420" y2="605" stroke="#888" stroke-width="2"/><text x="406" y="574" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="393" y1="535" x2="520" y2="480" stroke="#888" stroke-width="2"/><text x="456" y="511" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">7</text><line x1="634" y1="422" x2="546" y2="395" stroke="#888" stroke-width="2"/><text x="590" y="412" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="546" y1="395" x2="551" y2="322" stroke="#888" stroke-width="2"/><text x="548" y="362" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="546" y1="395" x2="520" y2="480" stroke="#888" stroke-width="2"/><text x="533" y="441" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="393" y1="272" x2="347" y2="205" stroke="#888" stroke-width="2"/><text x="370" y="242" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="393" y1="272" x2="315" y2="315" stroke="#888" stroke-width="2"/><text x="354" y="297" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="347" y1="205" x2="320" y2="135" stroke="#888" stroke-width="2"/><text x="333" y="174" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">4</text><line x1="347" y1="205" x2="220" y2="260" stroke="#888" stroke-width="2"/><text x="283" y="236" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">7</text><line x1="315" y1="315" x2="220" y2="260" stroke="#b58ad0" stroke-width="2"/><text x="267" y="291" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><line x1="425" y1="425" x2="520" y2="480" stroke="#b58ad0" stroke-width="2"/><text x="472" y="456" fill="#e0bd48" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">6</text><circle cx="78" cy="658" r="14" fill="#2a5d9f" stroke="#0f2420" stroke-width="2"/><text x="78" y="640" fill="#e8efe9" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Base</text><circle cx="662" cy="82" r="14" fill="#9f2a2a" stroke="#0f2420" stroke-width="2"/><text x="662" y="64" fill="#e8efe9" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Base</text><circle cx="58" cy="526" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="58" y="513" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T3</text><circle cx="76" cy="405" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="76" y="392" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T2</text><circle cx="49" cy="218" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="49" y="205" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T1</text><circle cx="115" cy="115" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><text x="115" y="102" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top Mitte</text><circle cx="215" cy="52" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="215" y="39" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T1</text><circle cx="394" cy="74" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="394" y="61" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T2</text><circle cx="526" cy="62" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="526" y="49" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Top T3</text><circle cx="182" cy="555" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="182" y="542" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T3</text><circle cx="252" cy="500" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="252" y="487" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T2</text><circle cx="292" cy="420" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="292" y="407" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T1</text><circle cx="370" cy="370" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><text x="370" y="357" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid Mitte</text><circle cx="448" cy="320" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="448" y="307" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T1</text><circle cx="488" cy="240" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="488" y="227" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T2</text><circle cx="558" cy="185" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="558" y="172" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Mid T3</text><circle cx="214" cy="678" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="214" y="665" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T3</text><circle cx="346" cy="666" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="346" y="653" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T2</text><circle cx="525" cy="688" r="9" fill="#4a90d9" stroke="#0f2420" stroke-width="2"/><text x="525" y="675" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T1</text><circle cx="625" cy="625" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><text x="625" y="612" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot Mitte</text><circle cx="691" cy="522" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="691" y="509" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T1</text><circle cx="664" cy="335" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="664" y="322" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T2</text><circle cx="682" cy="214" r="9" fill="#d9534a" stroke="#0f2420" stroke-width="2"/><text x="682" y="201" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Bot T3</text><circle cx="106" cy="318" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="106" y="305" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Gromp</text><circle cx="194" cy="345" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="194" y="332" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Blue</text><circle cx="189" cy="418" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="189" y="405" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Wolves</text><circle cx="347" cy="468" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="347" y="455" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Raptors</text><circle cx="393" cy="535" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="393" y="522" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Red</text><circle cx="420" cy="605" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="420" y="592" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Krugs</text><circle cx="634" cy="422" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="634" y="409" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Gromp</text><circle cx="546" cy="395" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="546" y="382" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Blue</text><circle cx="551" cy="322" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="551" y="309" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Wolves</text><circle cx="393" cy="272" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="393" y="259" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Raptors</text><circle cx="347" cy="205" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="347" y="192" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Red</text><circle cx="320" cy="135" r="9" fill="#3c8d40" stroke="#0f2420" stroke-width="2"/><text x="320" y="122" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Krugs</text><circle cx="315" cy="315" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><text x="315" y="302" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Pixel</text><circle cx="425" cy="425" r="9" fill="#5bc0be" stroke="#0f2420" stroke-width="2"/><text x="425" y="412" fill="#e8efe9" font-size="10" font-weight="400" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Pixel</text><circle cx="220" cy="260" r="14" fill="#9b59b6" stroke="#0f2420" stroke-width="2"/><circle cx="230" cy="270" r="5" fill="#5bc0be" stroke="#0f2420" stroke-width="1.5"/><text x="220" y="242" fill="#e8efe9" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Baron + Krabbe</text><circle cx="520" cy="480" r="14" fill="#9b59b6" stroke="#0f2420" stroke-width="2"/><circle cx="530" cy="490" r="5" fill="#5bc0be" stroke="#0f2420" stroke-width="1.5"/><text x="520" y="462" fill="#e8efe9" font-size="12" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f2420" stroke-width="3">Drake + Krabbe</text></svg><figcaption class="note">Zahlen an den Kanten: Bewegungspunkte. Lila Kanten führen ins Pit-Feld (Umweg 1.3). Kleiner Punkt am Pit = Krabbe. Erzeugt aus <code>lolgame/mapgraph.py</code>.</figcaption></figure>
+<div>
+<ul>
+<li>Die Scuttle-Felder sind weg. <b>Baron-Pit = obere Krabbe</b>, <b>Drake-Pit = untere Krabbe</b>, das Feld liegt an der Position der Krabbe.</li>
+<li>Dort sind <b>FARM</b> (Krabbe) und <b>HIT_OBJECTIVE</b> wählbar. Wer die Krabbe holt, steht also schon im Pit, und ein Krabben-Contest ist automatisch ein Objective-Setup.</li>
+<li><b>39 Felder, 64 Kanten.</b> Gelände des Felds bleibt „Pit“.</li>
+<li><b>Umweg 1.3</b> auf River-Kanten ins Pit-Feld (Raphi: beide Diagonalen gleich lang).</li>
+</ul>
+<div class="bars" style="margin-top:12px">
+<div class="bar"><span>Base ↔ Base</span><i style="width:100%;background:var(--blue)"></i><em>36</em></div>
+<div class="bar"><span>Top-Mitte ↔ Bot-Mitte</span><i style="width:100%;background:var(--gold)"></i><em>36</em></div>
+</div>
+<table style="margin-top:14px">
+<thead><tr><th>Strecke</th><th>Punkte</th><th>Ticks</th></tr></thead>
+<tbody>
+<tr><td>Base → Mid-Mitte</td><td class="n">18</td><td class="n">2</td></tr>
+<tr><td>Base → Top-/Bot-Mitte</td><td class="n">24 / 25</td><td class="n">3</td></tr>
+<tr><td>Mid-, Top- oder Bot-Mitte → Pit</td><td class="n">9</td><td class="n">1</td></tr>
+<tr><td>Red Buff → Bot-Mitte</td><td class="n">15</td><td class="n">2</td></tr>
+<tr><td>Red Buff → Top-Mitte</td><td class="n">29</td><td class="n">4</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h3 id="wellenzeit">Wellen: Clear braucht Zeit, freie Wellen laufen weiter (Raphi)</h3>
+<p>Bisher clearten Champions zuerst und vollständig, erst danach tauschten die übrigen Minions. Eine weggeclearte Welle machte deshalb nie Schaden: 12 blaue töteten 12 rote, ohne einen zu verlieren, und blieben dann trotzdem den ganzen Tick stehen. Jetzt rechnet die Welle mit Zeit innerhalb des Ticks:</p>
+<ul>
+<li><b>Clear-Dauer:</b> Champions brauchen <i>getötete Minions ÷ Clear-Kapazität</i> des Ticks. 5 Champions mit Kapazität 20 clearen 12 Minions in 60 % des Ticks.</li>
+<li><b>Schaden der geclearten Welle:</b> Ihre Minions sterben nach und nach und kämpfen im Schnitt die Hälfte dieser Zeit mit (<code>lanes.clear_trade_share</code> 0.5). Im Beispiel kämpfen effektiv 3,6 rote Minions: 1 blauer stirbt. Ein Last-Hitter braucht den ganzen Tick, dann kämpfen die geclearten Minions halb mit.</li>
+<li><b>Weiterlaufen:</b> Steht der Gegner nicht mehr, läuft die Front in der restlichen Zeit mit den übrigen Bewegungspunkten (9 pro Tick) weiter. Im Beispiel sind das 40 % von 9 = 3,6 Punkte. Übrige Punkte gehen in den nächsten Tick mit (<code>LaneState.prog</code>), daher gibt es keine Schwellen bei 0, 1 oder 2 Feldern. Eine ganz ohne Gegner stehende Welle läuft volle 9 Punkte, also 1–2 Felder.</li>
+<li><b>Stopp:</b> im Feld eines gegnerischen Gebäudes (Crash im nächsten Tick), am Ende der Lane oder dort, wo ihr die nächste gegnerische Welle entgegenkommt.</li>
+<li>Stehen noch beide Wellen, bleibt die alte Regel: Die Front rückt 1 Feld vor, wenn eine Seite mindestens 4 Minions mehr hat (<code>front_shift</code>).</li>
+<li>Heuristik-Sanity danach: Spiel 29.2 min, erster Turm 15.3 min, ~33 Tode, Mirror +0.05 ± 0.07.</li>
+</ul>
+
+<h3 id="recall">Recall wird durch Schaden unterbrochen (Raphi)</h3>
+<p>Ein Recall gelingt nur, wenn die Einheit in diesem Tick gar keinen Schaden bekommen hat: kein Turmschuss, kein Poke, kein Fight, kein HP-Verlust beim Entkommen. Türme schießen deshalb jetzt vor dem Recall. Wer getroffen wurde, bleibt im Feld stehen (Event „Recall unterbrochen“) und kann es im nächsten Tick neu versuchen.</p>
+
+<h3 id="turmlevel">Turmschaden nach Level (Raphi)</h3>
+<p>Ein lebender Turm trifft jeden gegnerischen Champion ohne eigene Minion-Deckung in seinem Feld mit einem Anteil der max. HP pro Tick, abhängig vom Level des Champions: <b>90 % auf Level 1, 50 % auf Level 6, 30 % ab Level 16</b>, dazwischen linear (Level 11: 40 %). Nexustürme machen 83 % davon. Später fällt der Schaden bewusst nicht weiter ab, weil man in Fights länger unter Türmen steht (<code>structures.aggro_levels</code>, <code>aggro_frac_pm</code>). Vorher waren es konstant 20 %, damit überlebte ein Level-1-Champion 75 s unter dem Turm.</p>
+
+<h3 id="smite">Smite-Battle an Camps und Krabbe (Raphi)</h3>
+<ul>
+<li><b>Camp:</b> Farmen beide Teams dasselbe Camp, cleart das Team weiter, das schon Fortschritt hat (ohne Vorlauf 50/50). Im letzten Tick kann ein gegnerischer Smite-Träger stehlen: 50 % Smite-Duell, wenn das clearende Team selbst Smite dabei hat, sonst 35 % (dieselben Werte wie bei Drake und Baron).</li>
+<li><b>Krabbe:</b> Ein Team mit Smite schlägt eines ohne, sonst 50/50. Nur der Gewinner bekommt Gold und Sicht (vorher bekamen beide Gold).</li>
+</ul>
+
+<h3 id="xp">XP, Kills und Level wie in League (Recherche Wiki, Patch 26.x)</h3>
+<ul>
+<li><b>XP-Tabelle:</b> unverändert die League-Tabelle (280 für Level 2, jedes Level +100 mehr, 18 360 kumuliert für 18), skaliert mit <code>xp_scale</code> 0.26 auf unser XP-Gold.</li>
+<li><b>Minion-XP teilen:</b> zusammen immer 130 %, sobald mindestens zwei Champions da sind (pro Kopf 65 / 43 / 32,5 / 26 %). Vorher 130 / 140 / 150 %.</li>
+<li><b>Kill-XP:</b> nach dem Level des Opfers, allein 42 (Level 1) bis 990 (Level 18), geteilt 28 bis 891 insgesamt, dazwischen linear (Annahme, das Wiki nennt nur die Endpunkte). Gleich auf Killer und Assists verteilt, für jeden ±20 % pro vollem Level Unterschied ab dem zweiten, höchstens −60 % (Bonus auf +100 % gedeckelt, Annahme). Vorher immer 150 XP-Gold, also früh etwa das 14-fache von League.</li>
+<li><b>Kill-Gold:</b> 300 bis Level 6, danach +10 pro Level des Opfers (420 auf 18). First Blood +100. Assists teilen sich die Hälfte des gezahlten Kill-Golds, höchstens die Hälfte des Grundwerts, früh gekürzt: 50 % zu Spielbeginn bis 100 % um 14:00 (Annahme, Riot nennt die Zeiten nicht).</li>
+<li><b>Level-Stärke im Midgame:</b> Fight-Power +4 % pro Level über 6 (<code>levels.level_growth</code>), zusätzlich zum XP-Gold und den Ult-Stufen. Damit ist ein Level im Midgame etwa 8 % wert (vorher nur ~4 %, League grob 8–12 %). Die Lethality (Schaden pro Fight) bleibt davon unberührt.</li>
+<li><b>Noch alt:</b> Bounties (Kill-Streak +100 bis 700, Death-Streak −40). League hat seit 14.21 ein Ansammel-System aus Gold ohne Death-Streaks; Umbau folgt später.</li>
+</ul>
+
+<h3>Offen zur Kalibrierung</h3>
+<ul>
+<li>Bricht ein Fight aus, entkommt ein safe/vorsichtiger Verteidiger im gleichen Duell zu ~90–95 % (ENG 5 gegen DIS 1: ~75–80 %). Ob das zu hoch ist, zeigt erst Self-Play.</li>
+<li>Ohne Aggressor (Stufen weniger als 0.5 auseinander) gibt es nur dann einen Fight, wenn eine Seite mindestens Stufe 2 (offensiv) hat. Spielen beide safe/vorsichtig, entsteht nie ein Fight, nur Poke (Raphi, `stance.mutual_min`).</li>
+<li>Heuristik-Sanity v7: Spiel 27.4 min, erster Turm 15.5 min, ~32 Tode, Mirror +0.00 ± 0.06.</li>
+</ul>
+<p>Mehr Bilder und ein Rechner zur Lane: <a href="https://claude.ai/artifact/KbpKyt4JnQ7RumLLnYt1b8">Laning v7</a>.</p>
+</div></section>
+
+<section class="band" id="v6"><div class="wrap">
+<h2>Regeln v6: echte Map, 15-s-Tick, Jungle-Camps</h2>
+<p><b>Dieser Abschnitt geht allem darunter vor, außer v7.</b> Die älteren Abschnitte bleiben als Basis stehen, soweit v6 nichts ändert. Grundlage sind die Entscheidungen vom 16.12.2026 und die Vorschau auf Saison 2026 (finale Werte in Patch 26.1). Werte mit „Annahme“ sind nicht belegt und werden kalibriert.</p>
+
+<h3>Zeit</h3>
+<ul>
+<li><b>1 Tick = 15 s.</b> Die Regeln kennen weiter nur Ticks, jeder Tick hat die drei Phasen wie bisher.</li>
+<li><b>Timer stehen in der Config in Sekunden</b> (Flash 300 s, Respawns, Camps, Objectives …) und werden beim Laden einmal auf ganze Ticks gerundet. So bleibt das Spiel rundenbasiert, und eine andere Tick-Länge braucht keine neue Kalibrierung.</li>
+<li>Zeitlimit 50:00 = 200 Ticks. Ein Spiel hat damit etwa doppelt so viele Entscheidungen wie in v5 (~150 bis 30:00).</li>
+</ul>
+<p><b>Was pro 15-s-Tick gilt</b> (aus Sekunden- bzw. Minutenwerten umgerechnet, halb so viel wie früher pro 30-s-Tick):</p>
+<table>
+<thead><tr><th>Größe</th><th>pro Tick</th><th>Config</th></tr></thead>
+<tbody>
+<tr><td>Neue Welle</td><td>jeden 2. Tick (später alle 25/20 s, also teils aufeinanderfolgende Ticks)</td><td><code>wave_interval_sec</code></td></tr>
+<tr><td>Turm tötet Minions</td><td>4 (eine 6er-Welle in ~20 s)</td><td><code>tower_kills_pm: 16</code></td></tr>
+<tr><td>Minions tanken den Turm den ganzen Tick ab</td><td>4 Minions</td><td><code>cover_full_pm: 16</code></td></tr>
+<tr><td>Turmschaden je Minion / je Champion</td><td>0.025 / 0.5 HP</td><td><code>minion_structure_dmg_pm</code>, <code>hit_damage_pm</code></td></tr>
+<tr><td>Turm trifft ungedeckten Champion</td><td>0.6 HP (20 %)</td><td><code>aggro_dmg_pm</code></td></tr>
+<tr><td>Minion-Trade / Clear</td><td>25 % des Gegnerbestands, aufgerundet (jeder Bestand tötet mindestens 1) / 1 + 1 pro WC-Punkt</td><td><code>trade_rate_pm</code>, <code>clear_*_pm</code></td></tr>
+<tr><td>Fight bricht aus (beide aggressiv)</td><td>19 % (35 % pro 30 s)</td><td><code>fight_prob_p30</code></td></tr>
+<tr><td>Flucht vor dem Fight</td><td>p<sup>0.5</sup> der 30-s-Chance</td><td><code>escape.per_seconds</code></td></tr>
+<tr><td>Bewegung</td><td>9 Punkte, Boots +1, aus der Base +3</td><td><code>points_pm: 36</code></td></tr>
+<tr><td>Passives Gold</td><td>30</td><td><code>passive_per_tick_pm: 120</code></td></tr>
+</tbody>
+</table>
+<p>Ein einzelner Fight (bis 3 Runden) steht für ein Engagement von wenigen Sekunden und ist unabhängig von der Tick-Länge. Pro Minute gibt es trotzdem nicht mehr Fights, weil Ausbruch und Flucht zeitkonsistent sind. <b>Prüfung</b> (<code>analysis/tick_check.py</code>, dieselbe Config mit 15-s- und 30-s-Ticks, Heuristik): Fights pro Minute 1.52 gegen 1.53, Trades 0.69 gegen 0.70, Tode pro Minute 1.13 gegen 1.25, Spiellänge 24.1 gegen 23.1 min, Mid-Wellen treffen sich bei beiden um 1:00.</p>
+
+<h3>Karte: 41 Felder an echten Koordinaten</h3>
+<div class="two">
+<div>
+<p>Jedes Feld liegt an seinem Ort auf Summoner's Rift (Map ~14 800 Units breit, Blau unten links). Rot ist die Punktspiegelung von Blau, die Karte ist also exakt symmetrisch.</p>
+<ul>
+<li><b>Bases</b> (2): Nexus mit Nexustürmen, Fountain.</li>
+<li><b>Lanes</b> (21): pro Lane T3, T2, T1, Mitte, T1, T2, T3. Die Sidelane-Mitte ist der River-Übergang an der Ecke.</li>
+<li><b>T3-Ring:</b> Die Inhibitor-Türme sind entlang der Basismauer verbunden (Top–Mid, Mid–Bot).</li>
+<li><b>Jungle</b> (12): pro Quadrant 3 Camp-Felder. Blau oben: Gromp, Blue, Wolves. Blau unten: Raptors, Red, Krugs. Rot gespiegelt.</li>
+<li><b>River</b> (6): Baron, Drake, 2 Scuttle-Felder, 2 Felder am Mid-Eingang des Rivers (Pixel-Busch).</li>
+</ul>
+<p>Eingänge: Gromp an Top T2/T1, Wolves an Mid T2/T1, Raptors an Mid T2/T1 und zum Pixel-Feld, Krugs an Bot T2/T1, Blue zur Scuttle, Red zum Drake. 66 Kanten.</p>
+</div>
+<figure style="margin:0"><svg viewBox="0 0 740 740" style="width:100%;max-width:740px;height:auto;background:#0f2420;border-radius:10px" role="img" aria-label="Map v6: 41 Felder an echten Koordinaten, Zahlen an den Kanten sind Bewegungspunkte"><line x1="93" y1="642" x2="75" y2="517" stroke="#888" stroke-width="2"/><text x="84" y="580" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="93" y1="642" x2="193" y2="545" stroke="#888" stroke-width="2"/><text x="143" y="593" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="93" y1="642" x2="222" y2="661" stroke="#888" stroke-width="2"/><text x="158" y="651" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="647" y1="98" x2="665" y2="223" stroke="#888" stroke-width="2"/><text x="656" y="160" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="647" y1="98" x2="547" y2="195" stroke="#888" stroke-width="2"/><text x="597" y="147" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="647" y1="98" x2="518" y2="79" stroke="#888" stroke-width="2"/><text x="582" y="89" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="665" y1="223" x2="547" y2="195" stroke="#888" stroke-width="2"/><text x="606" y="209" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="91" y1="403" x2="75" y2="517" stroke="#888" stroke-width="2"/><text x="83" y="460" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="649" y1="337" x2="665" y2="223" stroke="#888" stroke-width="2"/><text x="657" y="280" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="649" y1="337" x2="620" y2="420" stroke="#888" stroke-width="2"/><text x="634" y="378" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="66" y1="226" x2="91" y2="403" stroke="#888" stroke-width="2"/><text x="79" y="315" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">8</text><line x1="66" y1="226" x2="129" y2="129" stroke="#888" stroke-width="2"/><text x="98" y="178" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="674" y1="514" x2="649" y2="337" stroke="#888" stroke-width="2"/><text x="661" y="425" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">8</text><line x1="674" y1="514" x2="620" y2="420" stroke="#888" stroke-width="2"/><text x="647" y="467" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="193" y1="545" x2="75" y2="517" stroke="#888" stroke-width="2"/><text x="134" y="531" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="547" y1="195" x2="518" y2="79" stroke="#888" stroke-width="2"/><text x="532" y="137" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="259" y1="492" x2="193" y2="545" stroke="#888" stroke-width="2"/><text x="226" y="519" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="259" y1="492" x2="199" y2="415" stroke="#888" stroke-width="2"/><text x="229" y="454" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="259" y1="492" x2="348" y2="462" stroke="#888" stroke-width="2"/><text x="304" y="477" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="481" y1="248" x2="547" y2="195" stroke="#888" stroke-width="2"/><text x="514" y="221" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="481" y1="248" x2="541" y2="325" stroke="#888" stroke-width="2"/><text x="511" y="286" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="481" y1="248" x2="392" y2="278" stroke="#888" stroke-width="2"/><text x="436" y="263" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="297" y1="417" x2="259" y2="492" stroke="#888" stroke-width="2"/><text x="278" y="455" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="297" y1="417" x2="370" y2="370" stroke="#888" stroke-width="2"/><text x="333" y="394" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="297" y1="417" x2="199" y2="415" stroke="#888" stroke-width="2"/><text x="248" y="416" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="297" y1="417" x2="348" y2="462" stroke="#888" stroke-width="2"/><text x="322" y="440" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">3</text><line x1="443" y1="323" x2="481" y2="248" stroke="#888" stroke-width="2"/><text x="462" y="285" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="443" y1="323" x2="541" y2="325" stroke="#888" stroke-width="2"/><text x="492" y="324" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="443" y1="323" x2="392" y2="278" stroke="#888" stroke-width="2"/><text x="418" y="300" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">3</text><line x1="222" y1="661" x2="193" y2="545" stroke="#888" stroke-width="2"/><text x="208" y="603" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="347" y1="650" x2="222" y2="661" stroke="#888" stroke-width="2"/><text x="285" y="655" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="347" y1="650" x2="417" y2="592" stroke="#888" stroke-width="2"/><text x="382" y="621" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="393" y1="90" x2="518" y2="79" stroke="#888" stroke-width="2"/><text x="455" y="85" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="517" y1="671" x2="347" y2="650" stroke="#888" stroke-width="2"/><text x="432" y="661" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">8</text><line x1="517" y1="671" x2="611" y2="611" stroke="#888" stroke-width="2"/><text x="564" y="641" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="517" y1="671" x2="417" y2="592" stroke="#888" stroke-width="2"/><text x="467" y="632" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="223" y1="69" x2="393" y2="90" stroke="#888" stroke-width="2"/><text x="308" y="79" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">8</text><line x1="120" y1="320" x2="91" y2="403" stroke="#888" stroke-width="2"/><text x="106" y="362" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="120" y1="320" x2="66" y2="226" stroke="#888" stroke-width="2"/><text x="93" y="273" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="203" y1="346" x2="120" y2="320" stroke="#888" stroke-width="2"/><text x="161" y="333" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="203" y1="346" x2="199" y2="415" stroke="#888" stroke-width="2"/><text x="201" y="381" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="203" y1="346" x2="228" y2="266" stroke="#888" stroke-width="2"/><text x="216" y="306" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="537" y1="394" x2="620" y2="420" stroke="#888" stroke-width="2"/><text x="579" y="407" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="537" y1="394" x2="541" y2="325" stroke="#888" stroke-width="2"/><text x="539" y="359" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="537" y1="394" x2="512" y2="474" stroke="#888" stroke-width="2"/><text x="524" y="434" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="348" y1="462" x2="392" y2="526" stroke="#888" stroke-width="2"/><text x="370" y="494" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="392" y1="278" x2="348" y2="214" stroke="#888" stroke-width="2"/><text x="370" y="246" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="417" y1="592" x2="392" y2="526" stroke="#888" stroke-width="2"/><text x="405" y="559" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="323" y1="148" x2="348" y2="214" stroke="#888" stroke-width="2"/><text x="335" y="181" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="323" y1="148" x2="393" y2="90" stroke="#888" stroke-width="2"/><text x="358" y="119" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="323" y1="148" x2="223" y2="69" stroke="#888" stroke-width="2"/><text x="273" y="108" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">6</text><line x1="129" y1="129" x2="223" y2="69" stroke="#888" stroke-width="2"/><text x="176" y="99" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="611" y1="611" x2="674" y2="514" stroke="#888" stroke-width="2"/><text x="642" y="562" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="611" y1="611" x2="484" y2="512" stroke="#888" stroke-width="2"/><text x="547" y="562" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">7</text><line x1="370" y1="370" x2="443" y2="323" stroke="#888" stroke-width="2"/><text x="407" y="346" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="370" y1="370" x2="318" y2="318" stroke="#888" stroke-width="2"/><text x="344" y="344" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">3</text><line x1="370" y1="370" x2="422" y2="422" stroke="#888" stroke-width="2"/><text x="396" y="396" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">3</text><line x1="256" y1="228" x2="348" y2="214" stroke="#888" stroke-width="2"/><text x="302" y="221" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="256" y1="228" x2="129" y2="129" stroke="#888" stroke-width="2"/><text x="193" y="178" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">7</text><line x1="256" y1="228" x2="228" y2="266" stroke="#888" stroke-width="2"/><text x="242" y="247" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">2</text><line x1="484" y1="512" x2="392" y2="526" stroke="#888" stroke-width="2"/><text x="438" y="519" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="484" y1="512" x2="512" y2="474" stroke="#888" stroke-width="2"/><text x="498" y="493" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">2</text><line x1="318" y1="318" x2="392" y2="278" stroke="#888" stroke-width="2"/><text x="355" y="298" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="318" y1="318" x2="228" y2="266" stroke="#888" stroke-width="2"/><text x="273" y="292" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><line x1="422" y1="422" x2="348" y2="462" stroke="#888" stroke-width="2"/><text x="385" y="442" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">4</text><line x1="422" y1="422" x2="512" y2="474" stroke="#888" stroke-width="2"/><text x="467" y="448" fill="#e0bd48" font-size="11" font-weight="600" text-anchor="middle">5</text><circle cx="93" cy="642" r="9" fill="#2a5d9f"/><text x="93" y="630" fill="#e8efe9" font-size="8.5" text-anchor="middle">BASE_B</text><circle cx="647" cy="98" r="9" fill="#9f2a2a"/><text x="647" y="86" fill="#e8efe9" font-size="8.5" text-anchor="middle">BASE_R</text><circle cx="75" cy="517" r="9" fill="#4a90d9"/><text x="75" y="505" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_B3</text><circle cx="665" cy="223" r="9" fill="#d9534a"/><text x="665" y="211" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_R3</text><circle cx="91" cy="403" r="9" fill="#4a90d9"/><text x="91" y="391" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_B2</text><circle cx="649" cy="337" r="9" fill="#d9534a"/><text x="649" y="325" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_R2</text><circle cx="66" cy="226" r="9" fill="#4a90d9"/><text x="66" y="214" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_B1</text><circle cx="674" cy="514" r="9" fill="#d9534a"/><text x="674" y="502" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_R1</text><circle cx="193" cy="545" r="9" fill="#4a90d9"/><text x="193" y="533" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_B3</text><circle cx="547" cy="195" r="9" fill="#d9534a"/><text x="547" y="183" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_R3</text><circle cx="259" cy="492" r="9" fill="#4a90d9"/><text x="259" y="480" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_B2</text><circle cx="481" cy="248" r="9" fill="#d9534a"/><text x="481" y="236" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_R2</text><circle cx="297" cy="417" r="9" fill="#4a90d9"/><text x="297" y="405" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_B1</text><circle cx="443" cy="323" r="9" fill="#d9534a"/><text x="443" y="311" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_R1</text><circle cx="222" cy="661" r="9" fill="#4a90d9"/><text x="222" y="649" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_B3</text><circle cx="518" cy="79" r="9" fill="#d9534a"/><text x="518" y="67" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_R3</text><circle cx="347" cy="650" r="9" fill="#4a90d9"/><text x="347" y="638" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_B2</text><circle cx="393" cy="90" r="9" fill="#d9534a"/><text x="393" y="78" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_R2</text><circle cx="517" cy="671" r="9" fill="#4a90d9"/><text x="517" y="659" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_B1</text><circle cx="223" cy="69" r="9" fill="#d9534a"/><text x="223" y="57" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_R1</text><circle cx="120" cy="320" r="9" fill="#3c8d40"/><text x="120" y="308" fill="#e8efe9" font-size="8.5" text-anchor="middle">GROMP_B</text><circle cx="620" cy="420" r="9" fill="#3c8d40"/><text x="620" y="408" fill="#e8efe9" font-size="8.5" text-anchor="middle">GROMP_R</text><circle cx="203" cy="346" r="9" fill="#3c8d40"/><text x="203" y="334" fill="#e8efe9" font-size="8.5" text-anchor="middle">BLUEBUFF_B</text><circle cx="537" cy="394" r="9" fill="#3c8d40"/><text x="537" y="382" fill="#e8efe9" font-size="8.5" text-anchor="middle">BLUEBUFF_R</text><circle cx="199" cy="415" r="9" fill="#3c8d40"/><text x="199" y="403" fill="#e8efe9" font-size="8.5" text-anchor="middle">WOLVES_B</text><circle cx="541" cy="325" r="9" fill="#3c8d40"/><text x="541" y="313" fill="#e8efe9" font-size="8.5" text-anchor="middle">WOLVES_R</text><circle cx="348" cy="462" r="9" fill="#3c8d40"/><text x="348" y="450" fill="#e8efe9" font-size="8.5" text-anchor="middle">RAPTORS_B</text><circle cx="392" cy="278" r="9" fill="#3c8d40"/><text x="392" y="266" fill="#e8efe9" font-size="8.5" text-anchor="middle">RAPTORS_R</text><circle cx="392" cy="526" r="9" fill="#3c8d40"/><text x="392" y="514" fill="#e8efe9" font-size="8.5" text-anchor="middle">REDBUFF_B</text><circle cx="348" cy="214" r="9" fill="#3c8d40"/><text x="348" y="202" fill="#e8efe9" font-size="8.5" text-anchor="middle">REDBUFF_R</text><circle cx="417" cy="592" r="9" fill="#3c8d40"/><text x="417" y="580" fill="#e8efe9" font-size="8.5" text-anchor="middle">KRUGS_B</text><circle cx="323" cy="148" r="9" fill="#3c8d40"/><text x="323" y="136" fill="#e8efe9" font-size="8.5" text-anchor="middle">KRUGS_R</text><circle cx="129" cy="129" r="9" fill="#5bc0be"/><text x="129" y="117" fill="#e8efe9" font-size="8.5" text-anchor="middle">TOP_M</text><circle cx="611" cy="611" r="9" fill="#5bc0be"/><text x="611" y="599" fill="#e8efe9" font-size="8.5" text-anchor="middle">BOT_M</text><circle cx="370" cy="370" r="9" fill="#5bc0be"/><text x="370" y="358" fill="#e8efe9" font-size="8.5" text-anchor="middle">MID_M</text><circle cx="256" cy="228" r="9" fill="#9b59b6"/><text x="256" y="216" fill="#e8efe9" font-size="8.5" text-anchor="middle">BARON</text><circle cx="484" cy="512" r="9" fill="#9b59b6"/><text x="484" y="500" fill="#e8efe9" font-size="8.5" text-anchor="middle">DRAKE</text><circle cx="228" cy="266" r="9" fill="#5bc0be"/><text x="228" y="254" fill="#e8efe9" font-size="8.5" text-anchor="middle">SCUTTLE_TOP</text><circle cx="512" cy="474" r="9" fill="#5bc0be"/><text x="512" y="462" fill="#e8efe9" font-size="8.5" text-anchor="middle">SCUTTLE_BOT</text><circle cx="318" cy="318" r="9" fill="#5bc0be"/><text x="318" y="306" fill="#e8efe9" font-size="8.5" text-anchor="middle">PIXEL_TOP</text><circle cx="422" cy="422" r="9" fill="#5bc0be"/><text x="422" y="410" fill="#e8efe9" font-size="8.5" text-anchor="middle">PIXEL_BOT</text></svg><figcaption class="sub">Zahlen an den Kanten: Bewegungspunkte. Erzeugt mit <code>analysis/map_v6.py</code>.</figcaption></figure>
+</div>
+
+<h3>Bewegung: Punkte statt Felder</h3>
+<ul>
+<li>Jede Kante kostet <b>round(Länge × Umweg / 500)</b> Punkte, mindestens 1. Umweg 1.05 auf Lanes, River und Base, 1.2 im Jungle (Wände).</li>
+<li>Jede Einheit hat <b>9 Punkte pro Tick</b> (9 × 500 = 4500 Units ≈ 345 Movespeed). Sie darf jedes Feld innerhalb ihres Budgets wählen und steht am Ende immer auf einem Feld. Übrige Punkte verfallen.</li>
+<li><b>Boots:</b> +1 Punkt (+11 %, echt ~13 %) automatisch ab 1100 ausgegebenem Gold. Itemwahl gibt es weiterhin nicht.</li>
+<li><b>Homeguards:</b> Wer den Tick in der eigenen Base beginnt, hat +3 Punkte, solange der Weg das eigene T1-Feld nicht verlässt. Annahme: Riot nennt keine Zahl.</li>
+<li>Felder unterwegs: keine Interaktion wie bisher. Bei 15 s pro Tick ist das deutlich weniger schlimm als bei 30 s.</li>
+<li>Minions laufen ebenfalls 9 Punkte pro Tick (325 Movespeed).</li>
+</ul>
+<table>
+<thead><tr><th>Strecke</th><th>Punkte</th><th>Ticks</th><th>≈ Sekunden</th></tr></thead>
+<tbody>
+<tr><td>Base ↔ Base</td><td>36</td><td>4</td><td>60</td></tr>
+<tr><td>Top-Mitte ↔ Bot-Mitte</td><td>34</td><td>4</td><td>57</td></tr>
+<tr><td>Base → Mid-Mitte</td><td>18</td><td>2</td><td>30</td></tr>
+<tr><td>Base → Top-/Bot-Mitte</td><td>24 / 25</td><td>3</td><td>40</td></tr>
+<tr><td>Mid T1 ↔ T1</td><td>8</td><td>1</td><td>13</td></tr>
+<tr><td>Top T1 ↔ T1</td><td>10</td><td>2</td><td>17</td></tr>
+<tr><td>Red Buff → Bot-Mitte (Gank)</td><td>12</td><td>2</td><td>20</td></tr>
+<tr><td>Red Buff → Top-Mitte</td><td>28</td><td>4</td><td>47</td></tr>
+<tr><td>Mid-Mitte → Baron / Drake</td><td>10</td><td>2</td><td>17</td></tr>
+<tr><td>Bot-Mitte → Drake</td><td>7</td><td>1</td><td>12</td></tr>
+</tbody>
+</table>
+
+<h3>Wellen (Saison 2026)</h3>
+<ul>
+<li>Erste Welle bei 0:30, dann alle 30 s (jeder 2. Tick). Nach der Lane-Phase alle 25 s, im Late Game alle 20 s. Die Grenzen 14:00 und 30:00 sind Annahmen. Bei 25 s und 20 s fallen Wellen nicht genau auf Ticks und werden dem Tick zugeordnet, in den ihr Spawn fällt.</li>
+<li><b>Cannon-Wellen:</b> jede 3. Welle bis 15:00, jede 2. bis 25:00, danach jede (Wiki bestätigt nur die Phase bis 15:00, die anderen Zeiten stammen von Strafe). Die Cannon zählt für Minion-Trade und Turmschaden als 2 Minions, Gold 60 steigend auf 90.</li>
+<li>Wellenstärke: normal 6. Cannon-Welle bis 14:00 6 + Cannon = 8. Danach entfällt ein Minion, wenn eine Cannon kommt: 5 + Cannon = 7. Ab 30:00 zusätzlich ein Caster weniger: 4 + Cannon = 6, dafür alle 20 s.</li>
+<li>Jede Seite merkt sich den Gold-Wert ihres Bestands. Wer Minions tötet, bekommt den Durchschnittswert pro Minion, Cannon-Wellen sind also mehr wert.</li>
+<li>Super-Minions: bei totem Inhibitor mit jeder Welle (wie bisher).</li>
+</ul>
+
+<h3>Level und Early Game</h3>
+<ul>
+<li>Neuer <b>Level-Faktor</b> auf die Power: Level 1–5 = 0.70 / 0.80 / 0.87 / 0.93 / 0.97, ab 6 = 1.0 mal Ult-Bonus wie bisher. Damit gibt es das Level-2-Race, und wer zuerst Level 2 hat, gewinnt ein frühes All-in deutlich öfter.</li>
+<li><b>Lethality:</b> Der Fight-Schaden wird mit (Ø Level-Faktor der Kämpfer)³ multipliziert. Auf Level 1 also 0.34, ab Level 6 1.0. Fights in Minute 1 enden damit fast nie tödlich.</li>
+<li><b>Flucht zeitkonsistent:</b> Die Fluchtchance gilt für 30 s. Pro 15-s-Tick ist sie p<sup>0.5</sup>, sonst würde man bei wiederholten Engages doppelt so oft gecatcht wie in v5.</li>
+<li>Gemessen (Heuristik gegen Heuristik): 3.3 Tode bis 5:00, First Blood bei 2:36.</li>
+<li><b>Gestrichen:</b> der Früh-Schaden-Faktor <code>fight.early_dmg_*</code>. Das schwache Early Game ergibt sich jetzt aus den Levels.</li>
+<li>Regeneration bleibt (Tränke), in Sekunden angegeben.</li>
+</ul>
+
+<h3>Jungle-Camps</h3>
+<table>
+<thead><tr><th>Camp</th><th>erster Spawn</th><th>Respawn</th><th>Gold / XP (Annahme)</th><th>Clear-Dauer</th></tr></thead>
+<tbody>
+<tr><td>Blue Buff</td><td>1:30</td><td>5:00</td><td>90 / 90</td><td>2 Ticks bis Level 4, dann 1</td></tr>
+<tr><td>Red Buff</td><td>1:30</td><td>5:00</td><td>90 / 90</td><td>2 Ticks bis Level 4, dann 1</td></tr>
+<tr><td>Gromp</td><td>1:30</td><td>2:15</td><td>80 / 80</td><td>1 Tick</td></tr>
+<tr><td>Wolves</td><td>1:30</td><td>2:15</td><td>85 / 85</td><td>1 Tick</td></tr>
+<tr><td>Raptors</td><td>0:55</td><td>2:15</td><td>85 / 85</td><td>1 Tick</td></tr>
+<tr><td>Krugs</td><td>1:30</td><td>2:15</td><td>100 / 100</td><td>1 Tick</td></tr>
+<tr><td>Scuttle (je River-Seite)</td><td>2:55</td><td>2:30</td><td>80 / 80 + Sicht</td><td>1 Tick</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Raptors und Scuttle kommen in Saison 2026 35 s früher. Die übrigen Zeiten sind die bisherigen League-Werte (Annahme, dass sie gleich bleiben).</li>
+<li>Der Jungler bekommt weiter ~2× so viel aus Camps wie andere (Smite, Rollen-Quest).</li>
+<li><b>Leash:</b> Ein Laner im selben Camp-Feld verkürzt den ersten Buff auf 1 Tick, kostet ihn aber den Weg und Farm in der Lane.</li>
+<li><b>Buffs:</b> Red +10 % Schaden in kleinen Fights und −0.5 auf die Flucht-Logits von Gegnern im Fight. Blue +5 % Power. Beide halten 2:00 (8 Ticks). Wer den Träger tötet, übernimmt den Rest.</li>
+<li><b>Invade und Camp-Steal:</b> Jeder darf gegnerische Camps farmen. Das Risiko entsteht durch Fights im fremden Jungle (Gelände, Sicht).</li>
+</ul>
+
+<h3>Objectives (Saison 2026)</h3>
+<ul>
+<li>Drake ab 5:00, Respawn 5:00. Grubs ab 6:00 (Annahme), Herald ab 14:00 (Annahme, Stand 2024), <b>Baron ab 20:00</b> (bestätigt, Atakhan ist entfernt), Elder 6:00 nach der Soul.</li>
+<li>Objectives brauchen mehrere Ticks, abhängig von der anwesenden Power, und <b>machen den Angreifern pro Tick Schaden</b>. Das ersetzt <code>drake_hp_penalty</code> und <code>baron_hp_penalty</code>. Objective-HP skaliert mit dem Ø-Level statt mit der Zeit (2026).</li>
+<li><b>Smite-Steal:</b> Stirbt ein Objective in einem Tick, in dem ein gegnerischer Jungler mit Smite im Feld ist, holt er es mit 35 % (Annahme). Steht der eigene Jungler daneben, ist es ein Smite-Duell um 50 %.</li>
+<li>Türme: Plates bleiben das ganze Spiel und gibt es auch an T2 und T3, das Turm-Gold verteilt sich auf die Plates. Erster Turm +300 Gold, First Blood +100 Gold.</li>
+</ul>
+
+<h3>Gelände</h3>
+<ul>
+<li>Jedes Feld hat einen Typ: <b>offen</b> (Lanes, River-Mitte), <b>Korridor</b> (Camp-Felder, Choke Points) oder <b>Pit</b> (Baron, Drake).</li>
+<li>Korridor: Die engagende Seite bekommt ×1.15 auf den Runde-1-Schaden, Fliehende −0.5 auf die Flucht-Logit. Ein Engage im Jungle trifft also härter, und eingefangen wird man leichter.</li>
+<li>Pit: Wer im Tick das Objective geschlagen hat, bekommt −1.0 auf die Flucht-Logit. Der Pit-Eingang ergibt sich aus der Kante, über die man kommt (River-Seite oder Lane-Seite).</li>
+</ul>
+
+<h3>Engage-Ults (später, Schritt 6)</h3>
+<p>Champions mit großer Engage- oder Global-Ult (Ashe, Nautilus, Shen, Twisted Fate …) bekommen die Ult als Ressource wie Flash: ein verdeckter Zusatz mit Cooldown in Sekunden. Erlaubt einen Engage oder Join aus dem Nachbarfeld bzw. über Distanz. Neue Champion-Werte erst, wenn die Schritte 1–5 laufen.</p>
+
+<h3>Gestrichen und unverändert</h3>
+<ul>
+<li>Gestrichen: <code>fight.early_dmg_*</code>, <code>drake_hp_penalty</code>/<code>baron_hp_penalty</code>, die Schalter <code>walking_waves</code> (immer an) und <code>size_noise_exp</code> (war 0).</li>
+<li>Der Heuristik-Agent bekommt nur noch Grundverhalten (farmen, pushen, Objectives, recallen) als Sanity-Gegner. Strategie lernt die KI.</li>
+<li>VAR bleibt: Komplexität und Outplay-Potenzial eines Champions, macht seine Fights zufälliger.</li>
+<li>Bounties, Elder, Soul, Herald, TP, Flash, Druck-Stufen, Lauern, Collapse, Team-Haltung: unverändert, Timer in Sekunden.</li>
+</ul>
+
+<h3>Umgesetzt in Schritt 4 und 5 (Details)</h3>
+<ul>
+<li><b>Clear:</b> Ein Camp zahlt erst, wenn ein Team es so viele FARM-Ticks am Stück geschlagen hat, wie es braucht (Buffs 2, sonst 1; ab Level 4 alles 1). Ein zweiter eigener Champion (Leash) spart einen Tick. Farmen beide Teams dasselbe Camp, gibt es keinen Fortschritt; verlässt man es, startet der Clear neu.</li>
+<li>Ist ein Smite-Träger beteiligt, bekommt nur er Gold und XP. Der Leasher geht leer aus.</li>
+<li><b>Buffs</b> gehen an den Smite-Träger. Stirbt der Träger, übernimmt der stärkste Gegner im Feld den Rest. Red: +10 % Schaden in Fights mit höchstens 4 Beteiligten und −0.5 auf die Flucht-Logit der Gegner (auch beim Disengage). Blue: +5 % Power.</li>
+<li><b>Objectives:</b> HP beim Spawn = Basis + pro Level × (Ø Level − 1). Schlagrate 4 HP pro Minute pro Einheit Gold-Power, damit dauert ein Drake ~2–3 Ticks und ein Baron ~2–3 Ticks (gemessen mit der Heuristik). Pro Tick verteilt das Objective Schaden auf die Schlagenden (Drake 0.6, Elder 0.9, Grubs 0.3, Herald 0.6, Baron 1.5 HP pro Tick, nie tödlich).</li>
+<li><b>Smite-Steal:</b> Der Last Hit fällt nach Schadensanteil. Steht ein gegnerischer Smite-Träger im Pit, klaut er mit 35 %, mit eigenem Smite daneben 50 %. Heuristik: ~0.6 Steals pro Spiel (eher hoch, weil beide Jungler fast immer da sind).</li>
+<li><b>Plates:</b> Turm-Gold zahlt anteilig zum Schaden an die Angreifer im Turmfeld (T1 750, T2 525, T3 375 Gold insgesamt); steht niemand da, ist das Gold weg. Erster Turm +300. First Blood war schon 400 statt 300.</li>
+<li><b>Gelände:</b> Korridor = die 12 Camp-Felder, Pit = Baron und Drake, Rest offen. Korridor: Engager ×1.15 in Runde 1, Fliehende −0.5. Pit: Wer im Tick davor das Objective geschlagen hat, −1.0 auf die Flucht. Fight-Lab: Gank 2v1 tötet offen 53 %, im Korridor 59 %.</li>
+<li>Messung Heuristik: Länge 24 min (Mirror 29), erster Turm 8.5 min, 28 Tode, Mirror −0.07 ± 0.11; 15-s- und 30-s-Ticks weiter gleich (Fights/min 1.51 gegen 1.57).</li>
+</ul>
+<h3>Korrektur Wellen-Stacking (Raphi)</h3>
+<p>Raphis Verdacht, dass Wellen zu groß stacken und Türme sich nicht verteidigen können, hat sich bestätigt. Zwei Ursachen: Der Turm tötete nur 2 Minions pro Tick (echter Turm: ~4 pro 15 s), und der Trade rundete 25 % ab, sodass 1–2 Minions nie starben und mit der nächsten Welle stackten. Jetzt Turm 4 pro Tick (Deckung voll ab 4 Minions) und Trade aufgerundet.</p>
+<table><thead><tr><th>Heuristik</th><th>vorher</th><th>nachher</th></tr></thead><tbody>
+<tr><td>Ø Minions beim Crash</td><td>10.8</td><td>5.9</td></tr>
+<tr><td>90 %-Quantil / Maximum</td><td>18 / 35</td><td>10 / 17</td></tr>
+<tr><td>erster Turm</td><td>8.5 min</td><td>12.9 min</td></tr>
+<tr><td>Spiellänge</td><td>24.4 min</td><td>28.9 min</td></tr>
+</tbody></table>
+<h3>Farmen pusht leicht (Raphi)</h3>
+<p>Auch vorsichtiges Last-Hitting macht der Welle Schaden. FARM tötet deshalb zusätzlich 1 gegnerischen Minion pro Tick (<code>farm_kills_pm: 4</code>), PUSH weiter 1 + WC. Damit: NO_FARM = Welle liegen lassen, FARM = Last-Hits mit langsamem Push (Gold auch ohne eigene Minions), PUSH = Shove. Heuristik danach: Crash-Welle Ø 5.3 (max 19), erster Turm 15.2 min, Spiellänge 29.6 min.</p>
+<h3>Zeitlimit-Wertung = Fortschritt zum Nexus (v6, ersetzt die Sigmoid-Wertung)</h3>
+<p>Problem: Die alte Wertung (Sigmoid über Gold, Türme, Soul, Baron, gedeckelt ±0.5) war gegen schwache Gegner schon bei ~30k Gold voll ausgereizt, und Inhibitoren/Nexustürme zählten gar nicht. Die KI lernte deshalb, mit Vorsprung in der Base zu warten: Basistürme bei Rest-HP stehen lassen, nie Inhibitoren, 1 Nexus-Sieg in 60 Spielen sogar gegen einen Zufallsgegner.</p>
+<p>Neu: Nexus-Sieg = 1. Beim Zeitlimit (50:00) zählt</p>
+<ul>
+<li><b>Gebäude-Fortschritt</b> 0.55 × (Anteil zerstörter gegnerischer Gebäude − eigener Anteil), nach HP-Anteil, Gewichte T1 1, T2 1, T3 1.5, Inhibitor 1.5, Nexusturm 2 (Summe 19). Jedes Gebäude, auch Teilschaden, erhöht die Wertung, nichts sättigt vor dem Nexus.</li>
+<li><b>Gold</b> 0.15 × tanh(Goldvorsprung / 10.000), nur als Tiebreaker.</li>
+<li><b>Soul</b> ±0.05, <b>Baron aktiv</b> ±0.05.</li>
+</ul>
+<p>Maximum beim Zeitlimit 0.8 &lt; 1, Beenden lohnt also immer. Dieselbe Funktion dient im RL als Shaping-Potenzial (beschränkt, potenzialbasiert).</p>
+<h3>Umbau-Reihenfolge</h3>
+<ol>
+<li>Map, Bewegungspunkte, 15-s-Tick, Timer in Sekunden</li>
+<li>Wellen 2026 mit Cannons</li>
+<li>Level-Faktor statt Früh-Schaden</li>
+<li>Camp-Felder mit Buffs, Clear-Dauer, Leash, Smite-Steal, Objectives über mehrere Ticks</li>
+<li>Gelände-Typen</li>
+<li>Engage-Ults</li>
+</ol>
+<p>Danach: Benchmark-Spots (Jungle-Startseite, Level-2-Race, erster Drake mit Bot-Prio, Invade gegen wartenden Toplaner, Grubs-Contest), Neu-Kalibrierung, dann wieder RL.</p>
+</div></section>
+
+<section class="band" id="aenderungen"><div class="wrap">
+<h2>Was sich gegenüber v2 ändert</h2>
+<p>v3.1 ersetzt den festen Lane-Topf durch Minion-Bestände mit echten League-Zahlen.</p>
+<ul class="changes">
+<li><b>Drei Phasen pro Tick</b>Engage entscheidet man erst, nachdem man gesehen hat, wer im eigenen Feld steht. Die Micro-Regel aus v2 entfällt.</li>
+<li><b>Engage und Disengage als Werte</b>Sie ersetzen Mobilität. Nautilus fängt gut, Rakan entkommt gut.</li>
+<li><b>„Halten“ ist weg</b>Nichts tun heißt jetzt in Phase 1 Bleiben, in Phase 2 Passiv und in Phase 3 Nicht farmen. Jede dieser Optionen hat einen Zweck.</li>
+<li><b>Zonen</b>Eine neue Kampf-Option, kein Fight. Der Gegner verliert Farm, und die Welle läuft auf ihn zu. Dafür steht man vorne und ist im nächsten Tick leichter zu ganken.</li>
+<li><b>Minions als Bestand (v3.1)</b>Jede Seite hat eine Zahl Minions an der Front. Pro Tick kommen 6 dazu, wie alle 30 s in League. Wer nicht da ist, verliert das Gold der sterbenden Minions. Gestaute Wellen sind mehr wert. Daraus entstehen Shove, Slow-Push, Freeze und das Farmen unter dem Turm.</li>
+<li><b>Echte Zahlen, XP sofort (v3.1)</b>Ein Minion bringt 20 Gold und 20 XP-Gold. Das Gold bekommt nur, wer farmt. Das XP bekommen alle im Feld, mit Gruppenbonus. XP-Gold wirkt sofort, Item-Gold erst nach dem Back.</li>
+<li><b>Außenturm, Basisturm, Nexus</b>Pushen bis in die Base, Super-Minions nach dem Basisturm, Nexus am Ende.</li>
+<li><b>Jungle an den eigenen Turmfeldern</b>Jeder Quadrant grenzt an das eigene Sidelane-Turmfeld. Die Lane-Mitte erreicht man weiterhin nur über den River.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="beispiel"><div class="wrap">
+<h2>Ein Beispiel: Zonen, Konter-Gank, Durchpushen, Tempo</h2>
+<p class="sub"><b>Hinweis:</b> Dieses Beispiel stammt aus v3 und nutzt noch die alte 17-Felder-Karte und die alten Befehle (Zonen statt Druck-Stufen). Die Abläufe sind sinngemäß gleich.</p>
+<p>Sieben Ticks von 3:00 bis 6:30, Schwerpunkt Bot. Die Karte zeigt den Zustand am Ende des Ticks. Pfeile sind Bewegungen in Phase 1: gestrichelt für Gehen, gepunktet für Recall, durchgezogen für Rückzug nach einer Flucht. Goldene Ringe zeigen die Front der Welle, die Zahlen daneben die Minions dort im Format blau:rot. Die Zahlen auf den Türmen sind deren HP.</p>
+<p class="note">Champions, Werte und Würfelergebnisse sind Beispiele. Die Wahrscheinlichkeiten sind mit den Formeln weiter unten gerechnet. Top und Mid farmen nebenher normal, solange nichts anderes dasteht. Die Power-Werte sind noch mit 500 Gold gerechnet, weil die Gold-Skala nach der Umstellung auf XP-Gold neu kalibriert wird.</p>
+<div class="ex">
+<div>
+<div class="mapbox"><svg class="map" id="exMap" viewBox="-10 -6 120 114" role="img" aria-label="Karte des Beispiels im gewählten Tick"></svg></div>
+<div class="ticks" id="ticks"></div>
+<div class="nav2"><button id="prev" type="button">← Zurück</button><button id="next" type="button">Weiter →</button></div>
+</div>
+<div id="exPanel" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+<h2>Karte (bis v5.1: 17 Felder, 40 Kanten)</h2>
+<p><b>Seit v5.2 gilt die 35-Felder-Map</b> (ein Feld pro Turm, Jungle innen/außen pro Quadrant, River oben/unten, Bewegung bis 2 Felder pro Tick), siehe Abschnitt „Map, Poke und Team-Haltung (v5.2)“ unten. Die aktuelle Karte zeigt der Viewer (<code>uv run python scripts/serve.py</code>). Die Grafik hier ist die alte Karte.</p>
+<div class="two">
+<div>
+<ul>
+<li><b>Bases:</b> Hier stehen Nexus und Basistürme. Man (re)spawnt hier, gibt Gold aus und bekommt volle HP. Gekämpft wird hier nur, wenn eine gegnerische Welle in der Base steht.</li>
+<li><b>Lanes:</b> Jede Lane hat drei Felder: das blaue Turmfeld mit dem blauen Außenturm, die Mitte und das rote Turmfeld.</li>
+<li><b>Jungle:</b> Vier Quadranten. Jeder grenzt an die eigene Base, an das eigene Sidelane-Turmfeld (oben an Top, unten an Bot), an das eigene Mid-Turmfeld, an Mid Mitte und an seinen River-Pit.</li>
+<li><b>Turmfelder (v3.4):</b> Die drei Turmfelder einer Seite sind verbunden (Top – Mid – Bot).</li>
+<li><b>River:</b> Baron oben, Drake unten. Von hier geht es in die Mitte der Sidelanes.</li>
+</ul>
+<p>In Phase 1 bewegt sich jede Einheit höchstens ein Feld. Recall ist eine Aktion in Phase 3 und bringt die Einheit am Tick-Ende in die Base.</p>
+<p><b>Sperren (v3.4):</b> Ein gegnerisches Turmfeld mit lebendem Turm betritt man nur aus einem Jungle-Quadranten oder wenn die eigene Welle dort steht (Dive mit der Welle). Die gegnerische Base betritt man nur aus dem Turmfeld einer Lane, deren Außenturm gefallen ist.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Wege in Ticks</h3>
+<table class="stack">
+<thead><tr><th>Von</th><th>Nach</th><th>Ticks</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>Lane-Mitte</td><td class="n">2</td></tr>
+<tr><td>Eigener Quadrant</td><td>eigenes Turmfeld derselben Seite</td><td class="n">1</td></tr>
+<tr><td>Eigener Quadrant</td><td>Sidelane-Mitte, über River oder eigenes Turmfeld</td><td class="n">2</td></tr>
+<tr><td>Rotes Turmfeld (Bot)</td><td>roter unterer Quadrant, also Invade nach dem Durchpushen</td><td class="n">1</td></tr>
+<tr><td>Top Mitte</td><td>Bot Mitte</td><td class="n">4</td></tr>
+</tbody></table>
+<p class="note">Kanten: Base mit den eigenen Turmfeldern und Quadranten, jedes Turmfeld mit seiner Lane-Mitte, Top Mitte mit Baron, Bot Mitte mit Drake. Mid Mitte grenzt an Baron, Drake und alle vier Quadranten. Baron grenzt an beide oberen, Drake an beide unteren Quadranten. Neu sind die vier Kanten Quadrant – eigenes Sidelane-Turmfeld. Zusammen 32 Kanten. Turmfelder sind untereinander nicht verbunden. Sonst wären Rotationen zwischen den Lanes zu schnell, und Splitpushen würde sich kaum lohnen. Neu in v3.4: Turmfeld–Turmfeld innerhalb einer Seite (Top–Mid, Mid–Bot) und Quadrant–eigenes Mid-Turmfeld.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="einheiten"><div class="wrap">
+<h2>Champions haben sechs Werte, Power wächst mit ausgegebenem Gold</h2>
+<div class="two">
+<div>
+<table class="stack">
+<thead><tr><th>Wert (1–5)</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td><b>TF</b> Teamfight</td><td>Fights mit mehr als zwei Einheiten auf einer Seite</td></tr>
+<tr><td><b>DU</b> Duel</td><td>Fights mit höchstens zwei Einheiten pro Seite, Trades, Zonen</td></tr>
+<tr><td><b>GA</b> Gold-Abhängigkeit</td><td>Ohne Gold schwach, mit viel Gold stark</td></tr>
+<tr><td><b>WC</b> Waveclear</td><td>Wie viele Minions man beim Pushen tötet (2 + 2·WC pro Tick)</td></tr>
+<tr><td><b>ENG</b> Engage</td><td>Wie schwer es ist, ihm zu entkommen</td></tr>
+<tr><td><b>DIS</b> Disengage</td><td>Wie leicht er selbst entkommt</td></tr>
+</tbody></table>
+<p><b>Rollen (v3.2):</b> Jedes Team hat genau einen Top, Jungle, Mid, ADC und Support. Bis Tick 30 (15:00) bekommt ein Laner in seiner Lane +20 % Minion-Gold und -XP (Top → Top, Mid → Mid, ADC und Support → Bot). Danach ist egal, wer wo lant. Der Jungler hat Smite und bekommt das ganze Spiel über doppelt so viel aus Camps wie alle anderen (die bekommen die Hälfte).</p>
+<p>Der Zustand einer Einheit ist: Feld, HP ∈ {3, 2, 1} (bei 0 tot), Respawn-Zähler, spent- und unspent-Gold sowie die Position vorne oder hinten.</p>
+<p><b>Vorne</b> steht, wer im letzten Tick gezont oder gepusht hat oder im gegnerischen Turmfeld steht. Alle anderen stehen <b>hinten</b>. Die Position zählt beim Disengage.</p>
+</div>
+<div>
+<div class="formula">m = (spent / 3000)<sup>1.0 + 0.1 · (GA − 3)</sup><br>Power = Wert · m · Team-Bonus (v3.3; HP zählen im Fight als Lebenspunkte)<br>Trade/Zonen: zusätzlich HP-Faktor 3 → 1.0 · 2 → 0.75 · 1 → 0.5<br>Team-Bonus = 1 + 0.05 · Drakes (+0.15 mit Soul)</div>
+<table style="margin-top:14px">
+<thead><tr><th>GA</th><th>500 Gold</th><th>3000</th><th>8000</th><th>15000</th></tr></thead>
+<tbody id="gaTable"></tbody>
+</table>
+<p class="note">Bei 3000 Gold haben alle m = 1. Mit GA 5 hat ein Champion bei Spielstart 49 % seiner Power und mit vollem Build 190 %.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="ablauf"><div class="wrap">
+<h2>Ein Tick: drei Entscheidungen, dann die Abrechnung</h2>
+<ol class="steps">
+<li><b>Phase 1 · Bewegung</b><span>Jede lebende Einheit wählt <b>Bleiben</b> oder <b>Gehen → angrenzendes Feld</b>. Dazu kann sie einen Ward oder Sweep im Endfeld setzen. Alle bewegen sich gleichzeitig. Wer dieselbe Kante in Gegenrichtung läuft, trifft sich nicht. Danach sieht jedes Team alle Einheiten in den Feldern, in denen es selbst steht.</span></li>
+<li><b>Phase 2 · Kampf</b><span>Nur in Feldern mit lebenden Einheiten beider Teams. Dort wählt jede Einheit <b>Engage</b>, <b>Trade</b>, <b>Zonen</b>, <b>Welle contesten</b> (nur an der Wellenfront), <b>Passiv</b> oder <b>Disengage</b>. Gibt es nirgends Kontakt, wird die Phase übersprungen.</span></li>
+<li><b>Phase 3 · Farmen</b><span>Wer nicht gekämpft hat und nicht geflohen ist, wählt <b>Farmen</b>, <b>Pushen</b>, <b>Nicht farmen</b>, <b>Turm schlagen</b>, <b>Objective schlagen</b> oder <b>Recall</b>.</span></li>
+<li><b>Abrechnung</b><span>Minions spawnen und kämpfen, Turm-Kills, Gold und XP, Camp-Gold, Objective-Schaden, Front bewegen, Crash, Turmschaden, Recalls in die Base, Gold ausgeben, Passiv-Gold, Timer, Spawns. Fällt ein Nexus, ist das Spiel aus.</span></li>
+</ol>
+<div class="two" style="margin-top:20px">
+<div>
+<h3 style="margin-top:0">Phase 3 im Detail</h3>
+<table class="stack">
+<thead><tr><th>Aktion</th><th>Legal wenn</th><th>Wirkung</th></tr></thead>
+<tbody>
+<tr><td><b>Farmen</b></td><td>Lane-Feld mit Front, oder Quadrant mit Camps</td><td>Farm-Gold der sterbenden gegnerischen Minions plus XP, im Quadranten Camp-Gold</td></tr>
+<tr><td><b>Pushen</b></td><td>Lane-Feld mit Front</td><td>wie Farmen, tötet zusätzlich bis zu 2 + 2·WC gegnerische Minions</td></tr>
+<tr><td><b>Nicht farmen</b></td><td>immer</td><td>Nur der XP-Anteil, wenn man im Front-Feld steht. So lässt der Support dem ADC die Farm.</td></tr>
+<tr><td><b>Turm schlagen</b></td><td>gegnerische Struktur im Feld, eigene Minions im Feld, kein Gegner im Feld</td><td>1 Schaden, mit Baron 2</td></tr>
+<tr><td><b>Objective schlagen</b></td><td>Drake- oder Baron-Feld, Objective lebt</td><td>Schaden gleich m</td></tr>
+<tr><td><b>Recall</b></td><td>nicht in der Base</td><td>Am Tick-Ende in der Base: Gold ausgeben, volle HP</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3 style="margin-top:0">Warum drei Phasen</h3>
+<p>Ein Gank sieht so aus: Der Jungler läuft in Phase 1 in die Lane. In Phase 2 sieht der Laner ihn, kann aber nicht mehr weglaufen. Er hat nur noch Disengage gegen Engage. Ob er den Gank kommen sah, entscheidet sich also vorher, über Wards und darüber, wie weit vorne er steht.</p>
+<p>Ein Recall in Phase 3 kann nicht mehr unterbrochen werden. Wer in Phase 2 kämpft, kommt gar nicht erst zum Recall.</p>
+<p>Ein Tick hat bis zu drei Entscheidungspunkte. Jeder davon ist aber klein, und Phase 2 fällt meist weg.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="kampf"><div class="wrap">
+<h2>Phase 2: Engage, Flucht, Trade, Zonen</h2>
+<p>Pro Feld mit Kontakt wird in dieser Reihenfolge aufgelöst:</p>
+<div class="flow">
+<div class="f"><b>1. Engage</b>Hat mindestens eine Einheit Engage gewählt, gibt es einen Fight. Alle Einheiten der engagenden Seite im Feld kämpfen mit. Engagen beide Seiten, gibt es keine Flucht.</div>
+<div class="e"><b>2. Flucht</b>Engaged nur eine Seite, würfelt jeder Verteidiger mit Disengage einzeln. Wer entkommt, bleibt im Feld und darf in Phase 3 normal farmen (v3.5). Alle anderen Verteidiger kämpfen.</div>
+<div class="t"><b>3. Ohne Engage</b>Trade gegen irgendwas oder Zonen gegen Zonen wird ein Trade. Zonen gegen Passiv: Der Gegner gibt die Welle auf. Zonen gegen Contesten: mit 85 % ein Fight, Zoner engaged. Sonst passiert nichts.</div>
+</div>
+<div class="two">
+<div>
+<h3>Fight (Runden-Modell, v3.3)</h3>
+<p>Ein Fight dauert bis zu 3 Runden. In jeder Runde machen alle Einheiten gleichzeitig Schaden in HP-Einheiten:</p>
+<div class="formula">Schaden Seite = Σ (Power_i / Ø Power aller Kämpfer)^1.5 · ε_i<br>&nbsp;&nbsp;· 0.6 · ε_Team<br>&nbsp;&nbsp;· 1.35 in Runde 1 für die engagende Seite (beide, wenn beide engagen)<br>&nbsp;&nbsp;· 1.55 zusätzlich, wenn aus dem Fog engaged wurde<br>&nbsp;&nbsp;+ 0.95 pro Runde vom eigenen Außenturm, + 2.0 in der eigenen Base<br>&nbsp;&nbsp;+ k(t) · Minion-Vorteil/6 (max. 2), k(t) = 0.2 · max(0, 1 − Tick/40)<br>ε_Team = e^N(0, 0.5²) pro Seite, ε_i = e^N(0, 0.2²) pro Einheit</div>
+<p><b>Fokus:</b> Eine Seite schlägt immer zuerst die gegnerische Einheit mit den wenigsten HP, Überschuss geht auf die nächste. Dadurch zählt Überzahl stark. <b>Rückzug:</b> Ist eine Seite nach einer Runde schwächer (Power × HP), würfelt jede ihrer Einheiten Flucht (Formel rechts, -1.9 im Fight, +1.6 wenn die Seite mit 3+ Einheiten startete). Wer entkommt, ist raus. Der Rest kämpft weiter.</p>
+<p><b>Ende:</b> Nach 3 Runden oder wenn eine Seite weg ist. HP werden stochastisch auf ganze Zahlen gerundet (Erwartung bleibt). Wer 0 HP hat, stirbt. Sieger ist die Seite, die mehr Anteil ihrer Start-Stärke behalten hat. Die Überlebenden der Verlierer und alle Entkommenen gehen ein Feld Richtung Base. Wer zuletzt Drake/Baron geschlagen hat, startet mit 0.3/0.6 HP weniger.</p>
+<p>Kill (v3.7): 300 Gold an den Killer (First Blood 400), 150 Gold geteilt auf die Assists (übrige Überlebende). Den Kill bekommt ein Überlebender, zufällig gewichtet nach Power. Dazu 150 XP-Gold × (spent Opfer / spent Killer, begrenzt auf 0.5–2), geteilt auf Killer und Assists: Wer einen weiter entwickelten Gegner tötet, holt mehr auf. Respawn: 1 Tick bis Tick 30, 2 bis Tick 60, danach 3. Power = Stat · (spent/3000)^(1.0 + 0.1·(GA − 3)) · Drake-Bonus. HP sind im Fight eigene Lebenspunkte statt eines Power-Faktors. Schlagen beide Teams dasselbe Objective, bekommt es ein Team mit Wahrscheinlichkeit nach Schadensanteil (Smite-Duell).</p>
+<h3>Kalibrierung (Fight-Lab, 20 000 Fights pro Zeile)</h3>
+<p>Alle Einheiten Stat 3, GA 3, 5000 spent, volle HP, wenn nicht anders angegeben. Zielbereiche: Claudes Schätzung, auf Raphis Wunsch mit deutlich weniger Toden (Fights enden meist mit HP-Verlust) und sollen vom Team korrigiert werden (<code>analysis/fight_lab.py</code>, Tuner: <code>analysis/tune_fight.py</code>).</p>
+<table class="stack"><thead><tr><th>Szenario</th><th>Modell</th><th>Ziel</th></tr></thead><tbody>
+<tr><td>1v1 gleich, beide engagen: Tod</td><td class="n">21 %</td><td class="n">12 %–22 %</td></tr>
+<tr><td>1v1 gleich: Ø HP-Verlust pro Einheit</td><td class="n">1.5</td><td class="n">1.0–1.5</td></tr>
+<tr><td>1v1 gleich: kein Tod, beide verlieren HP</td><td class="n">61 %</td><td class="n">50 %–75 %</td></tr>
+<tr><td>1v1 gleich, Blau engaged</td><td class="n">60 %</td><td class="n">53 %–62 %</td></tr>
+<tr><td>1v1, Blau +1 Stat (4 vs 3)</td><td class="n">72 %</td><td class="n">68 %–80 %</td></tr>
+<tr><td>1v1, Blau +1 Stat: Rot stirbt</td><td class="n">19 %</td><td class="n">15 %–30 %</td></tr>
+<tr><td>1v1, Blau +1000 Gold (6000 vs 5000)</td><td class="n">64 %</td><td class="n">57 %–66 %</td></tr>
+<tr><td>1v1, Blau +3000 Gold (8000 vs 5000)</td><td class="n">83 %</td><td class="n">70 %–85 %</td></tr>
+<tr><td>1v1, Rot auf 1 HP: Rot stirbt</td><td class="n">66 %</td><td class="n">45 %–70 %</td></tr>
+<tr><td>Gank 2v1 gleich: Opfer stirbt</td><td class="n">58 %</td><td class="n">55 %–70 %</td></tr>
+<tr><td>Gank 2v1 aus Fog: Opfer stirbt</td><td class="n">73 %</td><td class="n">65 %–80 %</td></tr>
+<tr><td>Tower Dive 1v1: Diver stirbt</td><td class="n">51 %</td><td class="n">30 %–50 %</td></tr>
+<tr><td>Tower Dive 1v1: Verteidiger stirbt</td><td class="n">6 %</td><td class="n">3 %–12 %</td></tr>
+<tr><td>Tower Dive 2v1: Verteidiger stirbt</td><td class="n">27 %</td><td class="n">35 %–55 %</td></tr>
+<tr><td>Tower Dive 2v1: ein Diver stirbt</td><td class="n">21 %</td><td class="n">10 %–25 %</td></tr>
+<tr><td>Lane Tick 5, Blau +6 Minions</td><td class="n">63 %</td><td class="n">58 %–68 %</td></tr>
+<tr><td>Lane Tick 35, Blau +6 Minions</td><td class="n">52 %</td><td class="n">49 %–55 %</td></tr>
+<tr><td>5v5 gleich: Tode gesamt</td><td class="n">2.9</td><td class="n">2.0–3.5</td></tr>
+<tr><td>5v5 gleich: Ace</td><td class="n">2 %</td><td class="n">1 %–6 %</td></tr>
+<tr><td>5v4: 5er-Seite gewinnt</td><td class="n">79 %</td><td class="n">80 %–92 %</td></tr>
+<tr><td>5v5, Blau +3000 Teamgold</td><td class="n">68 %</td><td class="n">60 %–72 %</td></tr>
+<tr><td>5v5 nach Baron (Blau 0.6 HP weg)</td><td class="n">70 %</td><td class="n">58 %–72 %</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>Flucht (pro Verteidiger)</h3>
+<div class="formula">P = σ(−0.5<br>&nbsp;&nbsp;+ 0.4 · (DIS − höchstes ENG der Angreifer)<br>&nbsp;&nbsp;+ 1.2 · [eigener Außenturm im Feld]<br>&nbsp;&nbsp;+ 1.0 · [steht hinten]<br>&nbsp;&nbsp;+ 0.8 · [alle Angreifer kamen gesehen])</div>
+<p>„Gesehen“ heißt: Das Feld, aus dem jeder Angreifer in Phase 1 kam, war zu Tick-Beginn im Blick des Verteidigers. Wer im fremden Gebiet ohne Sicht steht oder vorne zont, verliert also Boni und wird leichter gecatcht.</p>
+<h3>Einkauf (v3.9)</h3>
+<p>In der Base wird unspent-Gold nur in 500er-Schritten zu spent (Items), der Rest bleibt unspent bis zum nächsten Recall. XP-Gold zählt weiter sofort.</p>
+<h3>Map, Poke und Team-Haltung (v5.2)</h3>
+<ul>
+<li><b>Map mit 35 Feldern</b> (Raphi: jeder Turm ist eine Area):
+<ul>
+<li>Pro Lane: Base – T3 (mit Inhibitor) – T2 – T1 – Mitte – T1 – T2 – T3 – Base.</li>
+<li>Jungle: pro Quadrant ein inneres Feld (Buff-Seite, an der Base und den T2-Feldern) und ein äußeres (an den T1-Feldern, am River und am Pit), jedes mit eigenen Camps (170 Gold, Respawn 6 Ticks).</li>
+<li>River oben und unten mit Krabbe, dazu Baron- und Drake-Pit. Insgesamt 64 Kanten.</li>
+</ul></li>
+<li><b>Bewegung bis 2 Felder pro Tick</b> (Base → Mid-Mitte = 2 Ticks wie vorher). Kontakt nur im Zielfeld. Wellen laufen 2 Felder pro Tick, die Front verschiebt sich 1 Feld pro Tick.</li>
+<li><b>Türme</b>:
+<ul>
+<li>Jeder Turm steht in seinem Feld und fällt in Reihenfolge: T2 ist unverwundbar, solange T1 steht, usw.</li>
+<li>Nexustürme sind unverwundbar, bis ein Inhibitor fällt.</li>
+<li>Die gegnerische Base betritt man nur aus einem T3-Feld mit totem T3.</li>
+<li>HP: T1 6 (Plates), T2 3.5, T3 3, Inhibitor 3, Nexustürme je 3, Nexus 4.</li>
+<li><b>Fortifikation</b>: T1 nimmt bis 7:00 nur 30 % Schaden.</li>
+<li>Minion-Turmschaden 0.05 pro Minion.</li>
+</ul></li>
+<li><b>Poke</b> (neuer Champion-Wert): +0.35 Trade-Logit pro Punkt Ø-Poke-Vorsprung, und der ausgepokte Verlierer verliert zusätzlich 0.25 HP pro Punkt. Wirkt überall, wo beide Teams ohne All-in im selben Feld stehen: Lane, Belagerung am Turm, Objective-Standoff.</li>
+<li><b>Verfolgung</b>: Wer mitten im Fight flieht, bekommt −0.8 auf die Flucht-Logit pro gegnerischer Überzahl (2v1: −0.8, 5v3: −1.6). Ganks und Überzahl-Fights töten damit öfter.</li>
+<li><b>Zeitlimit-Wertung gedeckelt</b> auf ±0.5 (Nexus-Sieg = 1). Sonst lernt die KI, nur vorne zu liegen statt das Spiel zu beenden. <i>Ersetzt in v6 durch die Fortschritts-Wertung, siehe oben.</i></li>
+<li><b>Team-Haltung im All-in</b> (verdeckt): „Frontline schlagen“ (Engage) oder „auf die Carries diven“ (Dive), je nach Mehrheit der All-in-Befehle einer Seite. Beim Dive steigt die Chance auf Fokus-Runden gegen die Carries ×1.6 (max. 95 %), dafür nehmen die Diver +15 % Schaden.</li>
+</ul>
+<h3>Fight und Laning (v5.1, Schritt 3)</h3>
+<ul>
+<li><b>Neue Champion-Werte</b> (1–5): <b>DUR</b> Haltbarkeit (weniger Schaden, wird in Frontline-Runden zuerst getroffen), <b>Reach</b> Zugang zur Backline (Chance pro Runde, dass der Schaden auf die stärksten Carries geht: 0.2 × Ø Reach), <b>VAR</b> Zufälligkeit (Rauschen skaliert mit Ø VAR/3: Bruiser-Duelle mit VAR 1 sind fast deterministisch, Skillshot-/Assassinen-Duelle offen).</li>
+<li><b>Druck-Stufen statt Zonen/Trade/Contest</b>: pro Einheit All-in (Engage) / Aggressiv / Normal / Safe / Disengage. Ohne All-in zählt die höchste Stufe pro Seite:
+<ul><li>Fight bricht aus: aggressiv–aggressiv 35 %, aggressiv–normal 15 %, sonst nie.</li>
+<li>Sonst Trade: z. B. aggressiv–safe 60 %, normal–normal 25 %, mit +0.4 Logit pro Stufe Vorsprung.</li>
+<li>Farm-Anteil der zurückhaltenderen Seite: 1 Stufe darunter 70 % (Backline-Minions gedenied), 2 Stufen darunter 30 % und kein Pushen (gezont).</li>
+<li>Aggressiv macht im nächsten Tick „vorne“ (gankbar).</li></ul></li>
+<li><b>Push-Ermüdung</b>: wer im letzten Tick gepusht hat (Cooldowns auf Minions), hat −15 % Power in Fights und Trades.</li>
+<li><b>Im Busch lauern</b> (Phase-3-Befehl statt Farmen, nur ohne gegnerische Sicht auf das Feld): Läuft im nächsten Tick ein Gegner hinein und die Lauernden engagen, ist es ein Hinterhalt: Fog-Überraschung, −1.5 auf die Flucht der Hereingelaufenen, +15 % Schaden der Lauernden. Ein Ward hebt es auf.</li>
+<li><b>Collapse</b>: „Bleiben + Collapse bereit“ in Phase 1. Bricht im Nachbarfeld ein Fight mit dem eigenen Team aus, joint die Einheit ab Runde 2 (mit Engage-Burst, aus dem Fog zusätzlich Überraschung). Der Gegner entscheidet in Runde 1 über Rückzug, ohne davon zu wissen. Ohne Fight: kein Farmen in diesem Tick.</li>
+</ul>
+<h3>Prozent-HP und Strukturen (v5.0, Schritte 1+2)</h3>
+<ul>
+<li><b>HP kontinuierlich</b> (3.0 = 100 %), keine Rundung nach Fights.
+<ul>
+<li>Regeneration: +1/N HP pro Tick.</li>
+<li>Trade: −1 HP, aber nie unter 0.25.</li>
+<li>Power-Faktor: linear zwischen den HP-Stufen.</li>
+</ul></li>
+<li><b>Türme pro Lane</b>:
+<ul>
+<li>T1 (5 HP, Plates) und dahinter T2 (4 HP) im Turmfeld. T2 ist erst schlagbar, wenn T1 fällt.</li>
+<li>In der Base pro Lane T3 (4) und Inhibitor (3). Ein toter Inhibitor bringt Super-Minions, er respawnt nach 10 Ticks.</li>
+<li>Dann 2 Nexus-Türme (je 3, Respawn 12) und der Nexus (4).</li>
+<li>Die gegnerische Base ist nur aus einem Turmfeld ohne T1 und T2 betretbar.</li>
+</ul></li>
+<li><b>Turmfelder sind offen</b>, statt der alten Bewegungssperre gibt es <b>Turm-Aggro</b>.
+<ul>
+<li>Ein lebender Turm trifft jeden gegnerischen Champion in seinem Feld, der in diesem Tick nicht gekämpft hat, mit 1.2 HP × (1 − Minion-Deckung).</li>
+<li>In der Base gilt 1.0, solange T3 oder Nexus-Türme stehen.</li>
+<li>Stirbt ein Champion daran, bekommen anwesende Verteidiger sein Kill-Gold.</li>
+</ul></li>
+<li><b>Turm schlagen ohne Minions</b> ist erlaubt, mit halbem Schaden für den ungedeckten Teil des Ticks. Der Turm schießt dann. Mit Deckung c: Schaden × (c + (1 − c) × 0.5).</li>
+<li>Base-Schaden im Fight: 1.0 × (Verteidiger + 1)/4.</li>
+</ul>
+<h3>Objectives und Bounties (v4.2)</h3>
+<ul>
+<li><b>Krabben</b> in beiden River-Pit-Feldern ab Tick 7, Respawn 5 Ticks.
+<ul>
+<li>Farmen gibt 80 Gold und 80 XP, Nicht-Jungler bekommen die Hälfte.</li>
+<li>Das Team bekommt 4 Ticks Sicht auf das Feld.</li>
+</ul></li>
+<li><b>Baron-Pit</b> vor Baron:
+<ul>
+<li><b>Voidgrubs</b> ab Tick 12, Respawn 8, bis Tick 27. Jede Grub-Camp sind 3 Grubs, jeder Grub gibt +8 % Champion-Turmschaden.</li>
+<li>Danach <b>Rift Herald</b> ab Tick 28. Er macht beim nächsten Champion-Turmschlag einmalig +3 HP Schaden.</li>
+<li>Ab Tick 40 ersetzt Baron, was im Pit steht.</li>
+</ul></li>
+<li><b>Elder Drake</b> spawnt 12 Ticks nach einer Soul und danach alle 12 Ticks. Buff: 5 Ticks lang Fight-Schaden ×1.3, der Execute ist darin eingerechnet.</li>
+<li><b>Plates:</b>
+<ul>
+<li>Bis 14:00 bringt jede volle HP, die ein Außenturm verliert, 125 Gold an die angreifenden Champions im Turmfeld.</li>
+<li>Steht kein Champion dort, ist das Gold verloren.</li>
+<li>Der zerstörte Turm bringt 250 Teamgold.</li>
+</ul></li>
+<li><b>Kill-Bounty:</b>
+<ul>
+<li>Shutdown: +100 Gold pro Kill der Serie des Opfers über den ersten hinaus, maximal +700.</li>
+<li>Ein Opfer mit mehreren Toden in Folge bringt 40 Gold weniger pro Tod über den ersten hinaus, mindestens 100.</li>
+</ul></li>
+<li><b>Objective-Bounty:</b> Liegt ein Team mehr als 2000 Gold hinten, bekommt es für Drake, Pit-Objective oder einen Außenturm 25 % des Rückstands über 2000, maximal 1500, geteilt aufs Team.</li>
+</ul>
+<h3>Teleport und Level (v4.1)</h3>
+<ul>
+<li><b>Teleport</b> (Champion-Feld <code>tp</code>, Standard: Toplaner), verdeckt als Phase-1-Befehl <code>Teleport → Feld</code> statt Gehen.
+<ul>
+<li>Ziele: eigene lebende Außentürme, dazu die Lane-Mitte, wenn die eigene Welle dort steht.</li>
+<li>Ab 14:00 (Tick 28) zusätzlich eigene Minions an jeder Front und eigene Wards.</li>
+<li>Nachbarfelder sind ausgenommen, dorthin geht man einfach.</li>
+<li>Cooldown 12 Ticks, ab 14:00 8 Ticks.</li>
+<li>Der Channel ist sichtbar: kein Fog-Überraschungs-Burst bei Ankunft.</li>
+</ul></li>
+<li><b>Level</b> 1–18 aus dem verdienten XP-Gold. Grundlage ist die League-XP-Tabelle × 0.26, Solo-Laner erreichen Level 6 nach ~6 min und Level 13 nach ~20 min. XP zählt weiter sofort als Power. Neu sind die <b>Ult-Spikes</b>: Power ×1.10 ab Level 6, je +0.05 ab Level 11 und 16.</li>
+</ul>
+<h3>Türme und Wellen (v4.0)</h3>
+<ul>
+<li><b>Laufende Wellen:</b> Neue Wellen starten in der eigenen Base, laufen 1 Feld pro Tick und stoßen erst bei Ankunft zur Front. Wer pusht, bekommt Verstärkung später, der Verteidiger sofort (Bounce-Back).</li>
+<li><b>Gebrochene Turm-HP</b> (Außenturm 6, Basisturm 4, Nexus 5). Turm-Gold weiter an Schwellen.</li>
+<li><b>Reihenfolge in Phase 3:</b> Wellen kommen an, Champions clearen, Minion-Trade, dann erreichen die übrigen Angreifer b den Turm.</li>
+<li><b>Minion-Schaden</b> = 0.1 × b. Der Turm tötet danach 4 Minions, der Rest bleibt für den nächsten Tick.</li>
+<li><b>Deckung</b> = min(1, b/4). Jeder Champion mit <code>Struktur schlagen</code> macht 1 × Deckung (Baron ×2). 2 Minions = halber Tick, ab 4 Minions voller Tick.</li>
+<li><b>Turm schlagen</b> ist erlaubt, sobald die eigene Welle am Turm steht oder in diesem Tick ankommt, auch mit Gegnern im Feld. Gegner können engagen (nächster Tick) oder die Welle clearen und so die Deckung senken.</li>
+<li><b>Turm im Fight:</b> schießt nur, wenn sein Besitzer engaged wurde (Dive, auch Zone-Fight vor dem Turm). Engaged der Besitzer selbst, schießt der Turm nicht, aber der Besitzer bekommt +2.0 auf seine Flucht-Logits im Fight (Sicherheitsnetz statt Schadensbonus).</li>
+<li><b>Base im Fight:</b> Schaden 2.0 × (lebende Basistürme + 1)/4.</li>
+</ul>
+<h3>Early Game (v3.8)</h3>
+<p><b>Regeneration</b> (Level-Ups, Tränke): Außerhalb der Base +1 HP alle 2 Ticks bis 5:00, alle 3 Ticks bis 10:00, alle 5 Ticks bis 15:00, danach keine. <b>Früh-Schaden:</b> Champion-Schaden im Fight startet bei 50 % und steigt bis Tick 12 (6:00) linear auf 100 %. Turm-, Base- und Minion-Schaden sind davon nicht betroffen. Ein Fight in Minute 1 entscheidet so nicht das Spiel.</p>
+<h3>Flash (v3.6)</h3>
+<p>Jede Einheit hat Flash mit 10 Ticks Cooldown (300 s wie in League). Flash ist ein Zusatz zum Kampf-Befehl in Phase 2, beide Seiten wählen gleichzeitig und verdeckt:</p>
+<div class="formula">Engage + Flash: Flucht-Logit der Verteidiger − 1.0<br>Disengage + Flash: eigene Flucht-Logit + 1.0<br>beide flashen: heben sich auf; kommt es zum Fight, Verteidiger-Schaden × 1.1 (näher am Turm)<br>Flash im Fight (Engage gegen Engage, Contest-Fight, gecatcht ohne Disengage): Schaden der Einheit × 1.15</div>
+<p>Flash wird nur verbraucht, wenn er etwas bewirkt (Fluchtwurf oder Fight). Ob Flash bereit ist, sieht man in der UI am gelben Punkt.</p>
+<h3>Trade</h3>
+<div class="formula">x_T = 4 · ln(DU-Power A / DU-Power B)<br>A gewinnt: σ(x_T − 0.5) · B gewinnt: σ(−x_T − 0.5)</div>
+<p>Wer verliert, verliert 1 HP, und zwar die Einheit mit den meisten HP. Beide farmen danach in Phase 3 normal.</p>
+<h3>Zonen</h3>
+<p>(v3.3) Der Zoner stellt sich vor die Welle. Kein Würfel entscheidet, sondern die Gegenseite, die gleichzeitig wählt:</p>
+<div class="formula">Gegner wählt Passiv → Welle aufgegeben: nur 30 % Farm-Gold (Skillshot-Lasthits), XP voll, kein Clear<br>Gegner wählt Welle contesten → mit 85 % Fight (Zoner = Engager mit Burst),<br>&nbsp;&nbsp;sonst farmt er normal<br>Im Fight hat der Gezonte meist den Minion-Vorteil und oft seinen Turm.</div>
+<p>Der Bestand des Zoners wächst, wenn der Gegner aufgibt, und die Welle läuft auf ihn zu. Der Zoner steht im nächsten Tick vorne. Wer einen Fight gewinnt und im Feld bleibt, darf in Phase 3 farmen oder Turm schlagen. Verlierer, die zurückweichen, und Entkommene haben keine Phase 3.</p>
+</div>
+</div>
+<h3>Flucht-Rechner</h3>
+<div class="calc">
+<div class="ctrl">
+<label for="dis">DIS Verteidiger − ENG Angreifer <span id="dv">0</span><input id="dis" type="range" min="-4" max="4" step="1" value="0"></label>
+<label for="ftow">Eigener Turm im Feld<select id="ftow"><option value="0">nein</option><option value="1.2">ja</option></select></label>
+<label for="back">Position<select id="back"><option value="1">hinten</option><option value="0">vorne</option></select></label>
+<label for="seen">Angreifer kommen sehen<select id="seen"><option value="0">nein</option><option value="0.8">ja</option></select></label>
+</div>
+<p style="margin:0">Flucht-Chance: <span class="big" id="flee">62 %</span></p>
+</div>
+</div></section>
+
+<section class="band" id="waves"><div class="wrap">
+<h2>Minions sind ein Bestand, und wer nicht da ist, verliert Gold</h2>
+<div class="two">
+<div>
+<p>Jede Lane hat eine <b>Front f</b>: blaue Base, blaues Turmfeld, Mitte, rotes Turmfeld oder rote Base. Dazu kommen zwei <b>Bestände</b>, b blaue und r rote Minions an der Front. Ein Tick entspricht der Spawn-Rate von League: Alle 30 s kommt eine Welle mit 6 Minions. Ab Tick 3 steht jede Lane bei f = Mitte und 6:6.</p>
+<p>In Phase 3 passiert pro Lane, in dieser Reihenfolge:</p>
+<ol>
+<li><b>Spawn:</b> b + 6, r + 6. Mit Super-Minions sind es 9.</li>
+<li><b>Champions clearen:</b> Jeder Pusher tötet bis zu 2 + 2·WC gegnerische Minions. Farmer töten nichts zusätzlich, sie nehmen nur die Last-Hits.</li>
+<li><b>Minions kämpfen:</b> Gleichzeitig tötet jede Seite min(gegnerischer Bestand, ⌊eigener Bestand / 2⌋).</li>
+<li><b>Turm:</b> Steht die Front an einem lebenden Turm, tötet er 6 angreifende Minions. Sind es vorher 10 oder mehr, ist das ein Crash, und der Turm verliert 1 HP.</li>
+<li><b>Gold:</b> Jeder gestorbene gegnerische Minion zählt, siehe Abschnitt Gold. Ist niemand da, verfällt sein Gold.</li>
+<li><b>Front:</b> Ist b − r ≥ 4, läuft die Front ein Feld Richtung Rot, bei ≤ −4 Richtung Blau. Die Bestände laufen mit. An einem lebenden Turm geht es nicht weiter, und in eine Base nur, wenn der Außenturm der Lane gefallen ist.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">Gegencheck</h3>
+<p>Ohne Champions pendelt sich die Lane bei 6:6 ein. Pro Tick sterben 6 Minions jeder Seite. Ein Solo-Laner, der nur farmt, bekommt genau 120 Gold und 120 XP-Gold. Das sind 12 CS pro Minute, also perfektes Farmen in League.</p>
+<h3>Welche Lane-Zustände daraus entstehen</h3>
+<table class="stack">
+<thead><tr><th>Zustand</th><th>So entsteht er</th><th>Wofür man ihn spielt</th></tr></thead>
+<tbody>
+<tr><td><b>Clear &amp; Shove</b></td><td>Pushen gegen eine gestaute Welle</td><td>Das ganze Gold der gestauten Minions. Die eigenen Minions laufen los, und man hat 1 bis 2 Ticks frei für Recall, Roam oder Invade.</td></tr>
+<tr><td><b>Slow-Push</b></td><td>nach einem Clear niemand in der Lane</td><td>Der eigene Bestand wächst etwa um 3 pro Tick und crasht später mit vielen Minions.</td></tr>
+<tr><td><b>Freeze</b></td><td>Front am eigenen Turm, man farmt nur</td><td>Turm und eigene Minions töten die Welle, man bekommt 80 % davon. Der Gegner muss weit vorne farmen.</td></tr>
+<tr><td><b>Zone-Push</b></td><td>Zonen gelingt</td><td>Der Gegner bekommt nur 30 % und kann nicht clearen, die Welle läuft unter seinen Turm.</td></tr>
+<tr><td><b>Lane verlassen</b></td><td>niemand an der Front</td><td>Gegnerische Minions sterben ohne Gold. Nach einem Shove ist das billig, bei einer heranlaufenden Welle teuer.</td></tr>
+</tbody></table>
+<p>Jede Lane hat eigene Werte für Front und Bestände. Ein Team kann also zwei Wellen am gegnerischen Turm haben und eine, die auf das eigene Team zuläuft. Wer mehrere Wellen gleichzeitig abholen muss, ist gebunden, und das andere Team hat Ticks frei.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="tuerme"><div class="wrap">
+<h2>Vom Außenturm bis zum Nexus</h2>
+<table class="stack">
+<thead><tr><th>Struktur</th><th>Wo</th><th>HP</th><th>Gold für den Gegner</th><th>Wenn sie fällt</th></tr></thead>
+<tbody>
+<tr><td><b>Außenturm</b> (steht für outer + inner)</td><td>Turmfeld jeder Lane</td><td class="n">6</td><td>250 bei 3 HP, 250 beim Fall</td><td>Die Front kann in die gegnerische Base. Turmfeld ohne Turm-Bonus und Turm-Sicht.</td></tr>
+<tr><td><b>Basisturm</b> (steht für Inhib-Turm + Inhib)</td><td>Base, am Eingang dieser Lane</td><td class="n">4</td><td>150</td><td>Super-Minions: Der Angreifer spawnt in dieser Lane 9 statt 6 Minions pro Tick. Nach 10 Ticks respawnt der Basisturm mit voller HP.</td></tr>
+<tr><td><b>Nexus</b></td><td>Base</td><td class="n">5</td><td>–</td><td>Spielende. Angreifbar, wenn ein Basisturm tot ist, die eigene Welle dieser Lane in der Base steht und kein Verteidiger in der Base lebt.</td></tr>
+</tbody></table>
+<p>Turm schlagen braucht die eigene Welle im Feld und keinen lebenden Gegner dort. Verteidigen heißt also, im Feld zu stehen. Wer stattdessen den Fight sucht, kämpft gegen +1.2 am Außenturm bzw. +2.0 in der Base. Weil Respawns in der Base landen, hält sich eine Base gegen Teams ohne Baron fast von selbst. Mit Baron töten die eigenen Minions doppelt so schnell (Trade-Rate 1.0). Strukturen nehmen doppelten Schaden, und schon 5 Minions am Turm reichen für einen Crash.</p>
+</div></section>
+
+<section class="band" id="gold"><div class="wrap">
+<h2>Gold und XP kommen aus sterbenden Minions</h2>
+<div class="two">
+<div>
+<p>Jeder gegnerische Minion, der im Front-Feld stirbt, ist <b>20 Farm-Gold</b> und <b>20 XP-Gold</b> wert. Dabei ist egal, ob ihn ein Champion, ein eigener Minion oder der eigene Turm tötet.</p>
+<div class="formula">Farm-Gold → Farmen- und Pushen-Einheiten des Teams im Feld,<br>&nbsp;&nbsp;gleich geteilt · × 0.3 gezont · × 0.8 bei Turm-Kills<br>XP-Gold · b(n) → alle n eigenen Einheiten im Feld,<br>&nbsp;&nbsp;gleich geteilt<br>b(1) = 1.0 · b(2) = 1.3 · b(3) = 1.4 · b(4+) = 1.5</div>
+<p>Steht niemand im Feld, verfällt beides. Wer in Phase 2 gekämpft hat oder geflohen ist, bekommt in diesem Tick nichts. Effektiv kann nur einer farmen: Zwei Farmer nehmen sich gegenseitig das Gold weg.</p>
+<p><b>XP-Gold zählt sofort als spent</b>, weil Level-ups sofort wirken. Farm-Gold und alles andere Gold landet auf unspent und wird erst in der Base zu Power.</p>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Gleichgewichts-Welle (6 Minions)</th><th>Farmer</th><th>Zweiter</th></tr></thead>
+<tbody>
+<tr><td>Solo-Laner</td><td class="n">120 + 120 = 240</td><td>–</td></tr>
+<tr><td>Bot: ADC farmt, Support nicht</td><td class="n">120 + 78 = 198</td><td class="n">78</td></tr>
+<tr><td>Bot: beide farmen</td><td class="n">60 + 78 = 138</td><td class="n">138</td></tr>
+<tr><td>Bot: ADC farmt, wird gezont</td><td class="n">36 + 78 = 114</td><td class="n">78</td></tr>
+</tbody></table>
+<h3>Sonstiges Gold</h3>
+<p><b>Jungle:</b> Farmen im Quadranten bringt 250 Gold und 250 XP-Gold mit Smite, die Hälfte ohne. Danach ist der Quadrant 6 Ticks leer. Ein Invade stiehlt beides.</p>
+<p><b>Passiv:</b> 60 pro Einheit und Tick, auch für Tote. <b>Start:</b> 500 Gold, schon ausgegeben.</p>
+<p><b>Weitere Quellen:</b> Kill 300, Türme siehe oben, Drake 50 pro anwesender Einheit, Baron 300 pro lebender Einheit.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="objectives"><div class="wrap">
+<h2>Drake gibt Stacks, Baron beendet das Spiel</h2>
+<table class="stack">
+<thead><tr><th>Objective</th><th>Spawn</th><th>HP</th><th>Effekt</th></tr></thead>
+<tbody>
+<tr><td><b>Drake</b></td><td>Tick 10, danach 10 Ticks nach dem Kill</td><td class="n">2 + Tick / 20</td><td>+5 % Power fürs Team, dauerhaft. Soul beim vierten Drake: weitere +15 %. Danach kommen keine Drakes mehr.</td></tr>
+<tr><td><b>Baron</b></td><td>Tick 40, danach 12 Ticks nach dem Kill</td><td class="n">8 + Tick / 10</td><td>300 Gold pro lebender Einheit. Für 6 Ticks: Strukturschaden ×2, eigene Minions mit doppelter Trade-Rate, Crash ab 5 Minions.</td></tr>
+</tbody></table>
+<p>Objective schlagen macht Schaden in Höhe von m. Drei Einheiten brauchen früh etwa zwei Ticks für einen Drake. Kommt es im Objective-Feld zum Fight, hat das Team, das im letzten Tick geschlagen hat, −0.4 (Drake) bzw. −0.8 (Baron). Wer gekämpft hat, schlägt in diesem Tick nicht.</p>
+</div></section>
+
+<section class="band" id="vision"><div class="wrap">
+<h2>Vision entscheidet, wer gecatcht wird</h2>
+<div class="two">
+<div>
+<p>Ein Team sieht ein Feld, wenn eine eigene lebende Einheit dort steht, ein eigener Ward dort steht oder dort der eigene Außenturm bzw. die eigene Base ist. Nach Phase 1 sieht jedes Team also alle Gegner in den Feldern, in denen es steht. Darauf beruht die Entscheidung in Phase 2.</p>
+<p>Ward-Charges pro Team: Start mit 2, höchstens 3, alle 4 Ticks kommt eine dazu. Ein Ward hält 6 Ticks. Sweep: eine Charge, die nach 6 Ticks wiederkommt. Wards liegen auf Feldern, nicht auf Pfaden. Gegnerische Wards sieht man nicht.</p>
+<p>Wer durchpusht, kann über das gegnerische Turmfeld in dessen Jungle und dort warden. Danach weiß er, wann der gegnerische Jungler dort farmt, und hat beim nächsten Catch den Überraschungs-Bonus.</p>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Information</th><th>Wer sieht sie</th></tr></thead>
+<tbody>
+<tr><td>Tick, Strukturen, Wellen (Front und Minion-Bestände), Objectives, Drake-Stacks, Baron-Buff</td><td>beide</td></tr>
+<tr><td>Verdientes Gold, Kills, Tode, Respawn-Zähler, Fight-Ergebnisse</td><td>beide</td></tr>
+<tr><td>Eigene Einheiten, eigene Wards, eigene Camps</td><td>eigenes Team</td></tr>
+<tr><td>Gegnerische Einheit: Feld und HP</td><td>nur bei Sicht, sonst „zuletzt gesehen“</td></tr>
+<tr><td>Gegnerisches unspent, gegnerische Wards und Camps</td><td>niemand</td></tr>
+</tbody></table>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="konstanten"><div class="wrap">
+<h2>Alle Konstanten an einem Ort</h2>
+<p>Diese Werte kommen 1:1 in <code>configs/default.yaml</code>. Es sind Startwerte zum Kalibrieren.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Name</th><th>Default</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td>tick_seconds_nominal / time_cap</td><td class="n">30 / 100 Ticks</td><td>Anzeige und Kalibrierung / danach Heuristik-Payoff</td></tr>
+<tr><td>gold_pivot / gold_exponent / ga_slope</td><td class="n">3000 / 1.0 / 0.1</td><td>m = (spent / pivot)^(gold_exponent + ga_slope · (GA − 3)). Im Fight zählen nur Verhältnisse, der Pivot ist nur Normierung.</td></tr>
+<tr><td>hp_factor</td><td class="n">1.0 / 0.75 / 0.5</td><td>Power bei 3 / 2 / 1 HP</td></tr>
+<tr><td>duel_max_side</td><td class="n">2</td><td>bis hier DU statt TF</td></tr>
+<tr><td>fight (Runden-Modell)</td><td class="n">siehe Kampf</td><td>alle Werte in configs/default.yaml, kalibriert mit analysis/tune_fight.py</td></tr>
+<tr><td>duel_beta</td><td class="n">4.0</td><td>Logit-Skala für Trades</td></tr>
+<tr><td>tower / base / surprise</td><td class="n">1.2 / 2.0 / 0.5</td><td>Logit-Boni</td></tr>
+<tr><td>minion_k0 / minion_fade_tick</td><td class="n">0.5 / 40</td><td>k(t) = k0 · max(0, 1 − t / fade)</td></tr>
+<tr><td>obj_penalty</td><td class="n">0.4 / 0.8</td><td>Drake / Baron</td></tr>
+<tr><td>escape</td><td class="n">−0.5 / 0.4 / 1.2 / 1.0 / 0.8</td><td>Basis / pro DIS−ENG / Turm / hinten / gesehen</td></tr>
+<tr><td>trade_margin / contest_fight / zone_cs_factor</td><td class="n">0.5 / 0.85 / 0.3</td><td>Trade „nichts“ / Fight-Chance beim Contesten / Farm-Anteil bei aufgegebener Welle</td></tr>
+<tr><td>wave_size / minion_gold / minion_xp</td><td class="n">6 / 20 / 20</td><td>pro Seite und Tick / pro sterbendem Minion</td></tr>
+<tr><td>minion_trade / clear_cap</td><td class="n">0.5 / 2 + 2·WC</td><td>Anteil des eigenen Bestands, den Minions pro Tick töten / Kills eines Pushers pro Tick</td></tr>
+<tr><td>tower_kills / under_tower_farm</td><td class="n">6 / 0.8</td><td>Minions, die ein Turm pro Tick tötet / Farm-Anteil an Turm-Kills</td></tr>
+<tr><td>front_shift</td><td class="n">4</td><td>|b − r|, ab dem die Front ein Feld läuft</td></tr>
+<tr><td>crash_min / crash_damage</td><td class="n">10 / 1</td><td>Angreifende Minions am Turm für 1 Schaden</td></tr>
+<tr><td>super / baron</td><td class="n">9 Minions / Trade 1.0, Crash ab 5</td><td>Super-Minions / Baron-Minions</td></tr>
+<tr><td>first_wave_tick</td><td class="n">3</td><td>ab hier Front in jeder Lane, Start 6:6</td></tr>
+<tr><td>xp_bonus / xp_immediate</td><td class="n">1, 1.3, 1.4, 1.5 / ja</td><td>Gruppenbonus beim XP-Teilen / XP-Gold sofort spent</td></tr>
+<tr><td>passive / start gold</td><td class="n">60 / 500</td><td>pro Einheit und Tick (wie in League) / Start</td></tr>
+<tr><td>lane_bonus / lane_phase</td><td class="n">+20 % / bis Tick 30</td><td>Minion-Gold und -XP für Laner in der eigenen Lane</td></tr>
+<tr><td>camp_gold / camp_xp / non_smite / camp_respawn</td><td class="n">250 / 250 / 0.5 / 6</td><td>Jungle pro Quadrant</td></tr>
+<tr><td>kill / first blood / assist / kill-XP</td><td class="n">300 / 400 / 150 / 150 × 0.5–2</td><td>siehe Kampf</td></tr>
+<tr><td>drake / baron gold</td><td class="n">50 / 300</td><td>siehe Gold</td></tr>
+<tr><td>outer / base tower / nexus HP</td><td class="n">6 / 4 / 5</td><td>Turm-Gold 250 + 250 / 150</td></tr>
+<tr><td>base_tower_respawn</td><td class="n">10 Ticks</td><td>Super-Minions enden</td></tr>
+<tr><td>respawn</td><td class="n">1 / 2 / 3</td><td>bis Tick 30 / 60 / danach</td></tr>
+<tr><td>drake / baron</td><td class="n">T10 +10, HP 2 + t/20 / T40 +12, HP 8 + t/10</td><td>+5 %, Soul +15 % / 6 Ticks Belagerung</td></tr>
+<tr><td>wards / sweep</td><td class="n">2, 3, 4, 6 / 1, 6</td><td>Start, Max, Ticks pro Charge, Dauer / Charges, Ticks</td></tr>
+<tr><td>cap_payoff</td><td class="n">4000, 0.15, 0.5, 0.3</td><td>h = Gold/4000 + 0.15·Turm-HP-Diff/3 + 0.5·Soul + 0.3·Baron; 2σ(h) − 1</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="offen"><div class="wrap">
+<h2>Was ich von dir brauche</h2>
+<div class="q"><b>Fight-Zielwerte absegnen.</b> Das Runden-Modell (v3.3) ist auf Claudes geschätzte Zielbereiche kalibriert (Tabelle im Abschnitt Kampf). Das Team soll die Ziele aus League-Erfahrung korrigieren, dann wird neu getunt. Das Tick-Beispiel oben rechnet Fights noch mit dem alten 5-Ergebnis-Modell.</div>
+<div class="q"><b>Contesten und trotzdem entkommen?</b> Raphis Idee „Minions holen und escapen“ ist noch nicht drin: Wer im Contest-Fight flieht, bekommt in diesem Tick kein Gold. Möglich wäre ein Teil-Farm für Entkommene.</div>
+<div class="q"><b>Gold-Skala neu kalibrieren.</b> Weil XP als Gold zählt, verdient ein Solo-Laner etwa 600 „Gold“ pro Minute. Der Pivot der Power-Kurve (3000) muss deshalb mit. Ich setze ihn, sobald der Simulator echte Gold-Kurven liefert. Cannon-Minions kommen später dazu.</div>
+<div class="q"><b>Minion-Term bis Tick 40?</b> Das hieße, ab etwa 20:00 spielen Wellen im Fight keine Rolle mehr.</div>
+<div class="q"><b>Basisturm respawnt nach 10 Ticks?</b> Ohne Respawn reicht ein gebrochener Basisturm fast schon zum Sieg.</div>
+<div class="q"><b>Wenn das passt:</b> Dann friere ich v3 ein und fange mit dem Code an. Zuerst kommen Config, Map und Zustand, dann die drei Phasen mit Tests und ein Text-Renderer. Danach die schnelle Variante für das Netz.</div>
+</div></section>
+
+<footer>Regelwerk v7 (der v7-Abschnitt oben geht vor, dann v6; die Abschnitte zu v3 darunter sind die historische Basis, neuere Abschnitte gehen vor). Ältere Versionen: <code>docs/archive/rules_v1.html</code>, <code>docs/archive/rules_v2.html</code>. Wenn sich eine Regel ändert, werden diese Seite, die CLAUDE.md und <code>configs/default.yaml</code> gemeinsam aktualisiert.</footer>
+
+<script>
+{
+const NODES={BB:[8,92,'Base Blau'],RB:[92,8,'Base Rot'],TB:[8,52,'Top Blau'],TM:[10,10,'Top Mitte'],TR:[50,8,'Top Rot'],
+MB:[30,70,'Mid Blau'],MM:[50,50,'Mid Mitte'],MR:[70,30,'Mid Rot'],BOB:[50,92,'Bot Blau'],BOM:[90,90,'Bot Mitte'],BOR:[92,48,'Bot Rot'],
+JBO:[22,44,'Jgl Blau oben'],JBU:[56,78,'Jgl Blau unten'],JRO:[44,22,'Jgl Rot oben'],JRU:[78,56,'Jgl Rot unten'],BAR:[28,28,'Baron'],DRA:[72,72,'Drake']};
+const LANES=[['BB','TB'],['TB','TM'],['TM','TR'],['TR','RB'],['BB','MB'],['MB','MM'],['MM','MR'],['MR','RB'],['BB','BOB'],['BOB','BOM'],['BOM','BOR'],['BOR','RB']];
+const PATHS=[['BB','JBO'],['BB','JBU'],['RB','JRO'],['RB','JRU'],['TM','BAR'],['BOM','DRA'],['MM','BAR'],['MM','DRA'],['MM','JBO'],['MM','JBU'],['MM','JRO'],['MM','JRU'],['BAR','JBO'],['BAR','JRO'],['DRA','JBU'],['DRA','JRU'],['JBO','TB'],['JBU','BOB'],['JRO','TR'],['JRU','BOR'],['TB','MB'],['MB','BOB'],['TR','MR'],['MR','BOR'],['JBO','MB'],['JBU','MB'],['JRO','MR'],['JRU','MR']];
+const TOWERS={TB:'b',MB:'b',BOB:'b',TR:'r',MR:'r',BOR:'r'};
+const U={KS:["K'Sante",'b'],VI:['Vi','b'],OR:['Orianna','b'],JX:['Jinx','b'],NA:['Nautilus','b'],FI:['Fiora','r'],NI:['Nidalee','r'],SY:['Sylas','r'],KA:["Kai'Sa",'r'],RA:['Rakan','r']};
+const ORDER=['KS','VI','OR','JX','NA','FI','NI','SY','KA','RA'];
+const col=t=>t==='b'?'var(--blue)':'var(--red)';
+
+const mapSVG=st=>{
+  let s=`<defs><marker id="ab${st.k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#6ea8ff"/></marker><marker id="ar${st.k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ff7a70"/></marker></defs>`;
+  s+=`<line class="river" x1="4" y1="4" x2="96" y2="96"/>`;
+  for(const [a,b] of PATHS){const [x1,y1]=NODES[a],[x2,y2]=NODES[b];s+=`<line class="path" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  for(const [a,b] of LANES){const [x1,y1]=NODES[a],[x2,y2]=NODES[b];s+=`<line class="lane" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  for(const [n,fb,fr] of (st.fronts||[])){const [x,y]=NODES[n];s+=`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#e0bd48" stroke-width=".9" stroke-dasharray="1.4 .9"/><text class="vv" x="${x+6.2}" y="${y+1}">${fb}:${fr}</text>`;}
+  for(const [id,[x,y,l]] of Object.entries(NODES)){
+    const c=id==='BB'?'nd ndB':id==='RB'?'nd ndR':(id==='BAR'||id==='DRA')?'nd ndP':'nd';
+    s+=`<circle class="${c}" cx="${x}" cy="${y}" r="${id==='BB'||id==='RB'?5.5:4.2}"/><text class="lb" x="${x}" y="${y-6.4}">${l}</text>`;
+  }
+  for(const [id,t] of Object.entries(TOWERS)){
+    const hp=(st.towers&&st.towers[id]!=null)?st.towers[id]:6; if(hp<=0) continue;
+    const [x,y]=NODES[id];
+    s+=`<rect x="${x-2.2}" y="${y-2.2}" width="4.4" height="4.4" rx=".6" fill="${t==='b'?'#9cc0f5':'#f5a49c'}"/><text class="tw" x="${x}" y="${y+.15}">${hp}</text>`;
+  }
+  for(const [id,t] of (st.wards||[])){
+    const [x,y]=NODES[id];const dx=t==='b'?-5.2:5.2;
+    s+=`<path d="M${x+dx} ${y-5.6}l1.6 1.6l-1.6 1.6l-1.6 -1.6z" fill="${col(t)}" stroke="#e0bd48" stroke-width=".5"/>`;
+  }
+  if(st.obj) for(const [id,txt] of st.obj){const [x,y]=NODES[id];s+=`<text class="obj" x="${x}" y="${y+16.5}">${txt}</text>`;}
+  const seen=new Set();
+  for(const [u,a,b,kind] of (st.moves||[])){
+    const key=a+b+kind+U[u][1]; if(seen.has(key)) continue; seen.add(key);
+    const [x1,y1]=NODES[a],[x2,y2]=NODES[b];const d=Math.hypot(x2-x1,y2-y1)||1;
+    const ux=(x2-x1)/d,uy=(y2-y1)/d,t=U[u][1],off=t==='b'?-1:1;
+    const sx=x1+ux*5-uy*off,sy=y1+uy*5+ux*off,ex=x2-ux*6.5-uy*off,ey=y2-uy*6.5+ux*off;
+    const dash=kind==='g'?'2 1.3':kind==='r'?'.5 1':'none';
+    s+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${t==='b'?'#6ea8ff':'#ff7a70'}" stroke-width="${kind==='f'?1.2:.8}" stroke-dasharray="${dash}" stroke-linecap="round" marker-end="url(#a${t}${st.k})"/>`;
+  }
+  const at={};
+  for(const id of ORDER){const p=st.u[id];if(!p)continue;const node=p[2]?(U[id][1]==='b'?'BB':'RB'):p[0];(at[node]=at[node]||[]).push(id);}
+  for(const [node,ids] of Object.entries(at)){
+    const [x,y]=NODES[node];
+    ids.forEach((id,i)=>{
+      const row=Math.floor(i/3),inRow=Math.min(3,ids.length-row*3),k=i%3;
+      const ux=x+(k-(inRow-1)/2)*6.4,uy=y+(node==='BB'||node==='RB'?8.6:7.6)+row*6.4;
+      const [name,t]=U[id],p=st.u[id],dead=p[2];
+      s+=`<g opacity="${dead?.4:1}"><circle cx="${ux}" cy="${uy}" r="3" fill="${col(t)}" stroke="${p[3]?'#e0bd48':'#0f2420'}" stroke-width="${p[3]?.8:.5}"/><text class="ux" x="${ux}" y="${uy}">${id}</text>`;
+      if(!dead&&p[1]<3) for(let h=0;h<3;h++) s+=`<rect x="${ux-2.4+h*1.7}" y="${uy+3.4}" width="1.4" height=".9" fill="${h<p[1]?'#7be08a':'#5a2a2a'}"/>`;
+      if(dead) s+=`<line x1="${ux-2.2}" y1="${uy-2.2}" x2="${ux+2.2}" y2="${uy+2.2}" stroke="#fff" stroke-width=".6"/>`;
+      s+=`<title>${name}${p[3]?' (vorne)':''}</title></g>`;
+    });
+  }
+  return s;
+};
+
+const hero={k:'h',u:{},fronts:[],wards:[],obj:[['DRA','ab Tick 10'],['BAR','ab Tick 40']]};
+for(const id of ORDER) hero.u[id]=[U[id][1]==='b'?'BB':'RB',3];
+// v5.2 map (35 fields), same layout as the viewer
+{
+  const XY={BB:[8,92],RB:[92,8],
+    TB3:[6,74],TB2:[6,55],TB1:[6,35],TM:[9,9],TR1:[35,6],TR2:[55,6],TR3:[74,6],
+    MB3:[20,80],MB2:[30,70],MB1:[40,60],MM:[50,50],MR1:[60,40],MR2:[70,30],MR3:[80,20],
+    BB3:[26,94],BB2:[45,94],BB1:[65,94],BM:[91,91],BR1:[94,65],BR2:[94,45],BR3:[94,26],
+    JBTI:[18,60],JBTA:[22,40],JBBI:[40,82],JBBA:[60,78],JRTI:[60,18],JRTA:[40,22],JRBI:[82,40],JRBA:[78,60],
+    RT:[33,33],RU:[67,67],BAR:[21,21],DRA:[79,79]};
+  const lanes=[['BB','TB3','TB2','TB1','TM','TR1','TR2','TR3','RB'],['BB','MB3','MB2','MB1','MM','MR1','MR2','MR3','RB'],['BB','BB3','BB2','BB1','BM','BR1','BR2','BR3','RB']];
+  const L=lanes.flatMap(fs=>fs.slice(1).map((f,i)=>[fs[i],f]));
+  const P=[];
+  for(const [b,ti,ta,bi,ba,t1,t2,m1,m2,o1,o2] of [['BB','JBTI','JBTA','JBBI','JBBA','TB1','TB2','MB1','MB2','BB1','BB2'],['RB','JRTI','JRTA','JRBI','JRBA','TR1','TR2','MR1','MR2','BR1','BR2']])
+    P.push([b,ti],[b,bi],[ti,t2],[ti,m2],[ti,ta],[ta,t1],[ta,m1],[ta,'RT'],[ta,'BAR'],[bi,o2],[bi,m2],[bi,ba],[ba,o1],[ba,m1],[ba,'RU'],[ba,'DRA']);
+  P.push(['RT','MM'],['RT','TM'],['RT','BAR'],['RU','MM'],['RU','BM'],['RU','DRA'],['BAR','TM'],['DRA','BM']);
+  const LBL={BB:'Base Blau',RB:'Base Rot',TM:'Top Mitte',MM:'Mid Mitte',BM:'Bot Mitte',RT:'River oben',RU:'River unten',BAR:'Baron',DRA:'Drake',
+    JBTI:'Jgl innen',JBTA:'Jgl außen',JBBI:'Jgl innen',JBBA:'Jgl außen',JRTI:'Jgl innen',JRTA:'Jgl außen',JRBI:'Jgl innen',JRBA:'Jgl außen'};
+  let s='<line class="river" x1="4" y1="4" x2="96" y2="96"/>';
+  for(const [a,b] of P) s+=`<line class="path" x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}"/>`;
+  for(const [a,b] of L) s+=`<line class="lane" x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}"/>`;
+  for(const [id,[x,y]] of Object.entries(XY)){
+    const c=id==='BB'?'nd ndB':id==='RB'?'nd ndR':(id==='BAR'||id==='DRA')?'nd ndP':'nd';
+    s+=`<circle class="${c}" cx="${x}" cy="${y}" r="${id==='BB'||id==='RB'?5.2:3.4}"/>`;
+    if(LBL[id]) s+=`<text class="lb" x="${x}" y="${y-(id==='BB'||id==='RB'?6.4:4.8)}" style="font-size:2.4px">${LBL[id]}</text>`;
+  }
+  // towers: T1/T2/T3 in their fields (I = inhibitor next to T3), 2 nexus towers + nexus in the base
+  lanes.forEach(fs=>{[1,2,3].forEach(d=>{
+    for(const [f,t] of [[fs[4-d],'b'],[fs[4+d],'r']]){
+      const [x,y]=XY[f], dx=t==='b'?-3.8:3.8, dy=t==='b'?3.8:-3.8;
+      s+=`<rect x="${x+dx-2}" y="${y+dy-2}" width="4" height="4" rx=".6" fill="${t==='b'?'#9cc0f5':'#f5a49c'}"/><text class="tw" x="${x+dx}" y="${y+dy+.15}">T${d}</text>`;
+      if(d===3) s+=`<circle cx="${x-dx}" cy="${y-dy}" r="1.8" fill="#2b2140" stroke="${t==='b'?'#9cc0f5':'#f5a49c'}" stroke-width=".4"/><text class="tw" x="${x-dx}" y="${y-dy+.15}" style="fill:#fff">I</text>`;
+    }});});
+  for(const [t,pts] of [['b',[[15,97],[3,85]]],['r',[[85,3],[97,15]]]]) for(const [x,y] of pts)
+    s+=`<rect x="${x-1.8}" y="${y-1.8}" width="3.6" height="3.6" rx=".6" fill="${t==='b'?'#9cc0f5':'#f5a49c'}"/><text class="tw" x="${x}" y="${y+.15}" style="font-size:1.8px">NT</text>`;
+  s+=`<text class="obj" x="79" y="86">Drake ab Tick 10</text><text class="obj" x="21" y="14.6">Grubs → Herald → Baron</text>`;
+  s+=`<text class="lb" x="33" y="38" style="font-size:2.2px;fill:#7be08a">Krabbe</text><text class="lb" x="67" y="72" style="font-size:2.2px;fill:#7be08a">Krabbe</text>`;
+  const hm=document.getElementById('heroMap');if(hm)hm.innerHTML=s;
+}
+
+const m=(g,ga)=>Math.pow(g/3000,0.08*ga);
+document.getElementById('gaTable').innerHTML=[1,2,3,4,5].map(ga=>`<tr><td><b>${ga}</b></td>${[500,3000,8000,15000].map(g=>`<td class="n">${m(g,ga).toFixed(2)}</td>`).join('')}</tr>`).join('');
+
+// ---------- example ----------
+const T6={TB:6,MB:6,BOB:6,TR:6,MR:6,BOR:6};
+const L=(bot,mid)=>[['TM',6,6],mid||['MM',6,6],bot];
+const S=[
+{t:'Ausgangslage · Tick 6 · 3:00',
+ intro:'Champion-Werte (TF, DU, GA, WC, ENG, DIS): Jinx 3·2·5·4·1·2, Nautilus 4·2·1·1·5·1, Vi 4·3·2·3·5·2 mit Smite, Kai’Sa 3·3·4·3·3·4, Rakan 4·2·1·1·5·5, Nidalee 3·4·3·4·3·5 mit Smite. In jeder Lane stehen 6 blaue gegen 6 rote Minions, das ist das Gleichgewicht. Vi hat in Tick 5 ihren unteren Quadranten gefarmt, er ist bis Tick 11 leer. Nidalees unterer Quadrant hat Camps. Es gibt keine Wards.',
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOM',3],NA:['BOM',3],KA:['BOM',3],RA:['BOM',3],VI:['JBU',3],NI:['JRU',3]},fronts:L(['BOM',6,6]),towers:T6,obj:[['DRA','spawnt Tick 10']]},
+ sight:'In jeder Lane sehen sich die Laner. Rot weiß nicht, wo Vi ist, Blau nicht, wo Nidalee ist.'},
+{t:'Tick 6 · 3:00 → 3:30',
+ p1:{b:[['alle','Bleiben']],r:[['alle','Bleiben']]},
+ p2:{b:[['Jinx','Passiv'],['Nautilus','Passiv']],r:[['Kai’Sa','Zonen'],['Rakan','Zonen']]},
+ p3:{b:[['Jinx','Farmen'],['Nautilus','Nicht farmen']],r:[['Kai’Sa','Pushen'],['Rakan','Nicht farmen'],['Nidalee','Farmen (Jgl Rot unten)']]},
+ ev:[
+  {ph:2,h:'Zone-Wurf in Bot Mitte',p:'Duel-Power Rot 3.42 gegen Blau 2.71, kein Turm im Feld, Minions gleich. x_Z = 4·ln(3.42 / 2.71) = 0.93.',roll:[['gelingt',72,1],['misslingt',28]],r:'Das Zonen gelingt. Jinx bekommt nur 30 % ihres Farm-Golds und kann nicht clearen.'},
+  {ph:3,h:'Welle',p:'Spawn: 12 blaue gegen 12 rote Minions. Kai’Sa (WC 3) tötet 8 blaue. Dann kämpfen die Minions: Die 4 übrigen blauen töten 2 rote, die 12 roten töten die letzten 4 blauen. Übrig sind 0:10. Die Differenz ist 10, also läuft die Front ins blaue Turmfeld.'},
+  {ph:3,h:'Gold',p:'Rot: 12 blaue Minions sterben, Kai’Sa bekommt 240 Farm-Gold. Dazu kommen XP 240·1.3 = 312, also 156 pro Kopf. Blau: 2 rote Minions sterben, Jinx bekommt 30 % von 40, also 12 Farm-Gold. Dazu XP 52, also 26 pro Kopf. Nidalee farmt ihren Quadranten (250 + 250 XP), er ist bis Tick 12 leer. Top und Mid farmen je 120 + 120.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOM',3],NA:['BOM',3],KA:['BOM',3,0,1],RA:['BOM',3,0,1],VI:['JBU',3],NI:['JRU',3]},fronts:L(['BOB',0,10]),towers:T6,obj:[['DRA','spawnt Tick 10']]},
+ sight:'Kai’Sa und Rakan stehen jetzt vorne (gold umrandet). Blau sieht 10 rote Minions auf den eigenen Turm zulaufen.',
+ learn:'Zonen ohne Fight: Rot holt in einem Tick 240 Farm-Gold, Blau nur 12. Die 10 roten Minions sind aber noch nicht verloren. Sie laufen zum blauen Turm, und Blau kann sie dort mit 80 % farmen, wenn es rechtzeitig da ist.'},
+{t:'Tick 7 · 3:30 → 4:00',
+ p1:{b:[['Jinx','Gehen → Bot Blau'],['Nautilus','Gehen → Bot Blau'],['Vi','Gehen → Bot Blau (neue Kante)']],r:[['Kai’Sa','Gehen → Bot Blau'],['Rakan','Gehen → Bot Blau'],['Nidalee','Gehen → Drake']]},
+ p2:{b:[['Vi','Engage'],['Nautilus','Engage'],['Jinx','Passiv']],r:[['Kai’Sa','Disengage'],['Rakan','Disengage']]},
+ p3:{b:[['–','alle drei haben gekämpft']],r:[['–','Kai’Sa tot, Rakan geflohen']]},
+ ev:[
+  {ph:2,h:'Konter-Gank aus dem eigenen Jungle',p:'Rot folgt der Welle unter den blauen Turm, um weiter zu zonen. Vi kommt aus dem eigenen unteren Quadranten direkt ins Turmfeld, ohne dass Rot sie dort gesehen hat. Blau engaged, Rot will raus.'},
+  {ph:2,h:'Flucht Kai’Sa',p:'−0.5 + 0.4·(DIS 4 − ENG 5) = −0.9. Fremder Turm, vorne, Vi ungesehen: keine Boni.',roll:[['entkommt',29],['gefangen',71,1]],r:'Kai’Sa wird gefangen.'},
+  {ph:2,h:'Flucht Rakan',p:'−0.5 + 0.4·(5 − 5) = −0.5, ohne weitere Boni.',roll:[['entkommt',38,1],['gefangen',62]],r:'Rakan entkommt nach Bot Mitte.'},
+  {ph:2,h:'Fight, 3 gegen 1 (TF)',p:'TF-Power Blau 7.93 gegen Kai’Sa 1.69 ergibt 4·ln(4.69) = 6.18. Dazu +1.2 blauer Turm und +0.5 Überraschung. Minions: v = (0 − 10)/6, begrenzt auf −1.67, mit k(7) = 0.41 ergibt das −0.69. Zusammen x = 7.19.',roll:[['Stomp Blau',99,1],['Win Blau',1],['Even',0],['Win Rot',0],['Stomp Rot',0]],r:'Kai’Sa stirbt. Vi, Nautilus und Jinx bekommen je 100 Kill-Gold. Kai’Sa respawnt zu Beginn von Tick 9.'},
+  {ph:3,h:'Crash ohne Farmer',p:'Spawn: 6 blaue gegen 16 rote. Die Minions kämpfen (3 rote und 6 blaue sterben), dann tötet der blaue Turm 6 rote. Weil 13 rote Minions am Turm standen, ist das ein Crash: Der blaue Bot-Turm verliert 1 HP (6 → 5). Alle Blauen haben gekämpft, niemand farmt. 9 rote Minions sterben ohne Gold für Blau. Übrig sind 0:7.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOB',3],NA:['BOB',3],VI:['BOB',3],KA:['BOB',0,1],RA:['BOM',3],NI:['DRA',3]},fronts:L(['BOB',0,7]),towers:{...T6,BOB:5},obj:[['DRA','spawnt Tick 10']],moves:[['JX','BOM','BOB','g'],['VI','JBU','BOB','g'],['KA','BOM','BOB','g'],['RA','BOB','BOM','f'],['NI','JRU','DRA','g']]},
+ sight:'Blau sieht Rakan nicht mehr, sobald er weg ist. Nidalee am Drake sieht niemand.',
+ learn:'Zonen unter den gegnerischen Turm ist stark, solange man weiß, wo der Jungler ist. Wer vorne steht und von einem ungesehenen Jungler erwischt wird, stirbt fast immer. Der Kill hat Blau allerdings 9 Minions gekostet.'},
+{t:'Tick 8 · 4:00 → 4:30',
+ p1:{b:[['alle','Bleiben']],r:[['Rakan','Gehen → Bot Rot'],['Nidalee','Bleiben (Drake)']]},
+ p2:null,
+ p3:{b:[['Jinx','Pushen'],['Vi','Pushen'],['Nautilus','Nicht farmen']],r:[]},
+ ev:[
+  {ph:3,h:'Gestaute Welle clearen',p:'Spawn: 6 blaue gegen 13 rote. Jinx (WC 4) und Vi (WC 3) können zusammen 18 Minions töten und clearen alle 13. Jinx und Vi bekommen je 130 Farm-Gold. Dazu XP 260·1.4 = 364, also 121 pro Kopf. Übrig sind 6:0, die Front läuft in die Bot Mitte.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOB',3,0,1],NA:['BOB',3],VI:['BOB',3,0,1],KA:['BOB',0,1],RA:['BOR',3],NI:['DRA',3]},fronts:L(['BOM',6,0]),towers:{...T6,BOB:5},obj:[['DRA','spawnt Tick 10']],moves:[['RA','BOM','BOR','g']]},
+ sight:'Rot sieht über den eigenen Turm Rakan in Bot Rot. Sonst sieht keiner etwas Neues.',
+ learn:'Eine gestaute Welle bringt mehr: 13 Minions sind 260 Farm-Gold in einem Tick statt 120. Weil Blau sie komplett cleart, laufen die eigenen Minions los Richtung Rot.'},
+{t:'Tick 9 · 4:30 → 5:00',
+ p1:{b:[['Jinx, Nautilus, Vi','Gehen → Bot Mitte']],r:[['Kai’Sa','Gehen Base → Bot Rot'],['Rakan','Bleiben'],['Nidalee','Bleiben (Drake)']]},
+ p2:null,
+ p3:{b:[['Jinx','Pushen'],['Vi','Pushen'],['Nautilus','Nicht farmen']],r:[['Kai’Sa','Farmen'],['Rakan','Nicht farmen']]},
+ ev:[
+  {ph:3,h:'Shove',p:'Spawn: 12 blaue gegen 6 rote. Blau cleart die 6 roten. Jinx und Vi bekommen je 60 Farm-Gold, XP 56 pro Kopf. Übrig sind 12:0, die Front läuft ins rote Turmfeld. Kai’Sa und Rakan stehen dort, bekommen aber nichts: Die Front stand zu Beginn von Phase 3 noch in der Bot Mitte.'},
+  {ph:3,h:'Drake',p:'Er spawnt mit Tick 10. Nidalee steht schon dort, das weiß Blau aber nicht.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BOM',3,0,1],NA:['BOM',3],VI:['BOM',3,0,1],KA:['BOR',3],RA:['BOR',3],NI:['DRA',3]},fronts:L(['BOR',12,0]),towers:{...T6,BOB:5},obj:[['DRA','spawnt Tick 10']],moves:[['JX','BOB','BOM','g'],['KA','RB','BOR','g']]},
+ sight:'12 blaue Minions stehen am roten Turm. Das sieht jeder.',
+ learn:'Tempo: Kai’Sa und Rakan müssen die 12 Minions abfarmen, sonst verlieren sie Gold und Turm-HP. In Bot hat Blau gerade nichts zu tun. Drei Einheiten sind frei, und der Drake spawnt.'},
+{t:'Tick 10 · 5:00 → 5:30',
+ p1:{b:[['Nautilus','Gehen → Drake + Ward'],['Vi','Gehen → Drake'],['Jinx','Bleiben']],r:[['Nidalee','Bleiben (Drake)'],['Kai’Sa, Rakan','Bleiben']]},
+ p2:{b:[['Vi','Engage'],['Nautilus','Engage']],r:[['Nidalee','Disengage']]},
+ p3:{b:[['Vi','Objective schlagen'],['Nautilus','Objective schlagen'],['Jinx','Recall']],r:[['Kai’Sa','Farmen'],['Rakan','Nicht farmen']]},
+ ev:[
+  {ph:2,h:'Kontakt am Drake',p:'Nidalee steht allein am Drake. Flucht: −0.5 + 0.4·(5 − 5) + 1.0 für hinten = 0.5. Sie sah Vi und Nautilus nicht kommen, denn Bot Mitte war für Rot nicht sichtbar.',roll:[['entkommt',62,1],['gefangen',38]],r:'Nidalee entkommt in ihren unteren Quadranten.'},
+  {ph:3,h:'Drake und Recall',p:'Der Drake hat 2.5 HP. Vi macht 0.75 Schaden, Nautilus 0.87, es bleiben 0.88. Jinx recallt aus der Bot Mitte. Dort steht gerade keine Welle, sie verliert also keine Farm.'},
+  {ph:3,h:'Rot ist an die Welle gebunden',p:'Spawn: 18 blaue gegen 6 rote. Kai’Sa farmt nur. Die Minions kämpfen, dabei sterben 6 rote und 3 blaue. Dann tötet der rote Turm 6 blaue. Weil 15 blaue Minions am Turm standen, ist das ein Crash: Der rote Bot-Turm verliert 1 HP (6 → 5). Kai’Sa bekommt 60 + 96 (6 Turm-Kills zu 80 %) = 156 Farm-Gold, XP 117 pro Kopf. Die 6 roten Minions sterben ohne blauen Farmer. Das ist der Preis, den Blau für den Drake zahlt. Übrig sind 9:0.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MM',3],JX:['BB',3],NA:['DRA',3],VI:['DRA',3],KA:['BOR',3],RA:['BOR',3],NI:['JRU',3]},fronts:L(['BOR',9,0]),towers:{...T6,BOB:5,BOR:5},wards:[['DRA','b']],obj:[['DRA','Drake 0.88 HP']],moves:[['NA','BOM','DRA','g'],['NI','DRA','JRU','f'],['JX','BOM','BB','r']]},
+ sight:'Blau hat einen Ward am Drake. Rot weiß, dass Blau dort ist, weil Nidalee sie gesehen hat.',
+ learn:'Wer zu Tick-Beginn schon steht und hinten ist, entkommt deutlich öfter. Ein Jungler am Objective ist schwer zu fangen, kann es aber nicht halten.'},
+{t:'Tick 11 · 5:30 → 6:00',
+ p1:{b:[['Orianna','Gehen → Drake'],['Jinx','Gehen Base → Bot Blau']],r:[['Nidalee','Gehen → Mid Mitte'],['Sylas','Bleiben']]},
+ p2:null,
+ p3:{b:[['Vi, Nautilus, Orianna','Objective schlagen']],r:[['Sylas','Pushen'],['Kai’Sa','Pushen'],['Rakan','Nicht farmen']]},
+ ev:[
+  {ph:3,h:'Drake für Blau',p:'0.75 + 0.87 + 0.65 = 2.27 reicht für die restlichen 0.88. Blau hat den ersten Stack: +5 % Power fürs ganze Team und 50 Gold pro anwesender Einheit.'},
+  {ph:3,h:'Bot',p:'Kai’Sa cleart endlich: Spawn 15:6, sie tötet 8, den Rest erledigen Minions und Turm. Das bringt ihr 284 Farm-Gold. Übrig sind 0:3.'},
+  {ph:3,h:'Mid kostet',p:'Orianna ist weg, Sylas pusht allein. Er tötet 8 der 12 blauen Minions, die roten Minions den Rest. Das sind 240 Farm-Gold für ihn. Übrig sind 0:10, und die Front läuft zum blauen Mid-Turm.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['DRA',3],SY:['MM',3,0,1],JX:['BOB',3],NA:['DRA',3],VI:['DRA',3],KA:['BOR',3,0,1],RA:['BOR',3],NI:['MM',3]},fronts:L(['BOR',0,3],['MB',0,10]),towers:{...T6,BOB:5,BOR:5},wards:[['DRA','b']],obj:[['DRA','Blau: 1 Drake']],moves:[['OR','MM','DRA','g'],['JX','BB','BOB','g'],['NI','JRU','MM','g']]},
+ sight:'Rot sieht Blau nicht mehr, weil Nidalee den Drake verlassen hat.',
+ learn:'Jede Rotation hat einen Preis. Hier bekommt Sylas eine volle Mid-Welle, und 10 rote Minions laufen auf den blauen Mid-Turm zu.'},
+{t:'Tick 12 · 6:00 → 6:30',
+ p1:{b:[['Vi','Gehen → Jgl Rot unten'],['Nautilus','Gehen → Jgl Rot unten + Ward'],['Orianna','Gehen → Mid Mitte']],r:[['Nidalee','Gehen → Jgl Rot oben'],['Sylas','Gehen → Mid Blau']]},
+ p2:null,
+ p3:{b:[['Vi','Farmen (Invade)']],r:[['Sylas','Farmen'],['Nidalee','Farmen'],['Kai’Sa','Farmen']]},
+ ev:[
+  {ph:1,h:'Kein Kontakt in Mid',p:'Orianna läuft nach Mid Mitte, Sylas gleichzeitig zum blauen Turm. Sie laufen über verschiedene Kanten aneinander vorbei.'},
+  {ph:3,h:'Invade',p:'Nidalees unterer Quadrant hat seit diesem Tick wieder Camps. Vi stiehlt sie: 250 Gold und 250 XP für Blau, die Rot fehlen. Nautilus wardet den Quadranten, Blau sieht ihn jetzt 6 Ticks lang.'},
+  {ph:3,h:'Mid-Turm',p:'Die roten Minions crashen mit 13 am blauen Turm: Der blaue Mid-Turm verliert 1 HP (6 → 5). Sylas farmt dort 6 blaue Minions für 120 Gold. Orianna steht nur in der Mid Mitte, nicht an der Front. 9 rote Minions sterben am blauen Turm, ohne dass Blau Gold bekommt.'},
+  {ph:3,h:'Bot',p:'Kai’Sa farmt die kleine Welle am eigenen Turm. Danach stehen 0:6, und die rote Welle läuft wieder in die Bot Mitte. Jinx wartet am eigenen Turm auf sie.'}],
+ st:{u:{KS:['TM',3],FI:['TM',3],OR:['MM',3],SY:['MB',3],JX:['BOB',3],NA:['JRU',3],VI:['JRU',3],KA:['BOR',3],RA:['BOR',3],NI:['JRO',3]},fronts:L(['BOM',0,6],['MB',0,7]),towers:{...T6,BOB:5,BOR:5,MB:5},wards:[['DRA','b'],['JRU','b']],obj:[['DRA','nächster Tick 21']],moves:[['VI','DRA','JRU','g'],['OR','DRA','MM','g'],['NI','MM','JRO','g'],['SY','MM','MB','g']]},
+ sight:'Blau sieht den Drake und den roten unteren Quadranten. Rot weiß nur, dass Vi und Nautilus zuletzt am Drake waren.',
+ learn:'Die ganze Kette: Zonen, Konter-Gank, gestaute Welle clearen, Shove, Rot an die Welle gebunden, Drake, Invade und Vision im gegnerischen Jungle. Bezahlt hat Blau dafür mit Mid-Farm und einem Turm-HP. Keinen dieser Calls hat die KI als Plan vorgegeben bekommen.'}
+];
+S.forEach((s,i)=>s.st.k='e'+i);
+
+const panel=document.getElementById('exPanel'),ticks=document.getElementById('ticks'),exMap=document.getElementById('exMap');
+ticks.innerHTML=S.map((s,i)=>`<button type="button" data-i="${i}">${i===0?'Start':'Tick '+(5+i)}</button>`).join('');
+const names={1:'Phase 1 · Bewegung',2:'Phase 2 · Kampf',3:'Phase 3 · Farmen'};
+const cmdBox=c=>`<div class="cmds"><div><b class="b">Blau</b><ul>${c.b.length?c.b.map(([n,x])=>`<li>${n}: <i>${x}</i></li>`).join(''):'<li><i>–</i></li>'}</ul></div><div class="rc"><b class="r">Rot</b><ul>${c.r.length?c.r.map(([n,x])=>`<li>${n}: <i>${x}</i></li>`).join(''):'<li><i>–</i></li>'}</ul></div></div>`;
+const evHtml=e=>`<div class="ev"><b>${e.h}</b><br>${e.p}${e.roll?`<div class="roll">${e.roll.map(([l,p,hit])=>`<div class="rr${hit?' hit':''}"><span>${l}</span><i style="width:${p}%"></i><em>${p} %</em></div>`).join('')}</div>`:''}${e.r?`<div>${e.r}</div>`:''}</div>`;
+let cur=0;
+const show=i=>{
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  exMap.innerHTML=mapSVG(s.st);
+  ticks.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===cur)));
+  let h=`<h3 style="margin-top:0">${s.t}</h3>`;
+  if(s.intro) h+=`<p>${s.intro}</p>`;
+  for(const ph of [1,2,3]){
+    const c=s['p'+ph]; if(c===undefined) continue;
+    const evs=(s.ev||[]).filter(e=>e.ph===ph);
+    h+=`<div class="ph"><h4>${names[ph]}</h4>`;
+    h+=c?cmdBox(c):'<p class="note" style="margin:0">Kein Kontakt, Phase entfällt.</p>';
+    h+=evs.map(evHtml).join('')+'</div>';
+  }
+  h+=`<p class="sight"><b>Sicht:</b> ${s.sight}</p>`;
+  if(s.learn) h+=`<div class="learn">${s.learn}</div>`;
+  panel.innerHTML=h;
+};
+ticks.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});
+document.getElementById('prev').addEventListener('click',()=>show(cur-1));
+document.getElementById('next').addEventListener('click',()=>show(cur+1));
+document.getElementById('beispiel').addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);});
+show(0);
+
+// ---------- calculator ----------
+const sig=x=>1/(1+Math.exp(-x));
+const $=id=>document.getElementById(id);
+const cols={bs:'var(--blue)',bw:'color-mix(in srgb,var(--blue) 55%,var(--bg))',e:'var(--mute)',rw:'color-mix(in srgb,var(--red) 55%,var(--bg))',rs:'var(--red)'};
+const draw=()=>{
+  const dd=+$('dis').value;
+  $('dv').textContent=(dd>0?'+':'')+dd;
+  const pf=sig(-0.5+0.4*dd+(+$('ftow').value)+(+$('back').value)+(+$('seen').value));
+  $('flee').textContent=Math.round(pf*100)+' %';
+};
+['dis','ftow','back','seen'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+}
+</script>
+</body>
+</html>

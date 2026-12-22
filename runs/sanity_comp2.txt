@@ -1,0 +1,5 @@
+Heuristik vs Heuristik   Länge 31.9 min · Payoff Blau -0.39 ± 0.09 · Nexus 99/100 · Tode 45.2 · Gold/Einheit @10:00  5289 · erster Turm 14.1 min
+Heuristik vs Random      Länge 17.7 min · Payoff Blau +1.00 ± 0.00 · Nexus 100/100 · Tode 11.0 · Gold/Einheit @10:00  3907 · erster Turm  8.1 min
+Random vs Random         Länge 50.0 min · Payoff Blau -0.00 ± 0.01 · Nexus 0/100 · Tode 14.6 · Gold/Einheit @10:00  1947 · erster Turm 35.0 min
+Mirror Heuristik         Länge 34.1 min · Payoff Blau +0.15 ± 0.10 · Nexus 99/100 · Tode 48.9 · Gold/Einheit @10:00  5644 · erster Turm 16.3 min
+Mirror Random            Länge 50.0 min · Payoff Blau +0.01 ± 0.01 · Nexus 1/100 · Tode 15.6 · Gold/Einheit @10:00  1939 · erster Turm 35.4 min

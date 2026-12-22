@@ -1,0 +1,24 @@
+start loss 0.0527
+pass 0 fight.dmg_per_round = 0.6  loss 0.0496
+pass 0 fight.power_exponent = 2.0  loss 0.0423
+pass 0 fight.team_noise_sigma = 0.58  loss 0.0393
+pass 0 fight.unit_noise_sigma = 0.14  loss 0.0366
+pass 0 fight.reach_dive = 0.16  loss 0.0346
+pass 0 fight.surprise_burst = 1.8  loss 0.0344
+pass 0 fight.surprise_burst = 1.7  loss 0.0337
+pass 0 fight.surprise_burst = 1.6  loss 0.0337
+pass 0 fight.surprise_burst = 1.5  loss 0.0326
+pass 0 fight.surprise_burst = 1.4  loss 0.0305
+pass 0 power.gold_exponent = 1.1  loss 0.0264
+pass 0 power.gold_exponent = 1.2  loss 0.0249
+pass 0 power.gold_exponent = 1.3  loss 0.0238
+pass 0 power.gold_exponent = 1.4  loss 0.0234
+pass 0 power.gold_exponent = 1.5  loss 0.0213
+pass 0 power.gold_exponent = 1.6  loss 0.0193
+pass 1 fight.power_exponent = 1.925  loss 0.0192
+pass 1 fight.team_noise_sigma = 0.54  loss 0.0184
+pass 1 fight.noise_size_exp = 0.425  loss 0.0184
+pass 1 fight.noise_size_exp = 0.35  loss 0.0103
+pass 1 fight.chase_per_extra = 0.95  loss 0.0100
+
+best: fight.dmg_per_round=0.6 fight.power_exponent=1.925 fight.team_noise_sigma=0.54 fight.noise_size_exp=0.35 fight.unit_noise_sigma=0.14 fight.dur_exp=0.2 fight.reach_dive=0.16 fight.chase_per_extra=0.95 fight.engage_burst=1.55 fight.surprise_burst=1.4 fight.tower_dmg=0.837 fight.minion_k0=0.2 fight.retreat_margin=1.0 fight.midfight_escape=-1.5 fight.teamfight_escape=2.0 power.gold_exponent=1.6

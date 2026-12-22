@@ -1,0 +1,403 @@
+# All tunable numbers of the macro game (rules v6, docs/rules.html).
+# The rules only know ticks. Units in this file (converted once when loading, see lolgame/config.py):
+#   *_s   seconds      -> ticks (rounded; lists element-wise)
+#   *_pm  per minute   -> per tick
+#   *_p30 probability per 30 s -> per tick
+#   *_sec seconds, evaluated on the game clock (schedules)
+
+time:
+  tick_seconds: 15
+  time_cap_s: 3000            # 50:00
+
+power:
+  # m = (spent / pivot) ** (gold_exponent + ga_slope * (GA - 3)); only power ratios matter in fights
+  gold_pivot: 3000
+  gold_exponent: 2.1
+  ga_slope: 0.25              # GA neutral style value (Raphi 2026-12-21), tilts around ga_pivot
+  ga_pivot: 24000             # ~minute 18 fight gold: GA+1 for a whole team = +0.01 (heuristic)
+  max_hp: 3
+  hp_factor: [0.5, 0.75, 1.0]   # power factor at hp 1, 2, 3
+  duel_max_side: 2              # up to this many units per side a fight uses DU instead of TF
+  drake_stack_bonus: 0.02     # Raphi 12-21: a drake (e.g. Infernal +3 % AD/AP) is ~2 % fight strength
+  # early-game sustain (potions): +1 HP per N seconds outside the base, [until second, N]; N = 0 means none
+  regen_steps_s: [[300, 60], [600, 90], [900, 150], [100000000, 0]]
+  soul_bonus: 0.15
+
+comp:
+  # Team composition (Raphi 2026-12-21, start values to calibrate with analysis/comp_lab.py).
+  # AD/AP: AP share of a team = power-weighted mean of ap over all 5 champions (a lone AP support counts little).
+  mix_free: 0.25              # 25-75 % AP: no malus
+  mix_max: 0.10               # full AD/AP team: -10 % fight damage (comp_lab: ~42 % vs mixed)
+  mix_from_s: 600             # ... ramping in from 10:00 (resistance items) ...
+  mix_full_s: 1500            # ... to full at 25:00 (assumption)
+  # CC: each side has a budget sum((cc-1)/4) over its fighters, spread on the enemies by threat with a focus
+  # alpha drawn per fight (Raphi: CC does not always land on the carry, a main source of fight randomness)
+  cc_k: 0.45                  # comp_lab: no CC vs CC 4 30 %, funnel vs even 56 % (without CC 62 %)
+  cc_sat: 4.0                 # CC effect saturates at this load
+  cc_alpha: 0.75
+  cc_alpha_reach: 0.1
+  cc_alpha_sigma: 0.25
+  cc_load_sigma: 0.4
+  cc_escape: 1.5              # escape logit per unit of CC load (1 - e^-load) above the reference
+  cc_escape_ref: 0.5          # one average champion (cc 3) on one defender = neutral
+  # Enchanters (2026-12-21): every other ally's (ench - 1)/4 goes to an ally, alpha by damage share (Lulu on the carry)
+  ench_dmg: 0.8               # enchanters on (Raphi 2026-12-21)
+  ench_def: 0.6
+  ench_alpha: 0.75
+  ench_sat: 2.0               # enchant effect saturates at this load
+  # Damage timing (Raphi 2026-12-21): burst front-loads damage, low burst ramps and shreds durability
+  burst_k: 0.05              # damage timing on (Raphi 2026-12-21)
+  shred_k: 0.7
+  # Matchup triangle mobility > range > stat-check > mobility (Raphi 2026-12-21)
+  tri_k: 0.0                  # PARKED
+  # Self-sustain (Raphi 2026-12-22): regen outside fights (only ticks without damage) + poke damping, sus 1 = none
+  sus_regen_pm: 0.0           # PARKED; proposal 0.3 HP/min at sus 5 (max HP 3)
+  sus_poke: 0.0               # PARKED; proposal 1.0 = sus 5 takes half the poke
+
+fight:
+  # Round-based fight (lolgame/fight.py). Damage per round in HP units, relative to the
+  # average power of all fighters: an equal 1v1 deals dmg_per_round to each side per round.
+  rounds: 3
+  dmg_per_round: 0.6
+  power_exponent: 1.925
+  team_noise_sigma: 0.54          # times mean var/3 of everyone in the fight and the fight-size factor
+  noise_size_ref: 2               # team noise x sqrt(2 / fighters): 1v1 full, 2v2 0.71, 5v5 0.45 (Raphi: big fights follow stats)
+  noise_size_exp: 0.5             # Raphi 12-18: slightly less noise in group fights (5v5 x0.45 of the 1v1 noise)
+  burst_size_exp: 0.5             # engage burst bonus shrinks with fight size (5v5: 1.55 -> ~1.25)
+  substeps: 5                     # Raphi: killed mid-round = dealt damage only until death (round in 5 substeps)
+  # Raphi 2026-12-18: a tower deals over the WHOLE fight the tower-aggro share of one champion's max HP by the attackers'
+  # mean level (90 % L1, 50 % L6, 30 % L16+), spread over the rounds; in the base every living nexus tower counts
+  # (x base_aggro_factor), the nexus itself deals nothing.
+  struct_ref_level: 8             # attacker level the fight lab assumes
+  dur_exp: 0.2                   # damage taken / (dur/3) ^ this
+  reach_dive: 0.16                # chance per reach point (mean of the attackers) that a round focuses the carries
+  chase_per_extra: 1.25           # mid-fight flee logit minus this per enemy more than own fighters (outnumbered = caught)
+  unit_noise_sigma: 0.14         # per-unit noise, averages out in big fights
+  engage_burst: 1.55             # round-1 damage multiplier for the engaging side(s)
+  surprise_burst: 1.4          # extra round-1 multiplier when engaging out of fog
+  corridor_engage: 1.15          # terrain corridor (camp fields): round-1 damage of the engaging side ...
+  corridor_escape: 0.5           # ... and -0.5 on the escape logit of everyone fleeing there
+  pit_escape: 1.0                # pit: -1.0 escape logit for a team that hit the objective the tick before
+  minion_k0: 0.2                # HP per round per 6 minions advantage at tick 0 ...
+  minion_fade_s: 1200           # ... fading linearly to 0 at 20:00
+  minion_ref: 6                 # minions that count as one wave of advantage
+  minion_v_cap: 2.0
+  level_dmg_exp: 3.0            # fight damage x (mean level factor of the fighters) ^ this (level 1: 0.34)
+  retreat_margin: 1.0          # side retreats when the other side is this much stronger
+  midfight_escape: -1.5          # logit bonus on escape rolls during a fight
+  teamfight_escape: 2.0         # extra logit bonus when the retreating side started with 3+ units
+  tower_safe_escape: 2.0       # escape logit bonus of a tower owner who was not dived (tower = safety, not damage)
+  respawn_steps_s: [[900, 30], [1800, 60], [100000000, 90]]   # [until second, respawn seconds]
+  # kill rewards as in League (wiki, patch 26.x)
+  kill_gold: 300               # base kill gold up to level 6 ...
+  kill_gold_per_level: 10      # ... then +10 per victim level (420 at 18)
+  kill_gold_from_level: 6
+  first_blood_bonus: 100
+  assist_share: 0.5            # assists share half the kill gold paid, at most half the base
+  assist_early: 0.5            # early-game assist reduction 50 % -> 100 % (League: breakpoints not published;
+  assist_full_s: 840           #   assumption: linear until 14:00)
+  kill_xp_solo: [42, 990]      # League XP for a level-1 / level-18 victim, killer alone (linear in between: assumption)
+  kill_xp_shared: [28, 891]    # total pool when shared among killer + assists
+  kill_xp_level_step: 0.2      # +/- 20 % per full level of difference beyond the first
+  kill_xp_min: 0.4             # at most -60 %
+  kill_xp_max: 2.0             # bonus cap (assumption, the wiki states none)
+
+escape:
+  base: -0.5
+  per_dis_minus_eng: 0.4
+  own_tower: 1.2
+  back: 1.0
+  seen: 0.8
+  stay_in_field: true         # successful Disengage keeps the unit in the field (Raphi, v3.5)
+  farm_factor: 1.0            # farm gold share after a successful Disengage (lower if Disengage becomes dominant)
+  per_seconds: 30             # the escape chance holds for 30 s: per 15 s tick p ** 0.5 (repeated engages, v6)
+  # engage direction (Raphi, 2026-12-18): from which fields the aggressors walked in. Easy escapes only for a
+  # safe defender or on level 1, otherwise trades still happen.
+  front: [1.0, 0.0]           # every aggressor came from in front (further from the defender's base); safe / careful
+  side: 0.5                   # minus: into a lane field out of jungle/river, nobody from behind
+  cut_off: 2.0                # minus: an aggressor came from behind (a field closer to the defender's base)
+  low_level: [0.8, 0.0]       # plus, by the mean level of all units in the field: L1, L2 (no ults, little CC)
+
+stance:
+  # v7 (Raphi): every unit picks a stance together with its move, before knowing who ends up in the field:
+  # 0 safe, 1 careful, 2 bold, 3 all-in. In a field with both teams the most aggressive unit of each side
+  # counts (one bold ally drags the others in); ENG shifts it by eng_shift per point above/below 3.
+  eng_shift: 0.25
+  # chance per tick that a fight breaks out, rows = blue level, columns = red level (interpolated)
+  fight_prob: [[0.0, 0.0, 0.1, 0.35], [0.0, 0.0, 0.2, 0.55], [0.1, 0.2, 0.45, 0.8], [0.35, 0.55, 0.8, 1.0]]
+  aggressor_gap: 0.5          # a side is the aggressor if its level is this much higher (else both engaged)
+  mutual_min: 2.0             # without an aggressor a fight needs a side at least this level (Raphi: both safe -> no fight)
+  # the defenders: units on safe/careful roll to get away before the fight (escape formula + this bonus) ...
+  escape_bonus: [1.0, -0.6]  # safe / careful (2026-12-18: careful -0.6 from 0.3, Raphi: easy escapes only when safe or on L1)
+  escape_hp: 0.3              # ... and lose HP doing so (times attacker/defender power, clamped 0.5-2, lethality)
+  aggressor_escape: 0.8       # the aggressor flees worse when it loses (mid-fight escape logit minus this)
+  # Raphi 2026-12-18: the stance also counts inside the fight, per unit. Passive plays at range (wins small, is
+  # punished little), all-in overextends and runs into things: forcing the fight costs fight efficiency
+  # (all-in vs bold nets ~0.81) - how a 5-man team throws against 4.
+  fight_dealt: [0.85, 0.95, 1.0, 1.10]
+  fight_taken: [0.80, 0.90, 1.0, 1.35]
+  minion_aggro: 1.0           # the aggressor is shot by the enemy minions in the field (x minion_k, fades by 20:00)
+  lasthit: [0.6, 0.85, 1.0, 1.0]   # share of the farm a unit gets by stance (safe misses last hits)
+  push_min: 2                 # pushing needs at least this stance
+  push_fatigue: 0.15          # pushed last tick: abilities on minions, -15 % damage in fights
+  # no fight but both teams in the field: poke champions chip random damage (poke 1 = none)
+  poke_dmg_pm: 0.48           # HP per minute at poke 5, times (poke - 1) / 4 and a uniform 0-2 roll
+  poke_floor: 0.25            # poke never takes a unit below this HP
+
+lurk:                         # waiting unseen in a field (bushes): no farm; a ward or vision cancels it
+  escape_malus: 1.5           # flee logit of trapped units that walked in
+  dmg_bonus: 0.15             # lurkers' damage in the ambush (plus the fog surprise burst)
+
+teleport:
+  # summoner Teleport (champion field tp; default: the top laner)
+  cooldown_s: 360
+  unleashed_s: 840             # from 14:00 TP may also target own minions at a lane front and own wards
+  unleashed_cooldown_s: 240
+levels:
+  # League's cumulative XP for levels 2..18, scaled to our XP gold (solo laner ~level 9 at 10:00)
+  lol_xp: [280, 660, 1140, 1720, 2400, 3180, 4060, 5040, 6120, 7300, 8580, 9960, 11440, 13020, 14700, 16480, 18360]
+  xp_scale: 0.26
+  ult_levels: [6, 11, 16]      # power spike per ult rank ...
+  ult_bonus: [0.10, 0.05, 0.05]  # ... multiplied onto the unit's power
+  level_factor: [0.70, 0.80, 0.87, 0.93, 0.97]   # power at levels 1-5 (replaces the early damage ramp, v6)
+  # Raphi 2026-12-17: a level-up is worth ~1000 spent gold (stats + skill point); power = gold_mult(items +
+  # level gold) x ult_mult. Replaces the XP gold (XP only decides the level now) and the level growth.
+  # Level-1 stats in gold (wiki gold efficiency: HP 2.67, AD 35, armor 20, MR 18): ~640 HP + 62 AD + 33 armor
+  # + 32 MR ~ 5000; a level-up ~575 in stats + the skill point ~ 1000. Levels 2 and 3 unlock abilities.
+  level_gold_base: 5000
+  level_gold_step: 1000
+  level_gold_early: [1500, 1500]   # level 2, level 3 (level 2 vs 1 at 500 items: x1.27)
+flash:
+  # v7: Flash is used automatically, and only when it changes the outcome of an escape roll.
+  cooldown_s: 300
+  engage_bonus: 2.0           # aggressor flashes after a fleeing defender: logit malus on its escape roll
+  escape_bonus: 2.0           # defender flashes away: logit bonus on its escape roll (both: they cancel)
+
+lanes:
+  # waves spawn at the own base and walk the lane with movement.points per tick (Season 2026 timings)
+  first_wave_sec: 30
+  wave_interval_sec: [[840, 30], [1800, 25], [100000000, 20]]   # after laning phase 25 s, late game 20 s (bounds assumed)
+  wave_normals_sec: [[1800, 6], [100000000, 5]]                 # late game: one caster fewer
+  cannon_every_sec: [[900, 3], [1500, 2], [100000000, 1]]       # every 3rd wave until 15:00, every 2nd until 25:00, then every
+  cannon_replaces_from_sec: 840   # after the laning phase a cannon replaces one normal minion
+  cannon_weight: 2                # a cannon counts as 2 minions (trading, structure damage)
+  cannon_gold: [60, 90]
+  cannon_gold_full_sec: 1800
+  super_wave_size: 9
+  minion_gold: 20
+  minion_xp: 20
+  trade_rate_pm: 1.0              # fraction of the opposing stock each side's minions kill
+  baron_trade_rate_pm: 2.0
+  clear_base_pm: 4                # minions a pushing champion kills: base + per WC point
+  clear_per_wc_pm: 4
+  fought_clear_factor: 0.5    # Raphi 12-18: fought this tick -> half clear (spells went into the fight)
+  clear_trade_share: 0.5          # minions cleared by champions die over the tick and still fight half of it (Raphi: a cleared wave must hurt)
+  farm_kills_pm: 4                # last-hitting (FARM) also chips the wave: 1 extra kill per tick -> slow push (Raphi)
+  tower_kills_pm: 16             # 4 per 15 s tick: a tower clears a 6-minion wave in ~20 s (v6 fix, was 8)
+  under_tower_farm: 0.8
+  front_shift: 4
+  minion_structure_dmg_pm: 0.1    # structure HP per attacking minion that reaches it
+  cover_full_pm: 16            # attacking minions that tank a structure for a whole tick (= what it kills per tick)
+  xp_share_bonus: [1.0, 1.3]   # total XP pool: alone 100 %, shared by 2-5 always 130 % (League 26.01)
+
+gold:
+  start_spent: 500
+  passive_per_tick_pm: 120
+  buy_step: 500                # items are bought in 500-gold steps at the base, the rest stays unspent
+
+roles:
+  # Until 15:00 a laner in its own lane gets extra minion gold + XP.
+  # top -> Top, mid -> Mid, adc + support -> Bot. The jungle bonus (non_smite_factor) lasts all game.
+  lane_phase_ticks_s: 900
+  lane_bonus: 0.2
+
+movement:
+  # edge cost = round(length * detour / unit) points, at least 1 (map v6, lolgame/mapgraph.py)
+  unit: 500
+  detour_lane: 1.05         # lanes, river, base: nearly straight
+  detour_jungle: 1.2        # edges touching a camp field: walls
+  detour_pit: 1.3           # river edges into a pit field (v7: pit + crab are one field; keeps both diagonals equal)
+  points_pm: 36             # 9 per 15 s tick: 9 * 500 = 4500 units ~ 345 movement speed
+  boots_points_pm: 4        # +1 per tick (+11 %) from boots, bought automatically ...
+  boots_spent: 1100         # ... once this much gold is spent
+  homeguard_points_pm: 12   # +3 per tick when starting the tick in the own base (Homeguards; assumption)
+  collapse_points: 5        # hover: collapse into a fight at most this many points away
+
+jungle:
+  non_smite_factor: 0.5     # non-junglers get half from camps -> jungler ~2x
+  fast_clear_level: 4       # from this level (highest of the farmers) every camp takes one tick
+  # a camp pays when its clear is complete: clear_s of FARM ticks in a row by one team; a second own unit
+  # there (leash) saves one tick; enemies farming it the same tick stall it, leaving resets it.
+  # With Smite in the camp only the Smite users get gold/XP (the leasher gets nothing).
+  buff_s: 120               # red / blue buff duration; killing the holder takes over the rest
+  red_dmg: 0.10             # red buff: fight damage +10 % in small fights ...
+  red_small_fight: 4        # ... with at most this many fighters in total
+  red_escape: 0.5           # red buff: enemies in its fights get -0.5 on their escape logit (slow)
+  blue_power: 0.05          # blue buff: +5 % power
+  camps:                    # gold / XP gold per clear (assumption), spawn timers (Season 2026, patch 26.1: every camp 35 s earlier)
+    gromp:    {gold: 80,  xp: 80,  first_spawn_s: 67, respawn_s: 135, clear_s: 15}
+    bluebuff: {gold: 90,  xp: 90,  first_spawn_s: 55, respawn_s: 300, clear_s: 30}
+    wolves:   {gold: 85,  xp: 85,  first_spawn_s: 55, respawn_s: 135, clear_s: 15}
+    raptors:  {gold: 85,  xp: 85,  first_spawn_s: 55, respawn_s: 135, clear_s: 15}
+    redbuff:  {gold: 90,  xp: 90,  first_spawn_s: 55, respawn_s: 300, clear_s: 30}
+    krugs:    {gold: 100, xp: 100, first_spawn_s: 67, respawn_s: 135, clear_s: 15}
+
+structures:
+  # per lane: T1 and T2 stand one behind the other in the tower field, T3 and the inhibitor in the base;
+  # then two shared nexus towers and the nexus
+  # Season 2026: plates the whole game on T1, T2 and T3. A tower's gold is paid in proportion to the damage
+  # it takes, split among the attacking champions in its field (nobody there: the gold is lost).
+  # Gold (Season 2026, patch 26.1): 5 plates x 120 local on T1/T2/T3, plus global gold per player
+  # (T1 50, T2/T3 25, nexus tower 50). *_global is the team total, split among the living players.
+  outer_hp: 6                  # T1
+  outer_gold: 600              # local plates, paid in proportion to damage (100 per HP)
+  outer_global: 250            # 50 per player when it falls
+  inner_hp: 3.5                # T2
+  inner_gold: 600              # 26.1: inner towers have plates too
+  inner_global: 125
+  base_tower_hp: 3             # T3
+  base_tower_gold: 600
+  base_tower_global: 125
+  first_tower_gold: 300        # bonus for the first tower of the game, to the attackers there (else the team)
+  inhib_hp: 3
+  inhib_gold: 50
+  inhib_respawn_s: 300         # dead inhibitor = super minions in that lane until it respawns
+  nexus_tower_hp: 3            # each of the two
+  nexus_tower_gold: 250        # 50 per player (global)
+  nexus_tower_respawn_s: 360
+  nexus_hp: 4
+  # Champion structure damage scales with power (v6.1): hit_damage * (gold_mult(items + level gold) / hit_power_ref)
+  # ^ hit_power_exp. Re-fit to the level-gold power (2026-12-17, heuristic games): same rate as before at 3:00,
+  # 14:00 and 30:00 (3:00 ~ 1/7, 30:00 ~ 1.8x of the 14:00 rate).
+  hit_damage_pm: 2             # per champion at reference power while minions tank the structure ...
+  hit_power_ref: 70.8         # 7.6 ^ 2.1 (gold_exponent 2.1 since 2026-12-18)
+  hit_power_exp: 0.786
+  tank_hit_factor: 0.2         # ... times this for the uncovered part of the tick (Reinforced Armor: -80 %)
+  bulwark: 0.08                # per champion damage / (1 + bulwark * (hitters - 1)): 5 hitters -> -24 % each
+                               # (plate Bulwark: +30..50 resist per stack, more with more champions nearby)
+  fortify_until_s: 300         # Fortification (5:00), only top and mid T1 ...
+  fortify_factor: 0.5          # ... take half damage before that
+  fortify_lanes: [top, mid]
+  # a living tower shoots each enemy champion in its field (times 1 - own minion cover), as a share of max HP,
+  # by the champion's level, interpolated (Raphi: 90 % at L1, 50 % at L6, 30 % from L16 - later fights keep
+  # champions under towers longer, so it does not drop further). Per minute: x 15/60 = 0.90 / 0.50 / 0.30 per tick.
+  aggro_levels: [1, 6, 16]
+  aggro_frac_pm: [3.6, 2.0, 1.2]
+  base_aggro_factor: 0.83      # nexus towers in the base (while one stands)
+
+objectives:
+  hit_rate_pm: 4.0             # objective HP per minute per hitter at reference power (drake ~40 s, v6 measured) ...
+  hit_power_ref: 28.1           # ... x (gold_mult(items + level gold) / ref) ^ exp; re-fit 2026-12-17 to the old
+  hit_power_exp: 0.952          #   speed at 8, 14 and 20 min
+  # v6: objective HP scales with the mean champion level at spawn (Season 2026), hp = hp_base + hp_per_level * (L - 1).
+  # Hitting deals attacker_dmg_pm HP per minute to the hitters, split among them (never lethal).
+  steal_prob: 0.35             # enemy Smite in the field when it dies: steal chance (assumption) ...
+  smite_duel: 0.5              # ... or a 50 % Smite duel if the killing team has Smite there too
+  drake:
+    first_spawn_s: 300
+    respawn_s: 300
+    hp_base: 2.0
+    hp_per_level: 0.18
+    attacker_dmg_pm: 2.4
+    gold_per_present: 50
+    soul_at: 4
+    elder_delay_s: 360         # Elder spawns this long after a soul and respawns as often
+    elder_hp_base: 6.0
+    elder_hp_per_level: 0.4
+    elder_attacker_dmg_pm: 3.6
+    elder_buff_s: 150
+    elder_dmg_mult: 1.3        # fight damage of the Elder team (execute folded in)
+  baron:
+    first_spawn_s: 1200        # 20:00 (Season 2026, Atakhan removed)
+    respawn_s: 360
+    # Raphi 12-18: Baron HP = hp_five_hits x the damage five average champions (mean of all ten) deal per tick
+    # -> 5 or 4 average champions need 2 ticks, 3 mostly 3 (one tick only with ~1.6x the average strength)
+    hp_five_hits: 1.6
+    attacker_dmg_pm: 6.0
+    gold_per_alive: 150        # V26.01: 150 global gold per living player ...
+    kill_gold: 100             # ... + 100 for the champion that secures it (the Smite user there, else one hitter)
+    buff_s: 180
+    # Hand of Baron (+12-48 AD / +20-80 AP by game minute, fixed when taken) as flat fight gold per living player:
+    # 35 gold per AD / 20 per AP -> ~400 at 20:00 to ~1650 from 40:00 (linear; the 20-40 min range is an assumption)
+    buff_gold_min: 400
+    buff_gold_max: 1650
+    buff_gold_from_s: 1200
+    buff_gold_full_s: 2400
+    structure_mult: 2
+  pit:                         # the Baron pit before Baron: Voidgrubs, then Rift Herald
+    grubs_spawn_s: 360         # assumption
+    grubs_respawn_s: 240
+    grubs_last_spawn_s: 810    # no new grubs after this
+    grubs_count: 3             # grubs per camp, all go to the team that kills it
+    grubs_hp_base: 1.5
+    grubs_hp_per_level: 0.1
+    grubs_attacker_dmg_pm: 1.2
+    grub_structure_bonus: 0.08 # champion structure damage +8 % per grub
+    herald_spawn_s: 840        # assumption (2024 value)
+    herald_hp_base: 4.0
+    herald_hp_per_level: 0.14
+    herald_attacker_dmg_pm: 2.4
+    herald_damage: 3.0         # one-time structure damage with the next champion structure hit
+  scuttle:                     # one crab in each river pit field
+    first_spawn_s: 175         # 2:55 (Season 2026: 35 s earlier)
+    respawn_s: 150
+    gold: 80
+    xp: 80
+    vision_s: 120              # vision of that river field for the team that takes it
+
+bounty:
+  streak_gold: 100             # shutdown: + this per kill of the victim's streak beyond the first ...
+  streak_cap: 700              # ... up to this
+  death_streak_drop: 40        # kill gold - this per consecutive death of the victim beyond the first ...
+  kill_gold_min: 100           # ... down to this
+  # objective bounties (League wiki, patch 25.x, read 2026-12-18): only from 14:00, after the team has been behind
+  # for 60 s; value = base of the objective + 10 % of the team GOLD deficit (XP does not count), at most 1000,
+  # split among the whole team. Riot keeps the activation threshold secret: 2000 gold is our assumption.
+  objective_threshold: 2000
+  objective_rate: 0.10
+  objective_cap: 1000
+  objective_start_s: 840
+  objective_sustain_s: 60
+  # bases from the wiki table; T3 (inhibitor turret) is not listed there: like T2 (assumption); grubs and
+  # inhibitors give no objective bounty
+  objective_base: {drake: 500, elder: 500, herald: 500, baron: 300, outer: 250, inner: 400, base: 400, ntower: 400}
+vision:
+  ward_start: 2
+  ward_max: 3
+  ward_regen_s: 120
+  ward_duration_s: 180
+  sweep_start: 1
+  sweep_max: 1
+  sweep_regen_s: 180
+  minions: true               # own minions (front + waves on the way) see their field (Raphi 2026-12-21)
+
+payoff:
+  # Nexus win = 1. At the time limit: progress toward the nexus, plus a small gold tiebreaker.
+  # Every structure (fraction of its HP) counts and nothing saturates before the nexus, so there is always
+  # something to gain by pushing on. Max at the time limit = 0.55 + 0.15 + 0.05 + 0.05 = 0.8 < 1.
+  struct_max: 0.55
+  struct_weights: {outer: 1.0, inner: 1.0, base: 1.5, inhib: 1.5, nexus_tower: 2.0}
+  gold_max: 0.15
+  gold_scale: 20000           # tanh(economy lead / scale); economy = gold + level gold (12-18), a level is 1000 per player
+  soul: 0.05
+  baron: 0.05
+
+# Example matchup; ratings 1-5 by hand. role: top | jungle | mid | adc | support (jungle = Smite). Order = unit ids 0-4 (blue) and 5-9 (red).
+teams:
+  # tf/du: damage in teamfights / small fights, ga: gold scaling, wc: waveclear, eng/dis: engage/disengage,
+  # dur: durability (tanks take less damage), reach: access to the enemy backline (assassins, divers),
+  # poke: ranged chip damage (wins trades and standoffs at towers/objectives, not all-ins)
+  # ap: share of magic damage (0 = full AD), cc: crowd control brought, ccv: how much it suffers under CC (1-5)
+  # var: how random the champion's fights are (skillshots/dashes high, point-and-click bruisers low); 3 = neutral
+  blue:
+    - {name: "K'Sante",  role: top, tf: 4, du: 4, ga: 2, wc: 2, eng: 4, dis: 2, dur: 5, reach: 2, var: 2, poke: 1, ap: 0.1, cc: 5, ccv: 1, burst: 2.5, range: 1.5, sus: 1.5}
+    - {name: "Vi",       role: jungle, tf: 4, du: 3, ga: 2, wc: 3, eng: 5, dis: 2, dur: 3, reach: 5, var: 2, poke: 1, ap: 0.0, cc: 4, ccv: 3, burst: 3.5, range: 1, sus: 1.5}
+    - {name: "Orianna",  role: mid, ench: 2.5, tf: 4, du: 2, ga: 3, wc: 5, eng: 2, dis: 2, dur: 2, reach: 3, var: 4, poke: 4, ap: 1.0, cc: 4, ccv: 4, burst: 3.5, range: 3.5}
+    - {name: "Jinx",     role: adc, tf: 3, du: 2, ga: 5, wc: 4, eng: 1, dis: 2, dur: 1, reach: 1, var: 3, poke: 4, ap: 0.0, cc: 2, ccv: 4, burst: 2, range: 4}
+    - {name: "Nautilus", role: support, ench: 1.5, tf: 4, du: 2, ga: 1, wc: 1, eng: 5, dis: 1, dur: 5, reach: 4, var: 3, poke: 2, ap: 0.6, cc: 5, ccv: 1, burst: 3, range: 2}
+  red:
+    - {name: "Fiora",    role: top, tf: 2, du: 5, ga: 4, wc: 3, eng: 3, dis: 4, dur: 3, reach: 3, var: 2, poke: 2, ap: 0.0, cc: 2, ccv: 3, burst: 1.5, range: 1, sus: 4}
+    - {name: "Nidalee",  role: jungle, tf: 3, du: 4, ga: 3, wc: 4, eng: 3, dis: 5, dur: 2, reach: 3, var: 5, poke: 5, ap: 1.0, cc: 1, ccv: 3, burst: 4.5, range: 4.5, sus: 3}
+    - {name: "Sylas",    role: mid, tf: 4, du: 3, ga: 3, wc: 3, eng: 4, dis: 3, dur: 3, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 3.5, range: 2, sus: 4}
+    - {name: "Kai'Sa",   role: adc, tf: 3, du: 3, ga: 4, wc: 3, eng: 3, dis: 4, dur: 2, reach: 4, var: 3, poke: 3, ap: 0.4, cc: 1, ccv: 4, burst: 3.5, range: 3.5}
+    - {name: "Rakan",    role: support, ench: 3.0, tf: 4, du: 2, ga: 1, wc: 1, eng: 5, dis: 5, dur: 3, reach: 5, var: 4, poke: 2, ap: 1.0, cc: 5, ccv: 2, burst: 3, range: 1.5, sus: 1.5}

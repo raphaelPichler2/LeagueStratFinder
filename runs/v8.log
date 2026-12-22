@@ -1,0 +1,93 @@
+runs/v8_cr_bc/model.pt vs league5: payoff +0.225 +- 0.061 | wins 100/200 | Mid-Champs erste 5 min 0.91
+runs/v8_cr_bc/model.pt vs league5: payoff +0.130 +- 0.070 | wins 113/200 | Mid-Champs erste 5 min 0.98
+== v7_anchor1
+runs/v7_anchor1/model.pt vs league5: payoff +0.335 +- 0.042 | wins 224/400 | Mid-Champs erste 5 min 1.23
+runs/v7_anchor1/model.pt vs league5: payoff +0.795 +- 0.041 | wins 176/200 | Mid-Champs erste 5 min 1.48
+runs/v7_anchor1/model.pt: Top in Top-Lane erste 5 min 98%
+== v7_anchor2
+runs/v7_anchor2/model.pt vs league5: payoff +0.314 +- 0.043 | wins 221/400 | Mid-Champs erste 5 min 1.06
+runs/v7_anchor2/model.pt vs league5: payoff +0.878 +- 0.033 | wins 187/200 | Mid-Champs erste 5 min 1.30
+runs/v7_anchor2/model.pt: Top in Top-Lane erste 5 min 98%
+== v7_anchor3
+runs/v7_anchor3/model.pt vs league5: payoff +0.147 +- 0.044 | wins 188/400 | Mid-Champs erste 5 min 1.07
+runs/v7_anchor3/model.pt vs league5: payoff +0.859 +- 0.036 | wins 185/200 | Mid-Champs erste 5 min 1.26
+runs/v7_anchor3/model.pt: Top in Top-Lane erste 5 min 97%
+== v7_exploit_a3 (exploiter vs frozen anchor3, 45 min)
+runs/v7_exploit_a3/model.pt vs league5: payoff -0.063 +- 0.044 | wins 145/400 | Mid-Champs erste 5 min 0.86
+== v7_anchor4b (anchor4 fortgesetzt, Drake 2 %, neuer Baron)
+runs/v7_anchor4b/model.pt vs league5: payoff +0.122 +- 0.042 | wins 164/400 | Mid-Champs erste 5 min 1.30
+runs/v7_anchor4b/model.pt vs league5: payoff +0.137 +- 0.061 | wins 88/200 | Mid-Champs erste 5 min 1.21
+runs/v7_anchor4b/model.pt vs league5: payoff +0.702 +- 0.049 | wins 168/200 | Mid-Champs erste 5 min 1.59
+runs/v7_anchor4b/model.pt: Top in Top-Lane erste 5 min 98%
+ki per game: drakes 3.92 grubs 0.45 barons 1.40
+heur per game: drakes 0.17 grubs 5.47 barons 0.07
+== v7_anchor5 (init + Pool anchor4b)
+runs/v7_anchor5/model.pt vs runs/v7_anchor4b/model.pt: payoff +0.146 +- 0.043 | wins 181/400 | Mid-Champs erste 5 min 1.37
+runs/v7_anchor5/model.pt vs runs/v7_anchor3/model.pt: payoff +0.181 +- 0.061 | wins 95/200 | Mid-Champs erste 5 min 1.39
+runs/v7_anchor5/model.pt vs heur: payoff +0.832 +- 0.038 | wins 182/200 | Mid-Champs erste 5 min 1.53
+runs/v7_anchor5/model.pt: Top in Top-Lane erste 5 min 98%
+== v7_anchor6 (init + Pool anchor5, Comp-Regeln AD/AP + CC, champ-rand 0.5)
+runs/v7_anchor6/model.pt vs runs/v7_anchor5/model.pt: payoff -0.019 +- 0.044 | wins 152/400 | Mid-Champs erste 5 min 1.14
+runs/v7_anchor6/model.pt vs runs/v7_anchor5/model.pt (champ_rand 1): payoff -0.025 +- 0.047 | wins 175/400 | Mid-Champs erste 5 min 1.18
+runs/v7_anchor6/model.pt vs heur: payoff +0.854 +- 0.035 | wins 183/200 | Mid-Champs erste 5 min 1.51
+runs/v7_anchor6/model.pt: Top in Top-Lane erste 5 min 96%
+== Turnier (Comp-Regeln, 200 pro Paar)
+Payoff Zeile vs Spalte (200 Spiele pro Paar, ± ~0.06)
+             _anchor3  anchor4b  _anchor5  _anchor6
+v7_anchor3         --     -0.21     -0.10     -0.04
+v7_anchor4b     +0.21        --     -0.05     +0.01
+v7_anchor5      +0.10     +0.05        --     +0.10
+v7_anchor6      +0.04     -0.01     -0.10        --
+Elo: v7_anchor5 1522, v7_anchor4b 1515, v7_anchor6 1494, v7_anchor3 1468
+== v7_anchor7 (init + Pool anchor6, champ-rand 0.5, lr 1e-4â†’3e-5 cos, ent 0.02â†’0.005)
+runs/v7_anchor7/model.pt vs runs/v7_anchor6/model.pt: payoff +0.315 +- 0.042 | wins 218/400 | Mid-Champs erste 5 min 1.18
+runs/v7_anchor7/model.pt vs runs/v7_anchor6/model.pt (champ_rand 1): payoff +0.154 +- 0.047 | wins 207/400 | Mid-Champs erste 5 min 1.19
+runs/v7_anchor7/model.pt vs runs/v7_anchor5/model.pt: payoff +0.205 +- 0.045 | wins 204/400 | Mid-Champs erste 5 min 1.14
+runs/v7_anchor7/model.pt vs heur: payoff +0.820 +- 0.041 | wins 182/200 | Mid-Champs erste 5 min 1.41
+runs/v7_anchor7/model.pt: Top in Top-Lane erste 5 min 97%
+== Draft-Value-Check anchor7
+runs/v7_anchor7/model.pt: 400 Self-Play-Spiele, CHAMP_RAND=1
+  corr(Value-Differenz Tick 0, Ergebnis Blau) +0.51
+  corr(Ø TF-Differenz, Ergebnis Blau) +0.48
+  corr(Ø CC-Differenz, Ergebnis Blau) +0.14
+  corr(AD/AP-Mix-Vorteil, Ergebnis Blau) +0.00
+  Value-Favorit gewinnt 72% (alle), 94% (Viertel mit größtem Value-Unterschied)
+runs/v7_anchor7/model.pt: 400 Self-Play-Spiele, CHAMP_RAND=0
+  corr(Value-Differenz Tick 0, Ergebnis Blau) +0.25
+  corr(Ø TF-Differenz, Ergebnis Blau) +0.13
+  corr(Ø CC-Differenz, Ergebnis Blau) +0.11
+  corr(AD/AP-Mix-Vorteil, Ergebnis Blau) +0.16
+  Value-Favorit gewinnt 61% (alle), 71% (Viertel mit größtem Value-Unterschied)
+== v7_anchor8 (init + Pool anchor7, Minion-Sicht an, champ-rand 0.5, lr 1e-4â†’3e-5, ent 0.01â†’0.003)
+runs/v7_anchor8/model.pt vs runs/v7_anchor7/model.pt: payoff +0.056 +- 0.046 | wins 181/400 | Mid-Champs erste 5 min 1.31
+runs/v7_anchor8/model.pt vs runs/v7_anchor5/model.pt: payoff +0.331 +- 0.043 | wins 233/400 | Mid-Champs erste 5 min 1.26
+runs/v7_anchor8/model.pt vs heur: payoff +0.870 +- 0.034 | wins 186/200 | Mid-Champs erste 5 min 1.63
+runs/v7_anchor8/model.pt: Top in Top-Lane erste 5 min 97%
+== Turnier nach anchor8 (200 pro Paar)
+Payoff Zeile vs Spalte (200 Spiele pro Paar, ± ~0.06)
+             anchor4b  _anchor5  _anchor6  _anchor7  _anchor8
+v7_anchor4b        --     -0.05     -0.02     -0.27     -0.35
+v7_anchor5      +0.05        --     +0.12     -0.17     -0.33
+v7_anchor6      +0.02     -0.12        --     -0.23     -0.43
+v7_anchor7      +0.27     +0.17     +0.23        --     -0.22
+v7_anchor8      +0.35     +0.33     +0.43     +0.22        --
+Elo: v7_anchor8 1595, v7_anchor7 1530, v7_anchor5 1478, v7_anchor4b 1451, v7_anchor6 1447
+== v7_anchor9b (anchor9 70 min + 50 min Fortsetzung; ench + burst + GA neutral an, champ-rand 0.5)
+runs/v7_anchor9b/model.pt vs runs/v7_anchor8/model.pt: payoff +0.146 +- 0.046 | wins 199/400 | Mid-Champs erste 5 min 1.53
+runs/v7_anchor9b/model.pt vs runs/v7_anchor8/model.pt (champ_rand 1): payoff +0.037 +- 0.048 | wins 194/400 | Mid-Champs erste 5 min 1.57
+runs/v7_anchor9b/model.pt vs runs/v7_anchor7/model.pt: payoff +0.233 +- 0.046 | wins 223/400 | Mid-Champs erste 5 min 1.43
+runs/v7_anchor9b/model.pt vs heur: payoff +0.849 +- 0.037 | wins 184/200 | Mid-Champs erste 5 min 1.88
+runs/v7_anchor9b/model.pt: Top in Top-Lane erste 5 min 96%
+== v7_anchor10 (init + Pool anchor9b, gleiche Regeln/Flags)
+runs/v7_anchor10/model.pt vs runs/v7_anchor9b/model.pt: payoff +0.113 +- 0.047 | wins 200/400 | Mid-Champs erste 5 min 1.46
+runs/v7_anchor10/model.pt vs runs/v7_anchor9b/model.pt (champ_rand 1): payoff +0.065 +- 0.049 | wins 202/400 | Mid-Champs erste 5 min 1.50
+runs/v7_anchor10/model.pt vs heur: payoff +0.860 +- 0.036 | wins 186/200 | Mid-Champs erste 5 min 1.81
+runs/v7_anchor10/model.pt: Top in Top-Lane erste 5 min 96%
+== Turnier nach anchor10 (ench/burst/GA-Regeln, 200 pro Paar)
+Payoff Zeile vs Spalte (200 Spiele pro Paar, ± ~0.07)
+             _anchor7  _anchor8  anchor9b  anchor10
+v7_anchor7         --     -0.19     -0.27     -0.24
+v7_anchor8      +0.19        --     -0.08     -0.00
+v7_anchor9b     +0.27     +0.08        --     -0.10
+v7_anchor10     +0.24     +0.00     +0.10        --
+Elo: v7_anchor10 1532, v7_anchor9b 1522, v7_anchor8 1508, v7_anchor7 1438

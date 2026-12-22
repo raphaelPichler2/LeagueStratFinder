@@ -1,0 +1,13 @@
+# environment / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# old rule versions: models no longer load
+runs_archive*/
+
+# checkpoints are large: only the handover set is added explicitly (git add -f), see docs/HANDOVER.md
+*.pt

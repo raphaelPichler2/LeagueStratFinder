@@ -1,0 +1,6 @@
+start loss 0.0289
+pass 0 fight.power_exponent = 2.0  loss 0.0269
+pass 0 fight.noise_size_exp = 0.3  loss 0.0259
+pass 0 fight.chase_per_extra = 1.25  loss 0.0227
+
+best: fight.dmg_per_round=0.6 fight.power_exponent=2.0 fight.team_noise_sigma=0.54 fight.noise_size_exp=0.3 fight.burst_size_exp=0.5 fight.unit_noise_sigma=0.14 fight.dur_exp=0.2 fight.reach_dive=0.16 fight.chase_per_extra=1.25 fight.engage_burst=1.55 fight.surprise_burst=1.4 fight.minion_k0=0.2 fight.retreat_margin=1.0 fight.midfight_escape=-1.5 fight.teamfight_escape=2.0 power.gold_exponent=1.6

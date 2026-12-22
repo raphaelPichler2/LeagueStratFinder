@@ -1,0 +1,12 @@
+data: 1000 games, 623236 samples, 234 s
+epoch 1: held-out command acc 0.773 (ce 0.629, entropy 0.65), stance acc 0.528, value mse 0.220, 271 s
+epoch 2: held-out command acc 0.786 (ce 0.583, entropy 0.61), stance acc 0.538, value mse 0.216, 305 s
+epoch 3: held-out command acc 0.801 (ce 0.543, entropy 0.55), stance acc 0.546, value mse 0.216, 340 s
+epoch 4: held-out command acc 0.804 (ce 0.534, entropy 0.54), stance acc 0.550, value mse 0.208, 375 s
+epoch 5: held-out command acc 0.807 (ce 0.520, entropy 0.54), stance acc 0.553, value mse 0.207, 409 s
+epoch 6: held-out command acc 0.813 (ce 0.505, entropy 0.52), stance acc 0.556, value mse 0.211, 444 s
+epoch 7: held-out command acc 0.814 (ce 0.500, entropy 0.52), stance acc 0.557, value mse 0.213, 479 s
+epoch 8: held-out command acc 0.817 (ce 0.493, entropy 0.51), stance acc 0.559, value mse 0.212, 514 s
+epoch 9: held-out command acc 0.819 (ce 0.487, entropy 0.48), stance acc 0.562, value mse 0.210, 549 s
+epoch 10: held-out command acc 0.821 (ce 0.482, entropy 0.49), stance acc 0.562, value mse 0.214, 583 s
+saved runs\v8b_bc\model.pt

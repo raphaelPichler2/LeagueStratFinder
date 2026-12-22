@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>LoL Macro – Matches & Spielen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0f1218;--panel:#171b23;--line:#2a303c;--text:#d9dee7;--mute:#8a93a3;--blue:#4f8cff;--red:#ff5d52;--gold:#e0bd48;--green:#5ccf8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0 12px 0 0}
+label{color:var(--mute);font-size:12px;display:flex;gap:6px;align-items:center}
+select,input,button{background:#222836;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+input[type=number]{width:70px}
+button{cursor:pointer}
+button.primary{background:#2c4f8f;border-color:#3d66b0}
+button:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:min(calc(100vh - 170px),60vw) minmax(300px,1fr);gap:10px;padding:8px;height:calc(100vh - 56px);box-sizing:border-box}
+.left{min-height:0;display:flex}
+.left>.card{flex:1;display:flex;flex-direction:column;min-height:0}
+.left #map{flex:1 1 auto;min-height:0;width:100%;height:100%}
+#banner:empty{display:none}
+.left .timeline{flex-wrap:wrap}
+.right{overflow:auto}
+details.card>summary{cursor:pointer;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+details.card[open]>summary{margin-bottom:8px}
+.right{display:flex;flex-direction:column;gap:10px;min-width:0}
+.right .grid2{grid-template-columns:1fr}
+#events{max-height:30vh;overflow:auto}
+.cmds{font-size:12px}
+.timeline{margin-top:6px}
+.card{padding:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 8px}
+svg{width:100%;height:auto;display:block}
+.lane{stroke:#3a4252;stroke-width:2.2}
+.path{stroke:#2d3442;stroke-width:1;stroke-dasharray:1.5 1}
+.river{stroke:#1d3347;stroke-width:5}
+.nd{fill:#1c212b;stroke:#4a5263;stroke-width:.5}
+.fog{opacity:.35}
+.lb{fill:var(--mute);font-size:2.6px;text-anchor:middle}
+.ul{font-size:2.5px;text-anchor:middle;fill:#fff;font-weight:600;pointer-events:none}
+.vv{fill:var(--gold);font-size:3px;font-weight:700}
+.timeline{display:flex;gap:6px;align-items:center;margin-top:10px}
+.timeline input{flex:1}
+.sub{color:var(--mute);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500}
+.b{color:var(--blue)}.r{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ev{margin:0;padding-left:18px}
+.ev li{margin:2px 0}
+.cmds td:first-child{white-space:nowrap}
+.act select{width:100%}
+.act td{vertical-align:middle}
+.banner{padding:8px 12px;border-radius:8px;margin-bottom:10px;font-weight:600}
+.err{color:var(--red)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:8px;background:#11151c;border:1px solid var(--line)}
+.score .side{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.score .side.r{justify-content:flex-end}
+.score .mid{text-align:center;font-weight:700;font-size:15px}
+.score .k{font-size:20px;font-weight:800}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;background:#252b38;margin-right:4px;font-size:12px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.legend{margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LoL Macro</h1>
+  <label>Blau <select id="aBlue"><option value="heuristic">Heuristik (Farm-Jungler)</option><option value="heuristic_gank">Heuristik (Gank-Jungler)</option><option value="heuristic_invade">Heuristik (Invade-Jungler)</option><option value="heuristic_group">Heuristik v2 (Gruppe, Siege, Backport)</option><option value="random">Random</option></select></label>
+  <label>Rot <select id="aRed"><option value="heuristic">Heuristik (Farm-Jungler)</option><option value="heuristic_gank">Heuristik (Gank-Jungler)</option><option value="heuristic_invade">Heuristik (Invade-Jungler)</option><option value="heuristic_group">Heuristik v2 (Gruppe, Siege, Backport)</option><option value="random">Random</option></select></label>
+  <label>Seed <input id="seed" type="number" value="0"></label>
+  <label title="Champions pro Rolle zufällig aus beiden Config-Teams, wie im Training"><input id="draft" type="checkbox" checked> Zufalls-Draft</label>
+  <label>Ich spiele <select id="human"><option value="none">keine Seite (zuschauen)</option><option value="0">Blau</option><option value="1">Rot</option></select></label>
+  <button class="primary" id="start">Neues Match</button>
+  <button id="live" title="Endlos: neueste KI gegen den gewählten Gegner, Seite wechselt, jedes Spiel lädt den aktuellen Trainingsstand">KI live</button>
+  <label title="Gegner im Live-Modus">gegen <select id="liveOpp"><option value="heuristic">Heuristik</option><option value="heuristic_group">Heuristik v2 (Gruppe)</option><option value="ki_snap">Snapshot (zufällig, gleicher Lauf)</option><option value="ki_latest">sich selbst</option></select></label>
+  <label>Tempo <select id="speed"><option value="80">sehr schnell</option><option value="180" selected>schnell</option><option value="450">normal</option><option value="900">langsam</option></select></label>
+  <label title="Zuschauen: Sicht einer Seite. Spielen: Fog aufheben (Cheat).">Sicht
+    <select id="view"><option value="none">alles</option><option value="0">nur Blau</option><option value="1">nur Rot</option></select></label>
+  <span id="err" class="err"></span>
+</header>
+<main>
+  <div class="left">
+    <div class="card">
+      <div id="liveInfo" class="sub" style="display:none;margin-bottom:4px"></div>
+      <div id="banner"></div>
+      <div id="score" class="score"></div>
+      <svg id="map" viewBox="-2 -6 104 112" preserveAspectRatio="xMidYMid meet"></svg>
+      <details class="legend sub"><summary>Legende</summary>Bild = Champion, Randfarbe = Team, Zahl unten links = Level (grün gestrichelt = lauert im Busch, orange gestrichelt = Collapse bereit, Balken = HP in %, gelber Punkt = Flash bereit, lila Punkt = Teleport bereit, goldener Rand = vorne, grau in der Base = tot mit Respawn-Tick) · Pfeil = Bewegung, lila Pfeil = Teleport · kleine Punkte = Welle unterwegs · jedes Turmfeld hat seinen Turm (Quadrat mit HP: T1 vorne, T2, T3 mit I = Inhibitor; 2 Nexustürme in der Base), ✕ = zerstört · Jgl i/a = Jungle innen/außen (je eigene Camps) · River mit Krabbe · Bewegung bis 2 Felder pro Tick (Pfeil), lila Bogen = Teleport · Raute = Nexus · gestrichelter Ring + Zahl = Welle (blaue:rote Minions) · W = Ward · grau = kein Sicht · Pit-Text: Grubs → Herald → Baron, Drake → Elder nach Soul · 🪲 = Grubs</details>
+      <div class="timeline">
+        <button id="prev">◀</button>
+        <input id="slider" type="range" min="0" max="0" value="0">
+        <button id="next">▶</button>
+        <button id="play">Abspielen</button>
+      </div>
+      <div class="timeline" id="takeoverBox">
+        <span class="sub" id="pos"></span>
+        <span class="sub" style="margin-left:auto">Ab hier selbst spielen:</span>
+        <button id="toBlue">als Blau</button><button id="toRed">als Rot</button><button id="toNone">KI weiter</button>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="card" id="actCard" style="display:none">
+      <h2>Deine Befehle</h2>
+      <table class="act" id="actTable"></table>
+      <div style="margin-top:8px;display:flex;gap:8px"><button class="primary" id="submit">Befehle abschicken</button><span class="sub" id="actHint"></span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Befehle in diesem Schritt</h2><table class="cmds" id="cmds"></table></div>
+      <div class="card"><h2>Ereignisse</h2><ul class="ev" id="events"></ul></div>
+    </div>
+    <details class="card"><summary>Einheiten</summary><div style="overflow:auto"><table id="units"></table></div></details>
+    <details class="card"><summary>Lanes & Türme</summary><table id="lanes"></table></details>
+    <details class="card"><summary>Teams & Objectives</summary><div id="teams"></div></details>
+  </div>
+</main>
+<script>
+// map geometry comes from the server (lolgame.mapgraph.map_meta, v6: 41 fields at real coordinates)
+let XY={}, LANE_FIELDS=[], LANES=[], PATHS=[], TOWER_INFO={}, SHORT={}, QUAD=[], SCUTTLE=[], RIVER=[], PITS={}, PD=[];
+function initMap(m){
+  XY=m.xy; LANE_FIELDS=m.lane_fields; TOWER_INFO=m.tower_info; SHORT=m.short; PD=m.pdist;
+  QUAD=Object.keys(m.camps).map(Number); SCUTTLE=m.scuttle; RIVER=m.river; PITS=m.pits;
+  LANES=m.edges.filter(e=>e[3]==='lane'); PATHS=m.edges.filter(e=>e[3]!=='lane');
+  buildCells();
+}
+const LANE_NAMES=['Top','Mid','Bot'];
+const TEAMN=['Blau','Rot'], TC=['var(--blue)','var(--red)'];
+let snap=null, idx=0, timer=null;
+const $=id=>document.getElementById(id);
+
+async function api(path, body={}){
+  $('err').textContent='';
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok){$('err').textContent=j.error;throw new Error(j.error);}
+  return j;
+}
+function viewParams(){const v=$('view').value;return {view:v,reveal:v==='none'};}
+async function load(path, extra={}){
+  snap=await api(path,{...viewParams(),...extra});
+  initMap(snap.map);
+  idx=snap.history.length;  // jump to the current point
+  render();
+}
+
+function frames(){ return [...snap.history.map(h=>({...h,isCurrent:false})),{view:snap.current,cmds:{},events:[],isCurrent:true,tick:snap.current.tick,phase:snap.current.phase}]; }
+function abbr(n){return n.replace(/[^A-Za-z]/g,'').slice(0,2);}
+// Riot Data Dragon: square crops of the splash art ("tiles"), loaded by the browser from Riot's CDN
+const DD_EXCEPT={"Kai'Sa":'Kaisa',"K'Sante":'KSante',"Cho'Gath":'Chogath',"Kha'Zix":'Khazix',"Vel'Koz":'Velkoz',
+  "Bel'Veth":'Belveth',"Kog'Maw":'KogMaw',"Rek'Sai":'RekSai','LeBlanc':'Leblanc','Wukong':'MonkeyKing',
+  'Nunu & Willump':'Nunu','Renata Glasc':'Renata','Dr. Mundo':'DrMundo'};
+function ddKey(n){return DD_EXCEPT[n]||n.replace(/[^A-Za-z]/g,'');}
+function tileUrl(n){return `https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/${ddKey(n)}_0.jpg`;}
+const broken=new Set();
+function champDefs(units){
+  const seen=new Set();let d='';
+  for(const u of units){const k=ddKey(u.name); if(seen.has(k)||broken.has(k)) continue; seen.add(k);
+    d+=`<pattern id="pc-${k}" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="${tileUrl(u.name)}" width="1" height="1" preserveAspectRatio="xMidYMid slice" onerror="markBroken('${k}')"/></pattern>`;}
+  return d;
+}
+function markBroken(k){ if(!broken.has(k)){broken.add(k); if(snap) render();} }
+
+// ---- minimap look: Riot's Summoner's Rift minimap below, the fields as zones on top
+// game units (0..14800, y up) -> view box (4..96, y down), as lolgame.mapgraph.map_meta
+const GX=gx=>4+92*gx/14800, GY=gy=>4+92*(14800-gy)/14800;
+// map11.png covers game coordinates (-120,-120) .. (14870,14980)
+const MINIMAP={x:GX(-120),y:GY(14980),w:92*14990/14800,h:92*15100/14800};
+let DD_VER='16.24.1';
+fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(v=>{if(v&&v[0]){DD_VER=v[0]; if(snap) render();}}).catch(()=>{});
+const minimapUrl=()=>`https://ddragon.leagueoflegends.com/cdn/${DD_VER}/img/map/map11.png`;
+
+// zones: Voronoi cell of every field inside the map square (half-plane clipping, 39 points)
+let CELLS={};
+function clipHalf(poly,p,q){ // keep the side of the bisector of p,q that is closer to p
+  const nx=q[0]-p[0], ny=q[1]-p[1], c=(q[0]*q[0]+q[1]*q[1]-p[0]*p[0]-p[1]*p[1])/2;
+  const inside=a=>a[0]*nx+a[1]*ny<=c, out=[];
+  for(let i=0;i<poly.length;i++){const a=poly[i], b=poly[(i+1)%poly.length], ia=inside(a), ib=inside(b);
+    if(ia) out.push(a);
+    if(ia!==ib){const da=a[0]*nx+a[1]*ny-c, db=b[0]*nx+b[1]*ny-c, t=da/(da-db); out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}
+  return out;
+}
+function buildCells(){
+  CELLS={};
+  const ids=Object.keys(XY);
+  for(const id of ids){let poly=[[4,4],[96,4],[96,96],[4,96]];
+    for(const o of ids) if(o!==id && poly.length) poly=clipHalf(poly,XY[id],XY[o]);
+    CELLS[id]=poly.map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join(' ');}
+}
+
+// offsets for map decorations
+const NT_POS=t=>{const [x,y]=XY[t]; return t?[[x-5.5,y-1.5],[x+1.5,y+5.5]]:[[x+5.5,y+1.5],[x-1.5,y-5.5]];};
+const TOFF=t=>[0,0];   // towers at the field centre, units in the corners
+const TCOL=['#3d8bff','#ff4d42'];
+
+function hpBar(x,y,w,frac,col){
+  return `<rect x="${x-w/2}" y="${y}" width="${w}" height=".55" fill="#000" opacity=".7"/><rect x="${x-w/2}" y="${y}" width="${(w*Math.max(0,Math.min(1,frac))).toFixed(2)}" height=".55" fill="${col}"/>`;
+}
+// minimap turret: small tower silhouette in team colour, HP bar below
+function towerIcon(x,y,team,hp,max,label){
+  if(hp<=0) return `<g opacity=".55"><title>${label}: zerstört</title><path d="M${x-1} ${y+1.4}h2l-.4-1.2h-1.2z" fill="#555"/></g>`;
+  return `<g><title>${label}: ${(Math.round(hp*10)/10)}/${max} HP</title>`+
+    `<use href="#tw" x="${x-1.5}" y="${y-2}" width="3" height="3.6" fill="${TCOL[team]}"/>`+hpBar(x,y+1.9,3,hp/max,'#5ccf8a')+`</g>`;
+}
+function dots(x,y,n,col,per=5,r=.42,gap=1.0){
+  let s='';
+  for(let i=0;i<n;i++){const row=Math.floor(i/per), k=i%per, w=Math.min(n-row*per,per);
+    s+=`<circle cx="${(x+(k-(w-1)/2)*gap).toFixed(2)}" cy="${(y+row*gap).toFixed(2)}" r="${r}" fill="${col}" stroke="#000" stroke-width=".12"/>`;}
+  return s;
+}
+
+function drawMap(v, nextV){
+  const vis=new Set(v.visible);
+  let s=`<rect x="${MINIMAP.x}" y="${MINIMAP.y}" width="${MINIMAP.w}" height="${MINIMAP.h}" fill="#1d2a22"/>`+
+        `<image href="${minimapUrl()}" x="${MINIMAP.x}" y="${MINIMAP.y}" width="${MINIMAP.w}" height="${MINIMAP.h}" preserveAspectRatio="none"/>`;
+  // zones: fog darkens, the own base is tinted
+  for(const [id,poly] of Object.entries(CELLS)){
+    const seen=vis.has(+id), tint=id==='0'?'rgba(61,139,255,.16)':id==='1'?'rgba(255,77,66,.16)':'none';
+    s+=`<g><title>${snap.fields[id]}${seen?'':' (keine Sicht)'}</title><polygon points="${poly}" fill="${seen?tint:'rgba(0,0,0,.5)'}" stroke="rgba(255,255,255,.22)" stroke-width=".18"/></g>`;
+  }
+  // paths between fields with their movement points (9 per tick, +1 boots, +3 from the base)
+  for(const [a,b] of [...LANES,...PATHS]) s+=`<line x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}" stroke="rgba(255,255,255,.18)" stroke-width=".22" stroke-dasharray=".8 .6"/>`;
+  for(const [a,b,c] of [...LANES,...PATHS]){const mx=(XY[a][0]+XY[b][0])/2, my=(XY[a][1]+XY[b][1])/2;
+    s+=`<text x="${mx}" y="${my+.45}" text-anchor="middle" style="fill:rgba(255,255,255,.45);font-size:1.25px;font-weight:600">${c}</text>`;}
+  for(const [id,[x,y]] of Object.entries(XY)) if(SHORT[id])
+    s+=`<text x="${x}" y="${y-4.9}" text-anchor="middle" style="fill:rgba(255,255,255,.6);font-size:1.5px;font-weight:600;paint-order:stroke;stroke:#000;stroke-width:.25">${SHORT[id]}</text>`;
+  // structures
+  for(const [f,[t,lane,d]] of Object.entries(TOWER_INFO)){
+    const [x,y]=XY[f],[dx,dy]=TOFF(t), hp=[v.outer,v.inner,v.base][d-1][t][lane];
+    s+=towerIcon(x+dx,y+dy,t,hp,[6,3.5,3][d-1],`T${d} ${TEAMN[t]} ${LANE_NAMES[lane]}`);
+  }
+  for(const t of [0,1]){
+    if(v.inhib) LANE_FIELDS.forEach((fs,lane)=>{const [fx,fy]=XY[fs[t?7:1]], [bx,by]=XY[t], x=fx+.4*(bx-fx), y=fy+.4*(by-fy), h=v.inhib[t][lane];
+      s+=h>0?`<g><title>Inhibitor ${TEAMN[t]} ${LANE_NAMES[lane]}: ${h}/3 HP</title><polygon points="${x},${y-1.3} ${x+1.15},${y-.65} ${x+1.15},${y+.65} ${x},${y+1.3} ${x-1.15},${y+.65} ${x-1.15},${y-.65}" fill="${TCOL[t]}" stroke="#fff" stroke-width=".18"/>${hpBar(x,y+1.6,2.4,h/3,'#5ccf8a')}</g>`
+        :`<g><title>Inhibitor ${TEAMN[t]} ${LANE_NAMES[lane]}: zerstört, zurück Tick ${v.inhib_respawn[t][lane]}</title><circle cx="${x}" cy="${y}" r="1.1" fill="none" stroke="#777" stroke-width=".25" stroke-dasharray=".4 .3"/><text x="${x}" y="${y+2.6}" text-anchor="middle" style="fill:#b9a3e8;font-size:1.4px;font-weight:700">T${v.inhib_respawn[t][lane]}</text></g>`;});
+    if(v.ntower) NT_POS(t).forEach(([x,y],i)=>{s+=towerIcon(x,y,t,v.ntower[t][i],3,`Nexusturm ${TEAMN[t]} ${i+1}`);});
+    const [nx,ny]=XY[t];
+    s+=`<g><title>Nexus ${TEAMN[t]}: ${v.nexus[t]}/5 HP</title><polygon points="${nx},${ny-2.2} ${nx+1.7},${ny} ${nx},${ny+2.2} ${nx-1.7},${ny}" fill="${TCOL[t]}" stroke="#ffe08a" stroke-width=".3"/>${hpBar(nx,ny+2.6,3.6,v.nexus[t]/5,'#5ccf8a')}</g>`;
+  }
+  // minions like in League: walking waves in single file along the lane, at the clash two rows per side
+  // (melee in front, casters behind), blue on its own side of the front, red on the other
+  const laneDir=(lane,i)=>{const fs=LANE_FIELDS[lane], a=XY[fs[Math.max(0,i-1)]], b=XY[fs[Math.min(fs.length-1,i+1)]];
+    const dx=b[0]-a[0], dy=b[1]-a[1], n=Math.hypot(dx,dy)||1; return [dx/n,dy/n];};   // towards red's base
+  const mdot=(x,y,col,r=.42)=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${col}" stroke="#000" stroke-width=".12"/>`;
+  v.lanes.forEach((l,lane)=>{ if(!l.active) return; const i=l.pos+4, [x,y]=XY[LANE_FIELDS[lane][i]], [dx,dy]=laneDir(lane,i), px=-dy, py=dx;
+    let g='';
+    for(const [n,sg,col] of [[l.blue,-1,'#6ea8ff'],[l.red,1,'#ff7a70']]){
+      const melee=Math.ceil(n/2), rows=[[melee,1.0],[n-melee,2.0]];              // [count, distance from the front]
+      for(const [c,dist] of rows) for(let k=0;k<c;k++){const off=(k-(c-1)/2)*.95;
+        g+=mdot(x+sg*dx*dist+px*off, y+sg*dy*dist+py*off, col, dist===1?.46:.38);}
+    }
+    s+=`<g><title>Welle ${LANE_NAMES[lane]}: ${l.blue} blaue / ${l.red} rote Minions (vorne Nahkämpfer, hinten Caster)</title>${g}</g>`;});
+  v.lanes.forEach((l,lane)=>{ if(!l.active||!l.transit) return;
+    l.transit.forEach((packets,t)=>packets.forEach(([pos,c],k)=>{ const i=Math.max(-4,Math.min(4,pos))+4, [x,y]=XY[LANE_FIELDS[lane][i]];
+      const [dx,dy]=laneDir(lane,i), sg=t?-1:1, side=(t?-1:1)*1.3;                // walking direction, keep the two teams apart
+      let g=''; for(let j=0;j<c;j++){const back=j*.85+k*(c*.85+1.2);
+        g+=mdot(x-sg*dx*back-dy*side, y-sg*dy*back+dx*side, t?'#ff7a70':'#6ea8ff', .34);}
+      s+=`<g opacity=".8"><title>${TEAMN[t]}e Welle unterwegs: ${c} Minions</title>${g}</g>`;}));});
+  // jungle camps: only shown while up
+  for(const q of QUAD){ const t=v.camps[q]; if(t==null||v.tick<t) continue; const [x,y]=XY[q], n=snap.fields[q];
+    const col=/Blue/.test(n)?'#3a8bff':/Red/.test(n)?'#ff4a3a':'#e3c25a', big=/Buff/.test(n);
+    s+=`<g><title>${n}: da</title><circle cx="${x}" cy="${y}" r="${big?1.15:.85}" fill="${col}" stroke="#1a1408" stroke-width=".25"/></g>`;}   // field position = the camp's pit
+  for(const f of SCUTTLE){ const c=v.scuttle&&v.scuttle[f]; if(c==null||v.tick<c) continue; const [x,y]=XY[f];
+    s+=`<g><title>Krabbe: da</title><ellipse cx="${x-3}" cy="${y-2.6}" rx="1.1" ry=".75" fill="#4fd1c5" stroke="#0b2a27" stroke-width=".25"/></g>`;}
+  // objectives in the pits
+  const KIND={drake:'Drake',elder:'Elder',grubs:'Grubs',herald:'Herald',baron:'Baron'}, LET={drake:'D',elder:'E',grubs:'G',herald:'H',baron:'B'};
+  for(const [key,f] of [['drake',PITS.drake],['baron',PITS.baron]]){
+    const o=v[key], [x,y]=(snap.map.pit_xy&&snap.map.pit_xy[key])||XY[f], name=KIND[o.kind]||key, cx=x, cy=y;   // in the real pit
+    if(o.alive){const col=o.kind==='elder'||o.kind==='baron'?'#a66bff':o.kind==='drake'?'#ff9d3d':'#c9b04a';
+      s+=`<g><title>${name}: ${o.hp} HP</title><circle cx="${cx}" cy="${cy}" r="1.6" fill="${col}" stroke="#1a1020" stroke-width=".3"/><text x="${cx}" y="${cy+.65}" text-anchor="middle" style="fill:#fff;font-size:1.8px;font-weight:800">${LET[o.kind]||'?'}</text></g>`;}
+    else if(o.spawn!=null) s+=`<g><title>${name} ab Tick ${o.spawn}</title><text x="${cx}" y="${cy+.6}" text-anchor="middle" style="fill:rgba(255,255,255,.55);font-size:1.4px;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:.25">${LET[o.kind]||''} T${o.spawn}</text></g>`;
+  }
+  // wards: small team diamonds
+  for(const w of v.wards){const [x,y]=XY[w.field], wx=x+(w.team?4.3:-4.3), wy=y+(w.team?-.6:.6);
+    s+=`<g><title>Ward ${TEAMN[w.team]}</title><polygon points="${wx},${wy-.9} ${wx+.7},${wy} ${wx},${wy+.9} ${wx-.7},${wy}" fill="#ffe14a" stroke="${TCOL[w.team]}" stroke-width=".35"/></g>`;}
+  // movement arrows to the next frame
+  if(nextV && v.phase===0){
+    for(const u of v.units){const n=nextV.units[u.uid]; if(u.field==null||n.field==null||!u.alive||n.field===u.field) continue;
+      const [x1,y1]=XY[u.field],[x2,y2]=XY[n.field];
+      const tp=PD[u.field][n.field]>12;
+      s+=tp?`<g><title>${u.name} teleportiert</title><path d="M${x1} ${y1} Q${(x1+x2)/2+6} ${(y1+y2)/2-6} ${x2} ${y2}" fill="none" stroke="#b07cff" stroke-width=".6" stroke-dasharray="1.6 .8" marker-end="url(#ahtp)"/></g>`
+           :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${TCOL[u.team]}" stroke-width=".5" stroke-dasharray="1 .6" marker-end="url(#ah${u.team})"/>`;}
+  }
+  // champions: small icons (scaled 0.7) with HP bar, level, Flash/TP/buff dots
+  const byField={};
+  for(const u of v.units){ if(!u.alive||u.hidden||u.field==null) continue; (byField[u.field]=byField[u.field]||[]).push(u); }
+  for(const [f,us] of Object.entries(byField)){
+    const [x,y]=XY[f];
+    us.forEach((u,i)=>{const mine=us.filter(o=>o.team===u.team), j=mine.indexOf(u), n=mine.length;
+      const ox=u.team?2.4:-2.4, oy=u.team?-2.4:2.4;          // blue lower left, red upper right
+      const a=(j/n)*Math.PI*2+(u.team?Math.PI*.75:-Math.PI*.25), r=n>1?(n>3?1.9:1.5):0;
+      const cx=x+ox+r*Math.cos(a), cy=y+oy+r*Math.sin(a);
+      const flash=u.flash_ready!=null && v.tick>=u.flash_ready;
+      const frac=Math.max(0,Math.min(1,u.hp/3)), col=frac>0.6?'#5ccf8a':frac>0.3?'#e0bd48':'#ff5d52';
+      const pips=`<rect x="${cx-2.4}" y="${cy+2.6}" width="4.8" height=".9" fill="#1a1d24"/><rect x="${cx-2.4}" y="${cy+2.6}" width="${(4.8*frac).toFixed(2)}" height=".9" fill="${col}"/>`;
+      const tpOk=u.tp_ready!=null && v.tick>=u.tp_ready;
+      s+=`<g transform="translate(${cx} ${cy}) scale(.7) translate(${-cx} ${-cy})"><title>${u.name} · Level ${u.level} · ${Math.round(u.hp/3*100)} % HP${u.forward?' · vorne':''} · Flash ${flash?'bereit':'ab T'+u.flash_ready}${u.tp_ready!=null?' · TP '+(tpOk?'bereit':'ab T'+u.tp_ready):''}${u.red?' · Red Buff '+u.red+' T':''}${u.blue?' · Blue Buff '+u.blue+' T':''}${u.lurk?' · lauert im Busch':''}${u.hover?' · Collapse bereit':''}</title>`+
+         (u.lurk?`<circle cx="${cx}" cy="${cy}" r="3.4" fill="none" stroke="#3fbf6f" stroke-width=".5" stroke-dasharray=".8 .6"/>`:'')+
+         (u.hover?`<circle cx="${cx}" cy="${cy}" r="3.8" fill="none" stroke="#ff9d3d" stroke-width=".45" stroke-dasharray="1.6 .8"/>`:'')+
+         (broken.has(ddKey(u.name))
+           ? `<circle cx="${cx}" cy="${cy}" r="2.3" fill="${TCOL[u.team]}" stroke="${u.forward?'#ffd75e':'#0b0d12'}" stroke-width="${u.forward?.6:.3}"/><text class="ul" x="${cx}" y="${cy+.9}">${abbr(u.name)}</text>`
+           : `<circle cx="${cx}" cy="${cy}" r="2.5" fill="url(#pc-${ddKey(u.name)})" stroke="${TCOL[u.team]}" stroke-width=".8"/>`+
+             (u.forward?`<circle cx="${cx}" cy="${cy}" r="3.1" fill="none" stroke="#ffd75e" stroke-width=".45"/>`:''))+
+         `${pips}`+
+         (flash?`<circle cx="${cx+1.9}" cy="${cy-1.9}" r=".7" fill="#ffe14a" stroke="#000" stroke-width=".15"/>`:'')+
+         (u.red?`<circle cx="${cx-1.9}" cy="${cy-1.9}" r=".6" fill="#ff4a3a" stroke="#000" stroke-width=".15"/>`:'')+
+         (u.blue?`<circle cx="${cx-1.9}" cy="${cy+1.9}" r=".6" fill="#3a8bff" stroke="#000" stroke-width=".15"/>`:'')+
+         (tpOk?`<circle cx="${cx-1.9}" cy="${cy-1.9}" r=".7" fill="#b07cff" stroke="#000" stroke-width=".15"/>`:'')+
+         `<circle cx="${cx-2.1}" cy="${cy+1.5}" r="1.05" fill="#111" stroke="${TCOL[u.team]}" stroke-width=".2"/><text x="${cx-2.1}" y="${cy+2.15}" text-anchor="middle" style="fill:#fff;font-size:1.6px;font-weight:700">${u.level}</text>`+`</g>`;});
+  }
+  // dead units: grey beside their base with the respawn tick
+  for(const t of [0,1]){ const dead=v.units.filter(u=>u.team===t&&!u.alive&&!u.hidden);
+    dead.forEach((u,i)=>{ const cx=t?100-i*4:i*4, cy=t?-3:102.5;
+      s+=`<g opacity=".6"><title>${u.name} tot, Respawn Tick ${u.respawn}</title>`+
+        (broken.has(ddKey(u.name))?`<circle cx="${cx}" cy="${cy}" r="1.6" fill="#444"/>`:`<circle cx="${cx}" cy="${cy}" r="1.6" fill="url(#pc-${ddKey(u.name)})" stroke="#666" stroke-width=".35" style="filter:grayscale(1)"/>`)+
+        `<text x="${cx}" y="${cy+3}" text-anchor="middle" style="fill:#ccc;font-size:1.6px;font-weight:700">T${u.respawn}</text></g>`;});
+  }
+  const defs='<defs>'+champDefs(v.units)+
+    `<symbol id="tw" viewBox="0 0 10 12"><path d="M2.4 12L3.2 4.6H1.4V1H3V2.4H4.3V1H5.7V2.4H7V1H8.6V4.6H6.8L7.6 12Z" stroke="#fff" stroke-width=".7"/></symbol>`+
+    [0,1].map(t=>`<marker id="ah${t}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="${t?'#ff7a70':'#6ea8ff'}"/></marker>`).join('')+
+    `<marker id="ahtp" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#b07cff"/></marker>`+'</defs>';
+  $('map').innerHTML=defs+s;
+}
+
+
+function scoreboard(v){
+  const side=t=>{const us=v.units.filter(u=>u.team===t);
+    const k=us.reduce((a,u)=>a+u.kills,0), lv=us.reduce((a,u)=>a+u.level,0)/us.length;
+    const towersDown=[v.outer,v.inner,v.base,v.ntower].reduce((a,arr)=>a+arr[1-t].filter(h=>h<=0).length,0);
+    const inhibsDown=v.inhib[1-t].filter(h=>h<=0).length;
+    const tm=v.teams[t], gold=tm.gold!=null?`${(tm.gold/1000).toFixed(1)}k Gold`:'Gold ?';
+    return {k, parts:[gold,`Ø Lv ${lv.toFixed(1)}`,`🗼 ${towersDown}${inhibsDown?' · Inhib '+inhibsDown:''}`,`🐉 ${tm.drakes}${tm.soul?' Soul':''}`]
+      .concat(tm.grubs?[`🪲 ${tm.grubs}`]:[]).concat(tm.herald?['<b style="color:var(--gold)">Herald bereit</b>']:[])
+      .concat(tm.baron?['<b style="color:#b07cff">Baron</b>']:[]).concat(tm.elder?['<b style="color:#b07cff">Elder</b>']:[])};};
+  const b=side(0), r=side(1);
+  return `<div class="side b">${b.parts.map(p=>`<span>${p}</span>`).join('')}</div>`+
+    `<div class="mid"><span class="k b">${b.k}</span> <span class="sub">:</span> <span class="k r">${r.k}</span><div class="sub">${v.clock} · Tick ${v.tick}</div></div>`+
+    `<div class="side r">${r.parts.map(p=>`<span>${p}</span>`).join('')}</div>`;
+}
+
+function render(){
+  const fs=frames(); idx=Math.max(0,Math.min(idx,fs.length-1));
+  const fr=fs[idx], v=fr.view, nextV=fs[idx+1]?fs[idx+1].view:null;
+  $('slider').max=fs.length-1; $('slider').value=idx;
+  $('pos').textContent=`Tick ${v.tick} (${v.clock}) · Phase ${v.phase+1} ${snap.phase_names[v.phase]} · Schritt ${idx+1}/${fs.length}`+(fr.isCurrent?' · aktuell':'');
+  drawMap(v,nextV);
+  $('score').innerHTML=scoreboard(v);
+  // banner
+  const cur=snap.current; let b='';
+  if(cur.terminal){
+    const k=[0,1].map(t=>cur.units.filter(u=>u.team===t).reduce((a,u)=>a+u.kills,0));
+    const towers=[0,1].map(t=>[cur.outer,cur.inner,cur.base,cur.ntower].reduce((a,arr)=>a+arr[1-t].filter(h=>h<=0).length,0));
+    const gold=cur.teams.map(t=>t.gold);
+    const stats=`Kills ${k[0]}:${k[1]} · Türme zerstört ${towers[0]}:${towers[1]}`+(gold[0]!=null&&gold[1]!=null?` · Gold ${Math.round(gold[0]/100)/10}k:${Math.round(gold[1]/100)/10}k`:'')+` · Drakes ${cur.teams[0].drakes}:${cur.teams[1].drakes}`;
+    if(cur.winner!=null) b=`<span style="font-size:18px;color:${TC[cur.winner]}">🏆 ${TEAMN[cur.winner]} gewinnt</span> – Nexus zerstört bei ${cur.clock}<div class="sub" style="font-weight:400">${stats} (Blau:Rot)</div>`;
+    else { const pb=cur.returns[0], lead=pb>0?0:pb<0?1:null;
+      b=`<span style="font-size:18px">⏱ Zeitlimit ${cur.clock}</span> – ${lead==null?'unentschieden':`<span style="color:${TC[lead]}">${TEAMN[lead]} liegt vorne</span>`} (Wertung Blau ${pb>=0?'+':''}${pb.toFixed(2)}, aus Gold, Türmen, Soul, Baron)<div class="sub" style="font-weight:400">${stats} (Blau:Rot)</div>`; }
+  }
+  else if(snap.human!=null && Object.keys(snap.legal).length) b=`Du spielst ${TEAMN[snap.human]} · deine Befehle für Phase ${cur.phase+1} (${snap.phase_names[cur.phase]})`;
+  else if(snap.human==null) b=`Zuschauen: Blau ${snap.agents.Blau} gegen Rot ${snap.agents.Rot}, Seed ${snap.seed}`;
+  $('banner').innerHTML=b?`<div class="banner" style="background:${cur.terminal?'#2a3a24':'#1d2a44'}">${b}</div>`:'';
+  // commands / events of this step
+  $('cmds').innerHTML=Object.entries(fr.cmds).map(([uid,c])=>{const u=v.units[uid];return `<tr><td class="${u.team?'r':'b'}">${u.name}</td><td>${c}</td></tr>`;}).join('')||'<tr><td class="sub">–</td></tr>';
+  $('events').innerHTML=fr.events.map(e=>`<li>${e}</li>`).join('')||'<li class="sub">keine</li>';
+  // units
+  $('units').innerHTML='<tr><th>Champ</th><th>Lv</th><th>Feld</th><th>HP</th><th>Flash</th><th>TP</th><th>spent</th><th>unspent</th><th>K/D/A</th><th title="Creep Score: Minion-Last-Hits (Anteil) + Camps (je 4, Annahme) + Krabbe">CS</th><th>Bounty</th><th title="Teamfight, Duel, Gold-Abh., Waveclear, Engage, Disengage, Haltbarkeit, Reach, Varianz, Poke">TF DU GA WC ENG DIS DUR RCH VAR POK</th></tr>'+v.units.map(u=>{
+    const where=u.hidden?'<span class="sub">?</span>':!u.alive?`tot → Tick ${u.respawn}`:snap.fields[u.field]+(u.forward?' <span class="pill">vorne</span>':'');
+    const st=u.stats;return `<tr><td class="${u.team?'r':'b'}"><img src="${tileUrl(u.name)}" alt="" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:5px;border:2px solid ${TC[u.team]};object-fit:cover" onerror="this.style.display='none'">${u.name} <span class="sub">${u.role}</span></td><td>${u.level}</td><td>${where}</td><td>${u.hp==null?'?':Math.round(u.hp/3*100)+' %'}</td><td>${u.flash_ready==null?'?':(v.tick>=u.flash_ready?'bereit':'T'+u.flash_ready)}</td><td>${!u.has_tp?'–':u.tp_ready==null?'?':(v.tick>=u.tp_ready?'bereit':'T'+u.tp_ready)}</td><td>${u.spent??'?'}</td><td>${u.unspent??'?'}</td><td>${u.kills}/${u.deaths}/${u.assists??0}</td><td>${u.cs??0}</td><td title="Gold für einen Kill (Shutdown bei Serie)">${u.bounty}${u.streak>=2?` <span class="pill">${u.streak} in Folge</span>`:''}</td><td class="sub">${st.tf} ${st.du} ${st.ga} ${st.wc} ${st.eng} ${st.dis} ${st.dur??3} ${st.reach??3} ${st.var??3} ${st.poke??3}</td></tr>`;}).join('');
+  // lanes
+  $('lanes').innerHTML='<tr><th>Lane</th><th>Front</th><th>Minions B:R</th><th>T1 B/R</th><th>T2 B/R</th><th>T3 B/R</th><th>Inhib B/R</th></tr>'+v.lanes.map((l,i)=>
+    `<tr><td>${LANE_NAMES[i]}</td><td>${l.active?snap.fields[LANE_FIELDS[i][l.pos+4]]:'–'}</td><td>${l.active?l.blue+':'+l.red:'–'}</td><td>${v.outer[0][i]}/${v.outer[1][i]}</td><td>${v.inner[0][i]}/${v.inner[1][i]}</td><td>${v.base[0][i]}/${v.base[1][i]}</td><td>${v.inhib[0][i]}/${v.inhib[1][i]}</td></tr>`).join('')+
+    `<tr><td colspan="7" class="sub">Nexustürme Blau ${v.ntower[0].join(' / ')} · Rot ${v.ntower[1].join(' / ')} · Nexus ${v.nexus[0]} / ${v.nexus[1]}</td></tr>`;
+  $('teams').innerHTML=v.teams.map((t,i)=>`<div><b class="${i?'r':'b'}">${TEAMN[i]}</b> Gold ${t.gold??'?'} · Drakes ${t.drakes}${t.soul?' (Soul)':''}${t.baron?' · <b>Baron</b>':''} · Wards ${t.wards??'?'} · Sweep ${t.sweeps??'?'}</div>`).join('')+
+    `<div class="sub" style="margin-top:6px">Drake-Pit: ${v.drake.kind} ${v.drake.alive?'lebt, '+v.drake.hp+' HP':'Spawn Tick '+(v.drake.spawn??'–')} · Baron-Pit: ${v.baron.kind} ${v.baron.alive?'lebt, '+v.baron.hp+' HP':'Spawn Tick '+(v.baron.spawn??'–')}</div>`+
+    `<div class="sub">Grubs Blau/Rot: ${v.teams[0].grubs}/${v.teams[1].grubs} (+8 % Turmschaden je Grub) · Herald bereit: ${v.teams[0].herald?'Blau':''}${v.teams[1].herald?'Rot':''}${!v.teams[0].herald&&!v.teams[1].herald?'–':''}</div>`;
+  // action panel
+  const canAct=fr.isCurrent && snap.human!=null && Object.keys(snap.legal).length>0;
+  $('actCard').style.display=canAct?'':'none';
+  if(canAct){
+    $('actTable').innerHTML=Object.entries(snap.legal).map(([uid,opts])=>{const u=cur.units[uid];
+      return `<tr><td class="${u.team?'r':'b'}">${u.name}<div class="sub">${snap.fields[u.field]} · ${Math.round(u.hp/3*100)} % HP</div></td><td><select data-uid="${uid}">${opts.map(o=>`<option value="${o.idx}">${o.label}</option>`).join('')}</select></td></tr>`;}).join('');
+    $('actHint').textContent=cur.phase===0?'Phase 1: Ziel + Haltung (safe / vorsichtig / offensiv / all-in), optional Ward/Sweep':'Phase 2: Farmen / Pushen / Turm / Recall';
+  }
+  $('takeoverBox').style.display=fr.isCurrent&&!cur.terminal&&snap.human!=null?'none':'';
+}
+
+// "Neues Match": stops live mode/playback, shows a loading state, and draws a fresh seed if the seed field still
+// holds the last match's seed (the same seed + draft replays the identical game, which looked like "nothing happens")
+let lastSeed=null;
+$('start').onclick=async()=>{
+  if(live){ live=false; clearTimeout(liveWait); $('live').textContent='KI live'; $('live').classList.remove('primary'); $('liveInfo').style.display='none'; }
+  stopPlay();
+  if(+$('seed').value===lastSeed) $('seed').value=Math.floor(Math.random()*1e6);
+  const btn=$('start'); btn.disabled=true; btn.textContent='lädt …';
+  try{ await load('/api/new',{blue:$('aBlue').value,red:$('aRed').value,seed:+$('seed').value,human:$('human').value,draft:$('draft').checked});
+       lastSeed=+$('seed').value; }
+  finally{ btn.disabled=false; btn.textContent='Neues Match'; }
+};
+$('submit').onclick=()=>{const choice={};document.querySelectorAll('#actTable select').forEach(s=>choice[s.dataset.uid]=+s.value);load('/api/act',{choice});};
+$('prev').onclick=()=>{idx--;render();};
+$('next').onclick=()=>{idx++;render();};
+$('slider').oninput=e=>{idx=+e.target.value;render();};
+$('view').onchange=async()=>{const keep=idx;await load('/api/state');idx=keep;render();};
+function stopPlay(){ if(timer){clearInterval(timer);timer=null;} $('play').textContent='Abspielen'; }
+function startPlay(onEnd){ stopPlay(); $('play').textContent='Stop';
+  timer=setInterval(()=>{ if(idx>=frames().length-1){stopPlay(); if(onEnd) onEnd(); return;} idx++;render();},+$('speed').value); }
+$('play').onclick=()=>{ if(timer){stopPlay();return;} startPlay(); };
+$('speed').onchange=()=>{ if(timer){ startPlay(live?liveNext:null); } };
+// live mode: endless matches of the newest KI against the chosen opponent (heuristic, random snapshot, itself), the side alternates
+let live=false, liveGame=0, liveWait=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function liveNext(){
+  if(!live) return;
+  liveWait=setTimeout(liveStart, 3000);
+}
+async function liveStart(){
+  if(!live) return;
+  liveGame++;
+  const kiBlue=liveGame%2===1;
+  let info={};
+  try{ info=await (await fetch('/api/run/latest')).json(); }catch(e){}
+  const seed=Math.floor(Math.random()*1e6);
+  $('seed').value=seed; $('human').value='none'; $('view').value='none';
+  const opp=$('liveOpp').value;
+  try{ await load('/api/new',{blue:kiBlue?'ki_latest':opp,red:kiBlue?opp:'ki_latest',seed,human:'none',draft:$('draft').checked}); lastSeed=seed; }
+  catch(e){ live=false; $('live').textContent='KI live'; return; }
+  const oppName=opp==='heuristic'?'Heuristik':opp==='heuristic_group'?'Heuristik v2':opp==='ki_latest'?'sich selbst':'Snapshot '+String(snap.agents[kiBlue?'Rot':'Blau']).replace(/^.*snap_0*/,'#');
+  const prog=info.minutes!=null?` · Trainingsstand ${info.minutes.toFixed(1)} min, ${info.games} Spiele, Siegrate im Training ${(info.win*100).toFixed(0)} %`:'';
+  const w=snap.current.winner, res=w==null?'Zeitlimit':opp==='ki_latest'?(w===0?'Blau gewinnt':'Rot gewinnt'):((w===0)===kiBlue?'KI gewinnt':oppName+' gewinnt');
+  $('liveInfo').style.display='';
+  $('liveInfo').innerHTML=`<b>Live #${liveGame}</b>: KI <b>${info.name||'?'}</b> als <b class="${kiBlue?'b':'r'}">${kiBlue?'Blau':'Rot'}</b> gegen ${esc(oppName)}${prog} · <span title="Ergebnis vorab">Ausgang: <details style="display:inline"><summary style="display:inline;cursor:pointer">aufdecken</summary> ${res}</details></span>`;
+  idx=0; render();
+  startPlay(liveNext);
+}
+$('live').onclick=()=>{
+  live=!live; $('live').textContent=live?'Live stoppen':'KI live'; $('live').classList.toggle('primary',live);
+  if(live){ liveStart(); } else { clearTimeout(liveWait); stopPlay(); }
+};
+const takeover=h=>load('/api/takeover',{frame:Math.min(idx,snap.history.length),human:h});
+$('toBlue').onclick=()=>{$('human').value='0';takeover('0');};
+$('toRed').onclick=()=>{$('human').value='1';takeover('1');};
+$('toNone').onclick=()=>{$('human').value='none';takeover('none');};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){idx--;render();}if(e.key==='ArrowRight'){idx++;render();}});
+// trained KIs offered by the server (runs/<name>/model.pt)
+fetch('/api/agents').then(r=>r.json()).then(names=>{
+  for(const n of names.filter(n=>n.startsWith('ki_'))) for(const id of ['aBlue','aRed']){
+    const o=document.createElement('option'); o.value=n; o.textContent='KI: '+n.slice(3); $(id).appendChild(o);}
+}).catch(()=>{});
+$('start').click();
+</script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laning v7</title>
+<meta name="claude:search" content="Bebilderte Erklärung des Haltungsmodells in der Lane eines rundenbasierten League-of-Legends-Macro-Simulators. Rechner mit Haltung, Engage, Disengage und Flash beider Seiten zeigt Fight-Chance, Fluchtchance und Last-Hit-Anteil, dazu Lane-Skizzen zu Ratespiel, Trapping, Flash, Poke und Minion- und Turmschaden. Ähnlich einem Spielregel-Explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121418);--ink:light-dark(#15181d,#e7e9ee);--mute:light-dark(#5b6270,#9aa1ae);
+--line:light-dark(#dfe2e7,#2b3039);--panel:light-dark(#f3f5f7,#1a1d23);
+--blue:light-dark(#2563d9,#5c8ff2);--red:light-dark(#cf352c,#f0665d);--acc:light-dark(#0c8587,#3cc2c4);
+--gold:#c9a227;--s0:#8aa39a;--s1:#a9b86a;--s2:#e0a030;--s3:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}h3{font-size:21px;margin-top:.6em}
+p{max-width:68ch;margin:.4em 0 .9em}
+ul{padding-left:1.2em;max-width:70ch}li{margin:.25em 0}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto;display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.scroll a{color:var(--ink);text-decoration:none;flex:none}.scroll a:hover{color:var(--acc)}
+.lead{font-size:19px;max-width:72ch}
+.mute{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:18px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;max-width:100%;height:auto}
+figure{margin:0}figcaption{color:var(--mute);font-size:14px;margin-top:6px;max-width:70ch}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.side{border-top:4px solid var(--blue);padding-top:8px;display:grid;gap:10px}.side.r{border-color:var(--red)}
+.side h3{margin:0;font-size:19px}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+label output{font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{width:100%;height:28px;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{color:#10201a;border-color:transparent}
+.seg button[data-s="0"][aria-pressed=true]{background:var(--s0)}.seg button[data-s="1"][aria-pressed=true]{background:var(--s1)}
+.seg button[data-s="2"][aria-pressed=true]{background:var(--s2)}.seg button[data-s="3"][aria-pressed=true]{background:var(--s3);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;justify-content:flex-start;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:14px}
+.res{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14.5px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.verdict{font-size:16px;font-weight:600;background:var(--bg);border-radius:10px;padding:10px 12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(14px,2.5vw,28px)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.chip{display:inline-block;font:700 16px "Barlow Semi Condensed",sans-serif;padding:3px 12px;border-radius:99px;color:#10201a}
+.c0{background:var(--s0)}.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3);color:#fff}
+.meter{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.meter .bar{height:10px}
+.grid4{display:grid;grid-template-columns:5.5em repeat(4,minmax(0,1fr));gap:4px;font-variant-numeric:tabular-nums}
+.g{border-radius:8px;padding:8px 6px;font-size:13.5px;line-height:1.3;background:color-mix(in srgb,var(--gold) calc(var(--p)*1%),var(--bg))}
+.g b{display:block;font-size:17px}
+.g.hot{color:#1b1503}
+.gh{font-size:13.5px;font-weight:600;color:var(--mute);padding:8px 4px;align-self:end}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(18px,3vw,40px);align-items:start}
+.stk{display:flex;height:32px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}
+.stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.bar i,#lane .mv{transition:all .25s}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Die Lane in v7: Haltung ist das Ratespiel</h1>
+<p class="lead">Jeder Champion wählt mit seiner Bewegung verdeckt eine Haltung. Daraus folgt, ob ein Fight ausbricht, wer engaged, wer noch weglaufen kann und wie viele Last-Hits man bekommt. Es gibt keine Trade-, Zone- oder Flash-Befehle mehr.</p>
+<div class="hero">
+<figure>
+<svg id="lane" viewBox="0 0 640 360" role="img" aria-label="Lane-Skizze: zwei Champions mit ihren Haltungen in der Lane-Mitte, Minions, Türme an beiden Enden">
+<defs>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#244a37"/><stop offset="1" stop-color="#1a3829"/></linearGradient>
+<marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#f2d14b"/></marker>
+</defs>
+<rect width="640" height="360" rx="14" fill="url(#gr)"/>
+<path d="M0 150 Q320 120 640 150 L640 230 Q320 200 0 230Z" fill="#8d8064" opacity=".55"/>
+<g><rect x="22" y="140" width="34" height="62" rx="5" fill="#3a6fb8"/><rect x="16" y="132" width="46" height="12" rx="3" fill="#9cc0f5"/><text x="39" y="225" font-size="13" fill="#e8efe9" text-anchor="middle">Turm Blau</text></g>
+<g><rect x="584" y="140" width="34" height="62" rx="5" fill="#b8463a"/><rect x="578" y="132" width="46" height="12" rx="3" fill="#f5a49c"/><text x="601" y="225" font-size="13" fill="#e8efe9" text-anchor="middle">Turm Rot</text></g>
+<g fill="#6ea8ff"><rect x="262" y="160" width="12" height="12" rx="2"/><rect x="262" y="182" width="12" height="12" rx="2"/><rect x="246" y="171" width="12" height="12" rx="2"/><rect x="246" y="150" width="12" height="12" rx="2"/></g>
+<g fill="#f5a49c"><rect x="366" y="160" width="12" height="12" rx="2"/><rect x="366" y="182" width="12" height="12" rx="2"/><rect x="382" y="171" width="12" height="12" rx="2"/><rect x="382" y="150" width="12" height="12" rx="2"/></g>
+<g id="bch" class="mv"><circle cx="0" cy="0" r="28" fill="#2563d9" stroke="#fff" stroke-width="3"/><text y="6" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">Du</text><circle id="bfl" cx="22" cy="-22" r="7" fill="#f2d14b" stroke="#1a3829" stroke-width="2"/></g>
+<g id="rch" class="mv"><circle cx="0" cy="0" r="28" fill="#cf352c" stroke="#fff" stroke-width="3"/><text y="6" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Gegner</text><circle id="rfl" cx="22" cy="-22" r="7" fill="#f2d14b" stroke="#1a3829" stroke-width="2"/></g>
+<g id="bchip"><rect x="-48" y="0" width="96" height="26" rx="13"/><text y="18" font-size="15" font-weight="700" text-anchor="middle"></text></g>
+<g id="rchip"><rect x="-48" y="0" width="96" height="26" rx="13"/><text y="18" font-size="15" font-weight="700" text-anchor="middle"></text></g>
+<path id="arrow" d="" stroke="#f2d14b" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<text id="lt1" x="320" y="42" font-size="22" font-weight="700" fill="#fff" text-anchor="middle"></text>
+<text id="lt2" x="320" y="68" font-size="15" fill="#d6e2da" text-anchor="middle"></text>
+<text id="lt3" x="320" y="330" font-size="15" fill="#d6e2da" text-anchor="middle"></text>
+</svg>
+<figcaption>Die Skizze folgt dem Rechner. Gelber Punkt = Flash bereit, gelber Pfeil = Aggressor.</figcaption>
+</figure>
+
+<div class="calc" id="calc">
+<div class="duo">
+<div class="side"><h3>Du (Blau)</h3>
+<div class="seg" id="bs" role="group" aria-label="Deine Haltung"></div>
+<label for="beng">ENG <output id="bengo"></output></label><input type="range" id="beng" min="1" max="5" step="1" value="2">
+<label for="bdis">DIS <output id="bdiso"></output></label><input type="range" id="bdis" min="1" max="5" step="1" value="2">
+<label class="chk"><input type="checkbox" id="bfla" checked> Flash bereit</label>
+</div>
+<div class="side r"><h3>Gegner (Rot)</h3>
+<div class="seg" id="rs" role="group" aria-label="Haltung des Gegners"></div>
+<label for="reng">ENG <output id="rengo"></output></label><input type="range" id="reng" min="1" max="5" step="1" value="4">
+<label for="rdis">DIS <output id="rdiso"></output></label><input type="range" id="rdis" min="1" max="5" step="1" value="3">
+<label class="chk"><input type="checkbox" id="rfla" checked> Flash bereit</label>
+</div>
+</div>
+<div>
+<label class="chk"><input type="checkbox" id="seen" checked> Verteidiger hat den Aggressor kommen sehen</label>
+<label class="chk"><input type="checkbox" id="fwd"> Verteidiger ist „vorne“ (letzter Tick offensiv oder gepusht)</label>
+<label class="chk"><input type="checkbox" id="twr"> Kontakt im Turmfeld des Verteidigers</label>
+</div>
+<div class="res" id="res"></div>
+<div class="verdict" id="verdict"></div>
+<p class="mute" style="margin:0">Gleiche Formeln wie <code>rules.fight_chance</code>, <code>rules.escape_prob</code> und <code>Game._escape_roll</code> (Config v7). Offenes Gelände, kein Red-Buff, kein Hinterhalt.</p>
+</div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Abschnitte"><a href="#haltungen">Haltungen</a><a href="#ratespiel">Ratespiel</a><a href="#asym">Aggressor</a><a href="#flash">Flash</a><a href="#trap">Trapping</a><a href="#poke">Poke</a></nav>
+
+<section class="band alt" id="haltungen"><div class="wrap">
+<h2>Was jede Haltung tut</h2>
+<p>Die Haltung bestimmt vier Dinge gleichzeitig. Je aggressiver, desto mehr Farm, aber desto weniger Ausweg.</p>
+<div class="cols" id="stc"></div>
+<p class="mute">Fight-Neigung: Chance auf einen Fight gegen einen offensiven Gegner gleichen Engage-Werts. Stufe = Haltung + 0.25 × (ENG − 3), es zählt die höchste Stufe im Feld pro Seite.</p>
+</div></section>
+
+<section class="band" id="ratespiel"><div class="wrap">
+<h2>Das Ratespiel: niemand weiß, was der andere wählt</h2>
+<div class="two">
+<div>
+<p>Jede Zelle ist eine Lane-Situation zwischen zwei gleichen Champions (ENG 3, DIS 3, beide sehen sich, nicht vorne, kein Flash). Oben die Fight-Chance, darunter wie oft der Verteidiger tatsächlich gefangen wird und wer wie viel farmt.</p>
+<ul>
+<li><b>Immer safe ist ausnutzbar.</b> Gegen safe darf der Gegner gratis offensiv spielen: Er farmt 100 %, pusht und pokt, du bekommst 60 %, gefangen wirst du kaum.</li>
+<li><b>Immer offensiv ist ausnutzbar.</b> Gegen offensiv lohnt sich all-in: 80 % Fight, du kannst nicht vorher weg, und der Gegner ist Aggressor mit Runde-1-Burst.</li>
+<li><b>Vorsichtig ist die Mitte:</b> 85 % Farm, du darfst noch fliehen. Gegen all-in aber 55 % Fight.</li>
+<li>Darum mischt eine gute Policy. Welche Mischung, hängt an Champions, HP, Level, Wellen und Sicht. Genau das soll die KI lernen.</li>
+</ul>
+</div>
+<div style="overflow-x:auto"><div class="grid4" id="g4" role="table" aria-label="Lane-Situationen nach Haltung beider Seiten"></div></div>
+</div>
+</div></section>
+
+<section class="band alt" id="asym"><div class="wrap">
+<h2>Aggressor und Verteidiger sind nicht gleich</h2>
+<p>Ist eine Seite um mindestens 0.5 Stufen aggressiver, ist sie Aggressor. Sonst gibt es nur dann einen Fight, wenn eine Seite mindestens offensiv (Stufe 2) ist; dann sind beide engaged, und keiner kann vor dem Fight weglaufen. Spielen beide safe oder vorsichtig, entsteht nie ein Fight, nur Poke.</p>
+<div class="two">
+<svg viewBox="0 0 560 280" role="img" aria-label="Aggressor läuft in die gegnerischen Minions und unter den Turm">
+<rect width="560" height="280" rx="14" fill="#1a3829"/>
+<path d="M0 110 L560 110 L560 190 L0 190Z" fill="#8d8064" opacity=".5"/>
+<rect x="500" y="100" width="34" height="62" rx="5" fill="#b8463a"/><rect x="494" y="92" width="46" height="12" rx="3" fill="#f5a49c"/>
+<g fill="#f5a49c"><rect x="400" y="125" width="12" height="12" rx="2"/><rect x="400" y="150" width="12" height="12" rx="2"/><rect x="418" y="137" width="12" height="12" rx="2"/><rect x="418" y="114" width="12" height="12" rx="2"/></g>
+<circle cx="150" cy="150" r="24" fill="#2563d9" stroke="#fff" stroke-width="3"/><text x="150" y="156" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Aggr.</text>
+<circle cx="330" cy="150" r="24" fill="#cf352c" stroke="#fff" stroke-width="3"/><text x="330" y="156" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Vert.</text>
+<path d="M178 150 L298 150" stroke="#f2d14b" stroke-width="4" marker-end="url(#ah)"/>
+<g stroke="#f5a49c" stroke-width="2" stroke-dasharray="5 4"><path d="M398 131 L176 140"/><path d="M398 156 L176 158"/></g>
+<path d="M494 110 Q330 40 172 134" stroke="#ffb3a8" stroke-width="2.5" fill="none" stroke-dasharray="7 5"/>
+<text x="280" y="34" font-size="14" fill="#ffd0c8" text-anchor="middle">Turm schießt den Aggressor, wenn er taucht</text>
+<text x="280" y="218" font-size="14" fill="#f5a49c" text-anchor="middle">Gegner-Minions schießen den Aggressor (Early Game)</text>
+<text x="280" y="250" font-size="14" fill="#e8efe9" text-anchor="middle">Verteidiger auf safe/vorsichtig: Flucht-Wurf vor dem Fight</text>
+</svg>
+<div class="cols" style="grid-template-columns:minmax(0,1fr)">
+<div class="card"><h3 style="margin-top:0">Aggressor</h3><ul>
+<li>Runde-1-Burst (×1.55), aus dem Fog noch mehr.</li>
+<li>Die gegnerischen Minions im Feld machen ihm Zusatzschaden: 0.2 HP pro Runde je volle Welle (höchstens 2 Wellen), fällt bis 20:00 auf 0. Level-1-Dives in eine volle Welle tun weh.</li>
+<li>Steht er im gegnerischen Turmfeld (Dive), schießt der Turm im Fight mit.</li>
+<li>Verliert er den Fight, flieht er schlechter (−0.8).</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">Verteidiger</h3><ul>
+<li>Auf safe/vorsichtig: Flucht-Wurf vor dem Fight. Gelingt er, bleibt er im Feld und farmt weiter, verliert aber ~10 % HP (je nach Powerverhältnis, auf Level 1 weniger).</li>
+<li>Auf offensiv/all-in: nimmt den Fight an.</li>
+<li>Unter dem eigenen Turm: +1.2 auf die Flucht. Engaged er selbst unter seinem Turm, schießt der Turm nicht, ist aber ein Sicherheitsnetz (+2.0 auf die Flucht im Fight).</li>
+</ul></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="flash"><div class="wrap">
+<h2>Flash zündet nur, wenn er etwas ändert</h2>
+<div class="two">
+<div>
+<p>Flash ist kein Befehl. Das Spiel würfelt die Flucht einmal und schaut, ob ein Flash das Ergebnis dreht. Aggressor-Flash −2.0, Verteidiger-Flash +2.0, Cooldown 300 s.</p>
+<ul>
+<li>Nur einer hat Flash: Er setzt ihn genau dann ein, wenn er damit den Ausgang dreht.</li>
+<li>Beide haben Flash und einer würde drehen: beide flashen, das Ergebnis ist wie ohne Flash. Beide Flashes sind weg, wie im echten Flash-Trade.</li>
+<li>Ohne Flash bist du im nächsten Fight deutlich leichter zu fangen. Die Beobachtung zeigt, wer Flash hat, sobald man ihn gesehen hat.</li>
+</ul>
+</div>
+<div class="card" id="fbands"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="trap"><div class="wrap">
+<h2>Trapping: die Haltung zählt erst, wenn man weiß, wer da ist</h2>
+<div class="cols">
+<div class="card">
+<svg viewBox="0 0 300 150" role="img" aria-label="Lauern im Busch">
+<rect width="300" height="150" rx="10" fill="#1a3829"/><ellipse cx="200" cy="75" rx="70" ry="38" fill="#2f5a2c"/>
+<circle cx="205" cy="75" r="18" fill="#cf352c" stroke="#fff" stroke-width="2" opacity=".85"/>
+<circle cx="50" cy="75" r="18" fill="#2563d9" stroke="#fff" stroke-width="2"/>
+<path d="M72 75 L150 75" stroke="#6ea8ff" stroke-width="3" marker-end="url(#ah)"/>
+<text x="200" y="135" font-size="13" fill="#7be08a" text-anchor="middle">lauert unsichtbar</text>
+</svg>
+<h3>Lauern</h3><p>Wer im Tick davor unsichtbar im Feld gelauert hat, macht einen Hinterhalt, egal welche Haltung der Hineinlaufende hat: Fight sicher, Lauernde sind Aggressor (+15 % Schaden, Überraschungs-Burst), Flucht −1.5. Ein Ward im Feld hebt das auf.</p>
+</div>
+<div class="card">
+<svg viewBox="0 0 300 150" role="img" aria-label="Collapse aus dem Nachbarfeld">
+<rect width="300" height="150" rx="10" fill="#1a3829"/><rect x="0" y="55" width="190" height="40" fill="#8d8064" opacity=".5"/>
+<circle cx="60" cy="75" r="18" fill="#cf352c" stroke="#fff" stroke-width="2"/><circle cx="140" cy="75" r="18" fill="#2563d9" stroke="#fff" stroke-width="2"/>
+<circle cx="250" cy="40" r="18" fill="#2563d9" stroke="#fff" stroke-width="2" opacity=".75"/>
+<path d="M235 52 Q200 70 162 74" stroke="#6ea8ff" stroke-width="3" fill="none" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="250" y="80" font-size="13" fill="#d6e2da" text-anchor="middle">wartet daneben</text>
+</svg>
+<h3>Köder und Collapse</h3><p>Der Laner spielt offensiv, der Jungler wartet im Nachbarfeld (Collapse bereit). Engaged der Gegner all-in, joint der Jungler ab Runde 2. Wer nur die Lane sieht, rechnet mit einem 1v1.</p>
+</div>
+<div class="card">
+<svg viewBox="0 0 300 150" role="img" aria-label="Offensiv in einen all-in-Gegner">
+<rect width="300" height="150" rx="10" fill="#1a3829"/><rect x="0" y="55" width="300" height="40" fill="#8d8064" opacity=".5"/>
+<circle cx="90" cy="75" r="18" fill="#2563d9" stroke="#fff" stroke-width="2"/><circle cx="210" cy="75" r="18" fill="#cf352c" stroke="#fff" stroke-width="2"/>
+<rect x="55" y="104" width="70" height="20" rx="10" fill="#e0a030"/><text x="90" y="118" font-size="12" font-weight="700" fill="#1b1503" text-anchor="middle">offensiv</text>
+<rect x="180" y="104" width="60" height="20" rx="10" fill="#c0392b"/><text x="210" y="118" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">all-in</text>
+<path d="M190 75 L114 75" stroke="#f2d14b" stroke-width="3" marker-end="url(#ah)"/>
+</svg>
+<h3>Zu gierig erwischt</h3><p>Offensiv gegen all-in: 80 % Fight, Gegner ist Aggressor, und offensiv darf nicht vorher weg. Wer offensiv farmt, muss den Gegner-Jungler und die eigenen HP im Blick haben.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="poke"><div class="wrap">
+<h2>Kein Fight heißt nicht kein Schaden: Poke</h2>
+<div class="two">
+<div>
+<p>Bricht kein Fight aus, chippt jeder Champion mit POKE über 1 einen zufälligen Gegner im Feld. Im Schnitt pro Tick (bei 3 HP Maximum):</p>
+<div id="pokebars"></div>
+<p class="mute">Gleichverteilt zwischen 0 und dem Doppelten. Poke bringt niemanden unter 8 % HP. Wer gepokt wurde, hat beim nächsten Fight weniger HP und flieht mit schlechterem Powerverhältnis.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Was es nicht mehr gibt</h3>
+<ul>
+<li>Trades als eigener Befehl, Zoning und Gold-Teilen nach Duel: Lane-Druck entsteht aus Last-Hit-Anteil, Poke und Fight-Drohung.</li>
+<li>Flash als Befehl, Druck-Stufen, die verdeckte Team-Haltung Frontline/Dive.</li>
+<li>Die Werte Burst und Sustain aus dem alten Entwurf.</li>
+</ul>
+<p>Das ganze Regelwerk: <a href="https://claude.ai/artifact/APQtbLutfeMrjCCTW1FoR1">Macro game rules v7</a>.</p>
+</div>
+</div>
+</div></section>
+
+<footer>Laning v7, Stand 17.12.2026. Alle Zahlen aus <code>configs/default.yaml</code> (stance, escape, flash).</footer>
+
+<script>
+{
+// config v7 (configs/default.yaml)
+const FP=[[0,0,.1,.35],[0,0,.2,.55],[.1,.2,.45,.8],[.35,.55,.8,1]]; // stance.fight_prob
+const ENG_SHIFT=.25,GAP=.5,ESC_BONUS=[1,.3],LASTHIT=[.6,.85,1,1],PUSH_MIN=2;
+const E={base:-.5,per:.4,tower:1.2,back:1,seen:.8},PER=15/30,FL=2; // escape, per_seconds, flash bonuses
+const NAMES=['safe','vorsichtig','offensiv','all-in'],COL=['#8aa39a','#a9b86a','#e0a030','#c0392b'],TXT=['#10201a','#10201a','#1b1503','#fff'];
+const sig=z=>1/(1+Math.exp(-z));
+const fc=(a,b)=>{const n=3,x=Math.min(Math.max(a,0),n),y=Math.min(Math.max(b,0),n),i=Math.min(Math.floor(x),n-1),j=Math.min(Math.floor(y),n-1),fx=x-i,fy=y-j;
+ return (1-fx)*(1-fy)*FP[i][j]+fx*(1-fy)*FP[i+1][j]+(1-fx)*fy*FP[i][j+1]+fx*fy*FP[i+1][j+1];};
+const lvl=(s,eng)=>s+ENG_SHIFT*(eng-3);
+const esc=(st,dis,eng,o,x)=>sig(ESC_BONUS[st]+x+E.base+E.per*(dis-eng)+(o.twr?E.tower:0)+(o.fwd?0:E.back)+(o.seen?E.seen:0))**PER;
+// one contact between two single units: returns everything the engine decides
+const solve=(b,r,o)=>{
+ const lb=lvl(b.s,b.eng),lr=lvl(r.s,r.eng),gap=lb-lr;
+ const att=gap>=GAP?'b':-gap>=GAP?'r':null;
+ const p=(!att&&Math.max(lb,lr)<2)?0:fc(lb,lr);   // stance.mutual_min: nobody presses -> no fight
+ const out={lb,lr,p,att,esc:0,pA:0,p0:0,pD:0,flash:''};
+ if(att){const A=att==='b'?b:r,D=att==='b'?r:b;
+  if(D.s<=1){const f=x=>esc(D.s,D.dis,A.eng,o,x);out.pA=f(-FL);out.p0=f(0);out.pD=f(FL);
+   out.esc=A.fl&&D.fl?out.p0:A.fl?out.pA:D.fl?out.pD:out.p0;
+   out.flash=A.fl&&D.fl?'both':A.fl?'att':D.fl?'def':'none';}}
+ return out;};
+const pct=x=>Math.round(x*100)+' %';
+const $=id=>document.getElementById(id);
+const st={b:2,r:0};
+const seg=(id,k)=>{$(id).innerHTML=NAMES.map((n,i)=>`<button type="button" data-s="${i}" aria-pressed="${st[k]===i}">${n}</button>`).join('');
+ $(id).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;st[k]=+t.dataset.s;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===t));draw();});};
+seg('bs','b');seg('rs','r');
+const chip=(id,s,x,y)=>{const g=$(id);g.setAttribute('transform',`translate(${x} ${y})`);g.querySelector('rect').setAttribute('fill',COL[s]);const t=g.querySelector('text');t.setAttribute('fill',TXT[s]);t.textContent=NAMES[s];};
+const row=(l,v,c)=>`<div class="row"><b>${l}</b><div class="bar"><i style="width:${v*100}%;background:${c}"></i></div><span class="num">${pct(v)}</span></div>`;
+const draw=()=>{
+ const b={s:st.b,eng:+$('beng').value,dis:+$('bdis').value,fl:$('bfla').checked},r={s:st.r,eng:+$('reng').value,dis:+$('rdis').value,fl:$('rfla').checked};
+ const o={seen:$('seen').checked,fwd:$('fwd').checked,twr:$('twr').checked};
+ ['beng','bdis','reng','rdis'].forEach(k=>$(k+'o').textContent=$(k).value);
+ const x=solve(b,r,o);
+ const bx=x.att==='b'?250:x.att==='r'?190:220,rx=x.att==='r'?390:x.att==='b'?450:420;
+ $('bch').setAttribute('transform',`translate(${bx} 176)`);$('rch').setAttribute('transform',`translate(${rx} 176)`);
+ $('bfl').style.display=b.fl?'':'none';$('rfl').style.display=r.fl?'':'none';
+ chip('bchip',b.s,bx,214);chip('rchip',r.s,rx,214);
+ $('arrow').setAttribute('d',x.att==='b'?`M${bx+32} 176 L${rx-36} 176`:x.att==='r'?`M${rx-32} 176 L${bx+36} 176`:'');
+ $('lt1').textContent=`Fight-Chance ${pct(x.p)}`;
+ $('lt2').textContent=`Stufe Blau ${x.lb.toFixed(2)} · Rot ${x.lr.toFixed(2)} · `+(x.att?`Aggressor: ${x.att==='b'?'Blau':'Rot'}`:'kein Aggressor, beide engaged');
+ $('lt3').textContent=`Last-Hits Blau ${pct(LASTHIT[b.s])}${b.s>=PUSH_MIN?' + Push':''} · Rot ${pct(LASTHIT[r.s])}${r.s>=PUSH_MIN?' + Push':''}`;
+ const D=x.att==='b'?r:x.att==='r'?b:null,dn=x.att==='b'?'Gegner':'Du';
+ let h=row('Fight bricht aus',x.p,'var(--gold)');
+ if(D&&D.s<=1){h+=row(`Flucht (${dn})`,x.esc,'#3c8d40')+row('Gefangen pro Tick',x.p*(1-x.esc),'var(--red)');}
+ h+=row('Last-Hits Du',LASTHIT[b.s],'var(--blue)')+row('Last-Hits Gegner',LASTHIT[r.s],'var(--red)');
+ $('res').innerHTML=h;
+ let v;
+ if(!x.att)v=x.p>0?`Keine Seite ist 0.5 Stufen aggressiver: Bricht der Fight aus, kämpfen beide ohne Flucht-Wurf.`:'Kein Fight möglich, nur Poke.';
+ else if(D.s>1)v=`${dn} ${dn==='Du'?'bist':'ist'} Verteidiger auf ${NAMES[D.s]} und ${dn==='Du'?'nimmst':'nimmt'} den Fight an.`;
+ else{const fl={both:`Beide haben Flash: In ${pct(x.pD-x.pA)} der Fights flashen beide und heben sich auf.`,att:`Nur der Aggressor hat Flash: Er flasht in ${pct(x.p0-x.pA)} der Fights hinterher.`,def:`Nur der Verteidiger hat Flash: Er flasht in ${pct(x.pD-x.p0)} der Fights weg.`,none:'Keiner hat Flash.'}[x.flash];
+  v=`Flucht ohne Flash ${pct(x.p0)}, gegen Aggressor-Flash ${pct(x.pA)}, mit eigenem Flash ${pct(x.pD)}. ${fl}`;}
+ $('verdict').textContent=v;};
+['beng','bdis','reng','rdis','bfla','rfla','seen','fwd','twr'].forEach(k=>$(k).addEventListener('input',draw));
+draw();
+
+// stance cards
+const lean=s=>fc(s,2);
+$('stc').innerHTML=NAMES.map((n,s)=>`<div class="card"><span class="chip c${s}">${n}</span>
+<div class="meter"><span>Fight-Neigung</span><div class="bar"><i style="width:${lean(s)*100}%;background:var(--gold)"></i></div></div>
+<div class="meter"><span>Last-Hits</span><div class="bar"><i style="width:${LASTHIT[s]*100}%;background:var(--acc)"></i></div></div>
+<p style="margin:.6em 0 0;font-size:15px">${[
+ 'Fight gegen offensiv 10 %. Vor dem Fight Flucht mit +1.0. Kein Pushen. Kostet 40 % der Last-Hits.',
+ 'Fight gegen offensiv 20 %. Flucht mit +0.3. Kein Pushen. 85 % der Last-Hits.',
+ 'Fight gegen offensiv 45 %. Keine Flucht vor dem Fight. Pushen erlaubt, alle Last-Hits. Gilt im nächsten Tick als vorne.',
+ 'Fight gegen offensiv 80 %, gegen all-in sicher. Keine Flucht vor dem Fight. Pushen erlaubt, alle Last-Hits.'][s]}</p></div>`).join('');
+
+// guessing-game grid (equal champions)
+const eq={eng:3,dis:3,fl:false},o0={seen:true,fwd:false,twr:false};
+let g='<div class="gh"></div>'+NAMES.map(n=>`<div class="gh">Rot ${n}</div>`).join('');
+for(let i=0;i<4;i++){g+=`<div class="gh">Blau ${NAMES[i]}</div>`;
+ for(let j=0;j<4;j++){const x=solve({...eq,s:i},{...eq,s:j},o0);const D=x.att==='b'?j:x.att==='r'?i:null;
+  const caught=D!==null&&D<=1?x.p*(1-x.esc):x.p;
+  const who=x.att?`${x.att==='b'?'Blau':'Rot'} engaged`:x.p>0?'beide engaged':'nie Fight';
+  g+=`<div class="g${x.p>=.5?' hot':''}" style="--p:${Math.round(x.p*100)}" title="Fight ${pct(x.p)}, ${who}"><b>${pct(x.p)}</b>${who}<br>gefangen ${pct(caught)}<br>Farm ${Math.round(LASTHIT[i]*100)} / ${Math.round(LASTHIT[j]*100)}</div>`;}}
+$('g4').innerHTML=g;
+
+// flash bands: Kai'Sa vorsichtig (DIS 4) vs Nautilus (ENG 5), seen, not forward
+{const f=x=>esc(1,4,5,{seen:true,fwd:false,twr:false},x),a=f(-FL),z=f(0),d=f(FL);
+ const seg=(w,c,t,tc)=>`<i style="width:${w*100}%;background:${c};color:${tc||'#fff'}">${w>.07?t:''}</i>`;
+ $('fbands').innerHTML=`<h3 style="margin-top:0">Beispiel: Kai'Sa vorsichtig, Nautilus engaged</h3><p class="mute" style="margin:0">Ein Wurf r von 0 bis 1, links entkommt sie.</p>
+ <div class="stk">${seg(a,'#3c8d40','entkommt')}${seg(z-a,'#c9a227','Band A','#1b1503')}${seg(d-z,'#d9843a','B')}${seg(1-d,'#9f2a2a','')}</div>
+ <ul style="font-size:15px;margin:6px 0 0">
+ <li><b>Grün ${pct(a)}</b>: entkommt auch gegen Flash.</li>
+ <li><b>Band A ${pct(z-a)}</b>: Nautilus flasht hinterher. Hat Kai'Sa Flash, flashen beide und sie ist weg.</li>
+ <li><b>Band B ${pct(d-z)}</b>: Kai'Sa flasht weg. Hat Nautilus Flash, flashen beide und sie bleibt drin.</li>
+ <li><b>Rot ${pct(1-d)}</b>: gefangen, auch mit Flash.</li>
+ </ul><p class="mute" style="margin:8px 0 0">Ohne Flash auf beiden Seiten oder mit Flash auf beiden: ${pct(z)}. Nur Nautilus: ${pct(a)}. Nur Kai'Sa: ${pct(d)}.</p>`;}
+
+// poke bars (stance.poke_dmg_pm 0.48 -> 0.12 per tick at poke 5, max HP 3)
+$('pokebars').innerHTML=[5,4,3,2].map(p=>{const v=.12*(p-1)/4/3;return row(`POKE ${p}`,v/.05,'var(--acc)').replace(/<span class="num">.*?<\/span>/,`<span class="num">${(v*100).toFixed(1)} %</span>`);}).join('');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro game rules v1</title>
+<meta name="claude:search" content="Regelwerk-Entwurf für ein vereinfachtes, rundenbasiertes League-of-Legends-Macro-Spiel, das mit Game-Solving-Methoden wie CFR gelöst werden soll. Zeigt den Zonen-Graph der Map, Team-Pläne, Tick-Ablauf, Waves, Objectives, Fight-Modell mit interaktivem Rechner, Vision und alle Default-Konstanten. Ähnlich einem Brettspiel-Regelheft oder einer Spezifikation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efede7,#131714);--ink:light-dark(#18201c,#e6e9e4);--mute:light-dark(#56605a,#a3aca5);
+--panel:light-dark(#ffffff,#1c221e);--line:light-dark(#d3d0c6,#333b35);
+--rift:#0f2420;--riftink:#e8efe9;--blue:#3a7bd5;--red:#d9443a;--gold:#c9a227;--goldink:light-dark(#8a6d0b,#e0bd48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:600;margin-top:1.4em}
+p,li{max-width:70ch}
+code{font-size:.92em;background:light-dark(#e4e1d8,#262d28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--rift);color:var(--riftink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:#c9d6cd}
+.draft{display:inline-block;background:var(--gold);color:#1b1503;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:14px;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:22px 0 0;padding:0;list-style:none}
+.facts b{display:block;font-family:Archivo,sans-serif;font-size:26px;color:#fff;line-height:1.1}
+.facts span{font-size:14.5px;color:#b5c4ba}
+svg.map{width:100%;height:auto;display:block}
+.map text{font:600 3.3px "Source Sans 3",sans-serif;fill:#e8efe9}
+.map .sm{font-size:2.6px;font-weight:400;fill:#b9c9be}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--bg);outline:2px solid var(--blue)}
+.scroll{overflow-x:auto}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,44px)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.formula{background:var(--rift);color:var(--riftink);padding:14px 18px;border-radius:8px;font:15px/1.7 ui-monospace,Consolas,monospace;overflow-x:auto;max-width:100%}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li b{font-family:Archivo,sans-serif}
+@media(max-width:600px){.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.b{color:var(--blue);font-weight:600}.r{color:var(--red);font-weight:600}.g{color:var(--goldink);font-weight:600}
+.dev{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0}
+.dev h3{margin-top:0}
+.calc{background:var(--bg);border-radius:10px;padding:18px;display:grid;gap:14px}
+.calc label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.calc input[type=range]{width:100%;height:32px;accent-color:var(--blue)}
+.calc select{font:16px "Source Sans 3",sans-serif;padding:8px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:3px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute)}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q b{font-family:Archivo,sans-serif}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<span class="draft">Entwurf v1, zum Absegnen</span>
+<h1>Das Macro-Spiel: komplette Regeln v1</h1>
+<p>Jede Minute wählen beide Teams gleichzeitig einen Team-Plan. Ein deterministischer Simulator bewegt die zehn Einheiten über 11 Zonen und löst Waves, Farm, Objectives und Türme auf. Zufällig ist nur der Ausgang von Fights. Gespielt wird bis zum Nexus.</p>
+<ul class="facts">
+<li><b>2 Spieler</b><span>Blue gegen Red, Nullsumme, Payoff ±1</span></li>
+<li><b>11 Zonen</b><span>3 Lanes, 4 Jungle-Quadranten, 2 Pits, 2 Bases</span></li>
+<li><b>14 Pläne</b><span>pro Team, also höchstens 196 Joint Actions pro Tick</span></li>
+<li><b>60 s Ticks</b><span>ab 1:30, plus Ticks an Spawns: ca. 30 Entscheidungen bis 30:00</span></li>
+</ul>
+</div>
+<svg class="map" viewBox="0 0 100 100" role="img" aria-label="Zonen-Graph der Map">
+<rect x="0" y="0" width="100" height="100" rx="4" fill="#17332d"/>
+<path d="M0 0 L100 100" stroke="#2a5a6a" stroke-width="11" opacity=".55"/>
+<g fill="none" stroke="#3b5a4c" stroke-width="5" stroke-linecap="round">
+<path d="M10 90 L10 10 L90 10"/><path d="M10 90 L90 90 L90 10"/><path d="M10 90 L90 10"/>
+</g>
+<g stroke="#9fb7a8" stroke-width=".55" opacity=".9">
+<line x1="10" y1="90" x2="10" y2="10"/><line x1="10" y1="90" x2="50" y2="50"/><line x1="10" y1="90" x2="90" y2="90"/>
+<line x1="10" y1="90" x2="22" y2="50"/><line x1="10" y1="90" x2="50" y2="78"/>
+<line x1="90" y1="10" x2="10" y2="10"/><line x1="90" y1="10" x2="50" y2="50"/><line x1="90" y1="10" x2="90" y2="90"/>
+<line x1="90" y1="10" x2="50" y2="22"/><line x1="90" y1="10" x2="78" y2="50"/>
+<line x1="10" y1="10" x2="22" y2="50"/><line x1="10" y1="10" x2="50" y2="22"/><line x1="10" y1="10" x2="33" y2="33"/>
+<line x1="90" y1="90" x2="50" y2="78"/><line x1="90" y1="90" x2="78" y2="50"/><line x1="90" y1="90" x2="67" y2="67"/>
+<line x1="50" y1="50" x2="22" y2="50"/><line x1="50" y1="50" x2="50" y2="78"/><line x1="50" y1="50" x2="50" y2="22"/><line x1="50" y1="50" x2="78" y2="50"/>
+<line x1="50" y1="50" x2="33" y2="33"/><line x1="50" y1="50" x2="67" y2="67"/>
+<line x1="33" y1="33" x2="22" y2="50"/><line x1="33" y1="33" x2="50" y2="22"/>
+<line x1="67" y1="67" x2="50" y2="78"/><line x1="67" y1="67" x2="78" y2="50"/>
+</g>
+<g stroke="#0f2420" stroke-width=".6">
+<rect x="4" y="84" width="12" height="12" rx="2" fill="#3a7bd5"/>
+<rect x="84" y="4" width="12" height="12" rx="2" fill="#d9443a"/>
+<circle cx="10" cy="10" r="4" fill="#cfd8d2"/><circle cx="50" cy="50" r="4" fill="#cfd8d2"/><circle cx="90" cy="90" r="4" fill="#cfd8d2"/>
+<circle cx="22" cy="50" r="3.4" fill="#3a7bd5"/><circle cx="50" cy="78" r="3.4" fill="#3a7bd5"/>
+<circle cx="50" cy="22" r="3.4" fill="#d9443a"/><circle cx="78" cy="50" r="3.4" fill="#d9443a"/>
+<path d="M33 28.5 L37.5 33 L33 37.5 L28.5 33Z" fill="#c9a227"/><path d="M67 62.5 L71.5 67 L67 71.5 L62.5 67Z" fill="#c9a227"/>
+</g>
+<text x="17.5" y="93">Blue Base</text>
+<text x="64" y="7.5">Red Base</text>
+<text x="15" y="8.5">Top</text>
+<text x="55" y="48.5">Mid</text>
+<text x="78" y="96.5">Bot</text>
+<text x="2" y="56.5">Blue Top-Jgl</text>
+<text x="38" y="85">Blue Bot-Jgl</text>
+<text x="40.5" y="16.5">Red Top-Jgl</text>
+<text x="67" y="44.5">Red Bot-Jgl</text>
+<text x="20" y="29">Baron</text>
+<text x="72" y="73">Drake</text>
+<text class="sm" x="40" y="62" transform="rotate(45 40 62)">River</text>
+</svg>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Abschnitte">
+<a href="#entscheiden">Zu entscheiden</a><a href="#ziel">Ziel</a><a href="#zeit">Zeit</a><a href="#map">Map</a><a href="#einheiten">Einheiten</a><a href="#plaene">Pläne</a><a href="#ablauf">Tick-Ablauf</a><a href="#waves">Waves &amp; Türme</a><a href="#income">Income</a><a href="#objectives">Objectives</a><a href="#fights">Fights</a><a href="#vision">Vision</a><a href="#start">Startzustand</a><a href="#konstanten">Konstanten</a>
+</nav>
+
+<main>
+
+<section class="band" id="entscheiden"><div class="wrap">
+<h2>Fünf Abweichungen vom Startdesign und fünf offene Fragen</h2>
+<p>Die Regeln unten setzen das Startdesign um. An fünf Stellen weiche ich bewusst ab, und fünf Fragen hast du noch nicht beantwortet. Wo eine Antwort fehlt, steht im Regeltext mein Vorschlag.</p>
+<div class="two">
+<div>
+<div class="dev"><h3>Lane ist eine Zone, nicht drei</h3><p>Statt outer/inner/base-Knoten pro Lane gibt es einen Lane-Knoten. Wo in der Lane gekämpft wird, ergibt sich aus der Wave-Position und den stehenden Türmen. Das spart 6 Knoten, und alle Einheiten in einer Lane stehen ohnehin an der Front.</p></div>
+<div class="dev"><h3>Keine eigenen Ticks bei Deaths und Crashes</h3><p>Im Modell passiert alles am Tick-Ende. Die nächste Entscheidung ist also schon die Reaktion auf einen Death oder Crash. Zusätzliche Ticks bringen nur bei geplanten Spawns neue Information, deshalb gibt es sie nur dort.</p></div>
+<div class="dev"><h3>Ward-Charges pro Team</h3><p>Die Pläne entscheiden über Wards, nicht die einzelnen Spieler. Ein Pool pro Team reicht deshalb und spart State.</p></div>
+</div>
+<div>
+<div class="dev"><h3>Neu: ausgegebenes und nicht ausgegebenes Gold</h3><p>Power hängt nur vom ausgegebenen Gold ab. Verdientes Gold wird erst beim Base-Besuch ausgegeben. Ohne diese Regel wäre ein Reset nur ein Heal, und das Reset-Timing ist eine der wichtigsten Macro-Entscheidungen.</p></div>
+<div class="dev"><h3>Neu: Camp-Wert pro Quadrant</h3><p>Ein Skalar 0 bis 1 pro Quadrant, der nachwächst. Das ist noch kein Camp-Timer, verhindert aber, dass ein Quadrant unbegrenzt Gold liefert. Invades nehmen dem Gegner dadurch echte Ressourcen weg.</p></div>
+</div>
+</div>
+<h3>Offene Fragen (Vorschlag ist eingesetzt)</h3>
+<div class="q"><b>Umgebung:</b> WSL2 mit Ubuntu, weil es für OpenSpiel kein fertiges Windows-Paket gibt. Betrifft die Regeln nicht.</div>
+<div class="q"><b>Pläne:</b> feste Rollen-Templates, Wards ergeben sich aus dem Plan (siehe <a href="#plaene">Pläne</a>).</div>
+<div class="q"><b>Draft:</b> genau ein festes Matchup. Die Comps unten im Abschnitt Einheiten sind nur Beispiele.</div>
+<div class="q"><b>Payoff:</b> ±1 bei Nexus-Kill. Ab 50:00 gilt ein Heuristik-Payoff (siehe <a href="#ziel">Ziel</a>).</div>
+<div class="q"><b>Erster Spot:</b> „Drake in 60 s, Bot hat Prio, Top ist down“, 3 Ticks, eingeschränkte Planliste.</div>
+</div></section>
+
+<section class="band alt" id="ziel"><div class="wrap two">
+<div>
+<h2>Zwei Spieler, ein Nexus</h2>
+<p>Blue und Red sind je ein Spieler und steuern alle fünf eigenen Einheiten mit einer gemeinsamen Aktion. Das Spiel ist ein Nullsummenspiel: Payoff Red = −Payoff Blue.</p>
+<ul>
+<li>Fällt der gegnerische Nexus, ist der Payoff <b>+1</b> für den Sieger.</li>
+<li><b>Zeitlimit 50:00</b> (Vorschlag): Dann wird mit einer groben Heuristik bewertet. Das Limit garantiert ein Spielende und erfüllt OpenSpiels <code>max_game_length</code>. Es soll selten greifen.</li>
+</ul>
+</div>
+<div>
+<h3>Payoff beim Zeitlimit</h3>
+<div class="formula">h = goldDiff / 4000<br>&nbsp;&nbsp;+ 0.4 · towersDiff<br>&nbsp;&nbsp;+ 0.6 · soulDiff + 0.5 · baronActiveDiff<br>payoff_Blue = 2 · σ(h) − 1</div>
+<p class="note">Diffs immer aus Sicht von Blue. towersDiff = von Blue zerstörte minus von Red zerstörte Türme.</p>
+<h3>Zufall</h3>
+<p>Die einzige Zufallsquelle sind <b>Fight-Ausgänge</b>: ein Chance-Knoten mit 5 Ergebnissen pro Fight. Alles andere ist deterministisch. Das hält den Baum für tabulares CFR klein, und Regeltests sind reproduzierbar.</p>
+</div>
+</div></section>
+
+<section class="band" id="zeit"><div class="wrap two">
+<div>
+<h2>Zeit läuft in Sekunden, entschieden wird in Ticks</h2>
+<ul>
+<li>Die Uhr <code>t</code> läuft in Spielsekunden. Das Spiel beginnt bei <b>1:30</b> mit gesetzten Lanes.</li>
+<li>Ein Tick dauert normalerweise <b>Δ = 60 s</b>.</li>
+<li>Liegt der nächste geplante Spawn (Drake, Grubs, Baron, Inhibitor-Respawn) bei <code>s</code> mit <code>t + 15 ≤ s &lt; t + 60</code>, endet der Tick bei <code>s</code>. Liegt <code>s</code> weniger als 15 s entfernt, gilt das Objective schon ab Tick-Beginn als gespawnt.</li>
+<li>Alle Timer laufen in Sekunden, unabhängig von der Tick-Länge: Respawn, Wards, Baron-Buff, Camps und Inhibitoren.</li>
+</ul>
+</div>
+<div>
+<h3>Reisen innerhalb eines Ticks</h3>
+<p>Jede Einheit hat einen Zielknoten und läuft den kürzesten Weg dorthin. Ihre <b>Ankunftszeit</b> <code>a</code> (Sekunden ab Tick-Beginn) setzt sich zusammen aus:</p>
+<ul>
+<li>Wartezeit bis zum Respawn (falls die Einheit tot ist)</li>
+<li>+ 8 s Recall-Kanal (falls der Plan einen Recall verlangt)</li>
+<li>+ Summe der Kantenzeiten × Mobilitätsfaktor <code>m = 1 − 0.06 · (Mob − 3)</code></li>
+</ul>
+<p><b>Präsenz</b> <code>f = max(0, (Δ − a) / Δ)</code> ist der Anteil des Ticks, den die Einheit am Ziel verbringt. Präsenz skaliert Farm, Wave-Push und Objective-Fortschritt. Ist <code>a &gt; Δ</code>, endet die Einheit auf dem letzten erreichten Knoten ihres Weges, ohne dort Präsenz zu haben.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="map"><div class="wrap two">
+<div>
+<h2>Elf Zonen, Kanten mit Laufzeiten</h2>
+<p>Die Map ist ein ungerichteter Graph. Sie ist punktsymmetrisch, deshalb steht unten nur Blues Hälfte; Reds Kanten sind gespiegelt.</p>
+<ul>
+<li><b>Bases</b> sind sicher: Dort gibt es keine Fights. Respawn, Recall und Gold-Ausgabe passieren in der Base.</li>
+<li><b>Lanes</b> (Top, Mid, Bot) sind je ein Knoten. Der Ort der Front ergibt sich aus der Wave-Position.</li>
+<li><b>Jungle:</b> vier Quadranten, je zwei pro Team.</li>
+<li><b>Pits:</b> Drake liegt am Bot-River, Baron am Top-River. Die Grubs spawnen im Baron-Pit.</li>
+</ul>
+<p>Wards sind nur in Jungle-Quadranten und Pits möglich. Lanes sieht man durch eigene Einheiten oder Türme.</p>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th>Kante</th><th>Sekunden</th></tr></thead>
+<tbody>
+<tr><td>Blue Base – Mid</td><td class="n">25</td></tr>
+<tr><td>Blue Base – Top / Bot</td><td class="n">35</td></tr>
+<tr><td>Blue Base – Blue Top-Jgl / Blue Bot-Jgl</td><td class="n">20</td></tr>
+<tr><td>Top – Blue Top-Jgl / Red Top-Jgl</td><td class="n">15</td></tr>
+<tr><td>Bot – Blue Bot-Jgl / Red Bot-Jgl</td><td class="n">15</td></tr>
+<tr><td>Top – Baron, Bot – Drake</td><td class="n">12</td></tr>
+<tr><td>Mid – jeder Quadrant, Mid – Baron / Drake</td><td class="n">12</td></tr>
+<tr><td>Baron – Top-Jgl beider Teams</td><td class="n">12</td></tr>
+<tr><td>Drake – Bot-Jgl beider Teams</td><td class="n">12</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="einheiten"><div class="wrap">
+<h2>Fünf Einheiten pro Team, Power aus Champion und ausgegebenem Gold</h2>
+<div class="two">
+<div>
+<h3>Champion (statisch, 1–5 von Hand)</h3>
+<p><code>tf_early</code>, <code>tf_mid</code>, <code>tf_late</code> (Teamfight-Power je Phase), <code>duel</code> (Sidelane/Lane-Stärke), <code>wc</code> (Waveclear), <code>mob</code> (Mobilität).</p>
+<h3>Einheit (dynamisch)</h3>
+<ul>
+<li><b>Rolle:</b> TOP, JGL, MID, ADC, SUP</li>
+<li><b>Zone</b>, <b>alive</b> bzw. <b>respawn_at</b></li>
+<li><b>spent</b>: ausgegebenes Gold, bestimmt die Power</li>
+<li><b>unspent</b>: verdientes, noch nicht ausgegebenes Gold. Wird bei Ankunft in der Base zu spent.</li>
+<li><b>hp</b> ∈ {healthy, low}. Low entsteht durch Überleben eines Fights oder durch eine verlorene Lane (Farm-Anteil &lt; 0.35). Healthy wird man in der Base.</li>
+</ul>
+<p>XP und Level stecken im Gold.</p>
+</div>
+<div>
+<h3>Power</h3>
+<div class="formula">u = R_tf(t) · (1 + spent / 3000)<br>&nbsp;&nbsp;&nbsp;&nbsp;· (0.6 falls hp = low)<br>&nbsp;&nbsp;&nbsp;&nbsp;· M_team<br><br>M_team = (1 + 0.04 · drakes)<br>&nbsp;&nbsp;&nbsp;&nbsp;· (1 + 0.10 · soul)<br>&nbsp;&nbsp;&nbsp;&nbsp;· (1 + 0.25 · baron aktiv)</div>
+<p><code>R_tf(t)</code> wird linear zwischen drei Ankern interpoliert: tf_early bei 8:00, tf_mid bei 20:00, tf_late bei 32:00. Außerhalb dieses Bereichs bleibt der Wert konstant, damit es an Phasengrenzen keine Sprünge gibt.</p>
+</div>
+</div>
+<h3>Beispiel-Matchup</h3>
+<p class="note">Nur Beispielwerte, um die Skala zu zeigen. Euer echtes Matchup und eure Ratings setzt ihr selbst.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Team</th><th>Rolle</th><th>Champion</th><th>tf e/m/l</th><th>duel</th><th>wc</th><th>mob</th></tr></thead>
+<tbody>
+<tr><td class="b">Blue</td><td>TOP</td><td>K'Sante</td><td>3/4/3</td><td>4</td><td>2</td><td>2</td></tr>
+<tr><td class="b">Blue</td><td>JGL</td><td>Vi</td><td>4/4/3</td><td>3</td><td>2</td><td>3</td></tr>
+<tr><td class="b">Blue</td><td>MID</td><td>Orianna</td><td>3/4/5</td><td>2</td><td>5</td><td>2</td></tr>
+<tr><td class="b">Blue</td><td>ADC</td><td>Jinx</td><td>2/3/5</td><td>2</td><td>4</td><td>2</td></tr>
+<tr><td class="b">Blue</td><td>SUP</td><td>Nautilus</td><td>4/3/3</td><td>2</td><td>1</td><td>2</td></tr>
+<tr><td class="r">Red</td><td>TOP</td><td>Fiora</td><td>2/3/4</td><td>5</td><td>3</td><td>3</td></tr>
+<tr><td class="r">Red</td><td>JGL</td><td>Nidalee</td><td>4/3/2</td><td>4</td><td>3</td><td>5</td></tr>
+<tr><td class="r">Red</td><td>MID</td><td>Sylas</td><td>3/4/4</td><td>3</td><td>3</td><td>4</td></tr>
+<tr><td class="r">Red</td><td>ADC</td><td>Kai'Sa</td><td>3/4/4</td><td>3</td><td>3</td><td>4</td></tr>
+<tr><td class="r">Red</td><td>SUP</td><td>Rakan</td><td>3/4/4</td><td>2</td><td>1</td><td>5</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band alt" id="plaene"><div class="wrap">
+<h2>Vierzehn Team-Pläne mit festen Rollen-Zielen</h2>
+<p>Ein Plan legt fest:</p>
+<ul>
+<li>einen Zielknoten pro Rolle,</li>
+<li>die Zonen mit Stance <b>fight</b> (dort engaged das Team, sobald es auf Gegner trifft),</li>
+<li>bis zu zwei Ward-Ziele,</li>
+<li>gegebenenfalls einen Sweep.</li>
+</ul>
+<p>Zonen ohne fight-Stance sind passiv. Reds Pläne sind gespiegelt: „eigener“ und „gegnerischer“ Quadrant beziehen sich immer auf das planende Team.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Plan</th><th>TOP</th><th>JGL</th><th>MID</th><th>ADC</th><th>SUP</th><th>fight in</th><th>Wards / Sweep</th></tr></thead>
+<tbody>
+<tr><td><b>Farm, JGL top-side</b></td><td>Top</td><td>eig. Top-Jgl</td><td>Mid</td><td>Bot</td><td>Bot</td><td>–</td><td>Baron</td></tr>
+<tr><td><b>Farm, JGL bot-side</b></td><td>Top</td><td>eig. Bot-Jgl</td><td>Mid</td><td>Bot</td><td>Bot</td><td>–</td><td>Drake</td></tr>
+<tr><td><b>Gank Top</b></td><td>Top</td><td>Top</td><td>Mid</td><td>Bot</td><td>Bot</td><td>Top</td><td>gegn. Top-Jgl</td></tr>
+<tr><td><b>Gank Mid</b></td><td>Top</td><td>Mid</td><td>Mid</td><td>Bot</td><td>Bot</td><td>Mid</td><td>–</td></tr>
+<tr><td><b>Gank Bot</b></td><td>Top</td><td>Bot</td><td>Mid</td><td>Bot</td><td>Bot</td><td>Bot</td><td>gegn. Bot-Jgl</td></tr>
+<tr><td><b>Invade top-side</b></td><td>Top</td><td>gegn. Top-Jgl</td><td>gegn. Top-Jgl</td><td>Bot</td><td>gegn. Top-Jgl</td><td>gegn. Top-Jgl</td><td>gegn. Top-Jgl</td></tr>
+<tr><td><b>Invade bot-side</b></td><td>Top</td><td>gegn. Bot-Jgl</td><td>gegn. Bot-Jgl</td><td>Bot</td><td>gegn. Bot-Jgl</td><td>gegn. Bot-Jgl</td><td>gegn. Bot-Jgl</td></tr>
+<tr><td><b>Drake</b></td><td>Top</td><td>Drake</td><td>Drake</td><td>Drake</td><td>Drake</td><td>Drake</td><td>Drake, gegn. Bot-Jgl; Sweep Drake</td></tr>
+<tr><td><b>Baron-Pit</b> (Grubs/Baron)</td><td>Baron</td><td>Baron</td><td>Baron</td><td>Bot</td><td>Baron</td><td>Baron</td><td>Baron, gegn. Top-Jgl; Sweep Baron</td></tr>
+<tr><td><b>Group Mid</b></td><td>Mid</td><td>Mid</td><td>Mid</td><td>Mid</td><td>Mid</td><td>Mid</td><td>Baron, Drake</td></tr>
+<tr><td><b>1-3-1</b></td><td>Top</td><td>Mid</td><td>Bot</td><td>Mid</td><td>Mid</td><td>Mid</td><td>beide gegn. Quadranten</td></tr>
+<tr><td><b>1-4 Bot</b></td><td>Top</td><td>Bot</td><td>Bot</td><td>Bot</td><td>Bot</td><td>Bot</td><td>gegn. Bot-Jgl</td></tr>
+<tr><td><b>1-4 Top</b></td><td>Top</td><td>Top</td><td>Top</td><td>Bot</td><td>Top</td><td>Top</td><td>gegn. Top-Jgl</td></tr>
+<tr><td><b>Reset</b></td><td>Base</td><td>Base</td><td>Base</td><td>Base</td><td>Base</td><td>–</td><td>–</td></tr>
+</tbody>
+</table>
+</div>
+<div class="two">
+<div>
+<h3>Zusatzregeln</h3>
+<ul>
+<li><b>Auto-Recall:</b> Eine Einheit mit hp = low recallt automatisch, außer ihre Zielzone hat Stance fight.</li>
+<li><b>Tote Einheiten</b> folgen dem Plan ab ihrem Respawn.</li>
+<li><b>Reset</b> heißt: alle recallen (8 s) und bleiben den restlichen Tick in der Base.</li>
+</ul>
+</div>
+<div>
+<h3>Legalität</h3>
+<ul>
+<li><b>Drake</b> ist nur legal, wenn ein Drake lebt oder bis Tick-Ende spawnt.</li>
+<li><b>Baron-Pit</b> ist nur legal, wenn Grubs oder Baron leben oder bis Tick-Ende spawnen.</li>
+<li><b>Cross-Map-Trades</b> brauchen keinen eigenen Plan. Sie entstehen aus simultanen Wahlen, zum Beispiel Drake gegen 1-4 Top.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="ablauf"><div class="wrap">
+<h2>Ein Tick in sieben Phasen, immer in dieser Reihenfolge</h2>
+<ol class="steps">
+<li><b>Entscheidung</b><span>Beide Teams wählen gleichzeitig einen legalen Plan. Grundlage ist die eigene Observation.</span></li>
+<li><b>Bewegung</b><span>Route, Ankunftszeit <code>a</code> und Präsenz <code>f</code> pro Einheit. Respawns und Recalls verzögern die Ankunft. Wer in der Base ankommt, gibt unspent aus und wird healthy.</span></li>
+<li><b>Vision</b><span>Sweeps entfernen gegnerische Wards in den erreichten Zonen. Neue Wards werden gesetzt, wirken aber erst ab dem nächsten Tick. Für den Fight-Bonus zählen die Wards vom Tick-Beginn.</span></li>
+<li><b>Objectives &amp; Fights</b><span>Die Zonen werden in fester Reihenfolge abgearbeitet. Zuerst kommt der Contest-Check an Pits, dann die Engage-Regel und pro Fight ein Chance-Knoten.</span></li>
+<li><b>Waves &amp; Struktur</b><span>Push, Crash, Schaden an Türmen und Inhibitoren, Inhib-Respawns</span></li>
+<li><b>Income</b><span>Passiv, Lane, Jungle, Kills, Objectives, Türme. Alles geht auf unspent.</span></li>
+<li><b>Uhr &amp; Ende</b><span>Timer und Ward-Charges aktualisieren, Spawns, <code>t += Δ</code>. Ist der Nexus tot, endet das Spiel mit ±1. Bei <code>t ≥ 50:00</code> zählt der Heuristik-Payoff.</span></li>
+</ol>
+</div></section>
+
+<section class="band alt" id="waves"><div class="wrap two">
+<div>
+<h2>Waves schieben, Crashes beschädigen Türme</h2>
+<p>Jede Lane hat eine Wave-Position <code>p ∈ {−2…+2}</code> (positiv = Richtung Red) und eine Größe <code>s ∈ {1,2,3}</code>. <code>p = ±2</code> heißt: Die Wave steht am ersten stehenden Gegnerbau dieser Lane.</p>
+<div class="formula">F = Σ_Blue wc·f − Σ_Red wc·f<br>&nbsp;&nbsp;± 3 Super-Minions (gegn. Inhib tot)<br>&nbsp;&nbsp;± 2 Baron (Team mit Buff und Einheit in Lane)<br><br>Δp = 0 bei |F| &lt; 1<br>Δp = ±1 bei 1 ≤ |F| &lt; 6<br>Δp = ±2 bei |F| ≥ 6</div>
+<ul>
+<li><b>Niemand in der Lane:</b> p bleibt, die Wave wächst um eins (<code>s = min(3, s + 1)</code>).</li>
+<li><b>Crash:</b> Steht p nach der Bewegung auf +2 und ist F &gt; 0, crasht Blue (für Red gespiegelt). Danach gilt <code>p = 0</code> und <code>s = 1</code>.</li>
+</ul>
+</div>
+<div>
+<h3>Crash-Schaden</h3>
+<div class="formula">d = 1<br>&nbsp;&nbsp;+ [s ≥ 2]<br>&nbsp;&nbsp;+ [Siege: ≥ 1 Angreifer, kein lebender Verteidiger]<br>&nbsp;&nbsp;+ [Grubs genommen und Siege]<br>&nbsp;&nbsp;+ [Baron aktiv und Siege]</div>
+<h3>Strukturkette pro Lane (HP-Einheiten)</h3>
+<p>Outer <b>3</b>, Inner <b>3</b>, Inhib-Turm <b>3</b>, Inhibitor <b>2</b> (Respawn nach 300 s), dann gemeinsam für alle Lanes: Nexus-Türme <b>4</b>, Nexus <b>3</b>. Überschüssiger Schaden verfällt.</p>
+<p>Ein Turm gibt 250 Gold, geteilt auf alle lebenden Einheiten des Teams.</p>
+<p><b>Turm-Sicht:</b> Steht die Front auf der eigenen Hälfte, sieht ein Team die Lane (Blue bei p ≤ 0, Red bei p ≥ 0). <b>Turm-Bonus im Fight:</b> +0.6 Logit für Blue bei p ≤ −1, für Red bei p ≥ +1.</p>
+</div>
+</div></section>
+
+<section class="band" id="income"><div class="wrap two">
+<div>
+<h2>Gold kommt aus Lanes, Jungle, Kills und Objectives</h2>
+<ul>
+<li><b>Passiv:</b> 120 Gold pro Minute für jede Einheit, auch tote.</li>
+<li><b>Lane ohne Gegner:</b> Das Team bekommt <code>W · f · (1 + 0.5·(s − 1))</code> mit <code>W = 330</code> Gold pro Minute. Danach gilt s = 1.</li>
+<li><b>Lane mit Gegnern, ohne Fight:</b> Der Topf von 2W wird nach Lane-Stärke geteilt:</li>
+</ul>
+<div class="formula">D = Σ duel · u · f<br>share_Blue = σ(2 · ln(D_Blue / D_Red))</div>
+<p>Wer einen Anteil unter 0.35 bekommt, hat danach hp = low. Lane-Bullies erzwingen so Resets.</p>
+<p>Mehrere eigene Einheiten in einer Lane teilen ihr Gold nach Präsenz. SUP zählt dabei mit Gewicht 0.2, alle anderen mit 1.</p>
+</div>
+<div>
+<h3>Jungle</h3>
+<p>Jeder Quadrant hat einen Camp-Wert <code>c ∈ [0,1]</code>. Er startet bei 1 und wächst um 0.45 pro Minute nach.</p>
+<p>Eine Einheit, die im Quadranten steht und nicht kämpft, farmt <code>260 · c · f</code> Gold. Für Nicht-Jungler gilt Faktor 0.5. Danach gilt <code>c = c · (1 − f)</code>. Invader farmen nach derselben Regel und nehmen dem Gegner das Gold weg.</p>
+<h3>Sonstiges</h3>
+<ul>
+<li><b>Kill:</b> 300 Gold, geteilt auf die überlebenden Sieger vor Ort.</li>
+<li><b>Drake:</b> 100 Gold pro anwesender Einheit.</li>
+<li><b>Grubs:</b> 60 Gold pro anwesender Einheit.</li>
+<li><b>Baron:</b> 300 Gold pro lebender Einheit.</li>
+</ul>
+<p>Alles Gold geht auf <b>unspent</b>.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="objectives"><div class="wrap two">
+<div>
+<h2>Objectives brauchen Arbeit, und Ankunftszeiten entscheiden den Contest</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Objective</th><th>Spawn</th><th>W0</th><th>Effekt</th></tr></thead>
+<tbody>
+<tr><td class="g">Drake</td><td>5:00, Respawn 300 s</td><td class="n">300</td><td>+4 % Team-Power pro Stack, Soul bei 4 (+10 %), danach keine Drakes mehr</td></tr>
+<tr><td class="g">Grubs</td><td>6:00, im Baron-Pit, weg bei 19:45</td><td class="n">250</td><td>+1 Crash-Schaden beim Siegen, für den Rest des Spiels</td></tr>
+<tr><td class="g">Baron</td><td>20:00, Respawn 360 s</td><td class="n">900</td><td>180 s: +25 % Power, +2 Push, +1 Crash-Schaden</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Spawn-Zeiten sind patchabhängig und liegen in der Config. Herald, Elder und Smite-Steals kommen erst in v2.</p>
+</div>
+<div>
+<h3>Fortschritt</h3>
+<div class="formula">Arbeit W(t) = W0 · (1 + Minute / 10)<br>Fortschritt += Σ u_i · (Sekunden vor Ort)</div>
+<p>Jede Einheit trägt ab ihrer Ankunft bei. Erreicht der Fortschritt W, ist das Objective zum Zeitpunkt <code>c</code> genommen. Der Fortschritt bleibt über Ticks erhalten, solange am Tick-Ende eine eigene Einheit im Pit steht.</p>
+<h3>Contest</h3>
+<ul>
+<li>Kommt der erste Gegner bei <code>a_e ≥ c</code> an, ist das Objective schon weg. Danach gilt die normale Engage-Regel.</li>
+<li>Kommt er früher, wird gekämpft, weil Pit-Pläne immer fight-Stance haben.</li>
+<li>Gewinnt eine Seite den Fight (Win oder Stomp), nimmt sie das Objective in diesem Tick.</li>
+<li>Bei Even nimmt es niemand, und der Fortschritt verfällt.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="fights"><div class="wrap">
+<h2>Ein Fight ist ein Ordered-Logit über das Power-Verhältnis</h2>
+<div class="two">
+<div>
+<h3>Wann wird gekämpft?</h3>
+<p>In einer Zone (nicht in der Base) wird gekämpft, wenn am Tick-Ende beide Teams lebende Einheiten dort haben <b>und</b> mindestens ein Plan die Zone als fight markiert. Wer nur durch eine Zone läuft, zählt nicht.</p>
+<div class="formula">P = Σ u der Einheiten vor Ort<br>x = 4 · ln(P_Blue / P_Red)<br>&nbsp;&nbsp;+ 0.4 · Vision (nur eine Seite hat Ward)<br>&nbsp;&nbsp;+ 0.6 · Turm (Lane-Front)<br><br>P(Ergebnis ≥ k) = σ(x − θ_k)<br>θ = (2.5, 0.7, −0.7, −2.5)</div>
+<p>Weil die Power summiert wird, sind Zahlenvorteile schon eingerechnet: 5 gegen 4 bei gleichen Einheiten ergibt x = 0.89.</p>
+<h3>Folgen</h3>
+<table>
+<thead><tr><th>Ergebnis</th><th>Tote Verlierer</th><th>Tote Sieger</th></tr></thead>
+<tbody>
+<tr><td>Stomp</td><td>alle</td><td>0</td></tr>
+<tr><td>Win</td><td>⌈n/2⌉</td><td>⌊n/3⌋</td></tr>
+<tr><td>Even</td><td colspan="2">jede Seite ⌊n/3⌋</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Es sterben immer die Einheiten mit der niedrigsten Power zuerst.</li>
+<li>Alle Überlebenden haben danach hp = low und bleiben in der Zone.</li>
+<li>Respawn-Zeit: <code>10 + 1.4 · min(Minute, 40)</code> Sekunden, also 24 s bei 10:00 und 52 s bei 30:00.</li>
+</ul>
+</div>
+<div class="calc" id="calc">
+<h3 style="margin:0">Fight-Rechner</h3>
+<div class="ctrl">
+<label for="ratio">Power pro Einheit, Blue : Red <span id="rv">1.00</span><input id="ratio" type="range" min="-0.7" max="0.7" step="0.01" value="0"></label>
+<label for="vis">Vision-Vorteil<select id="vis"><option value="0">keiner</option><option value="1">Blue</option><option value="-1">Red</option></select></label>
+<label for="tow">Turm<select id="tow"><option value="0">neutrale Front</option><option value="1">bei Blue</option><option value="-1">bei Red</option></select></label>
+<label for="nb">Einheiten Blue : Red<select id="nb"><option value="5,5">5 : 5</option><option value="4,4">4 : 4</option><option value="2,2">2 : 2</option><option value="1,1">1 : 1</option><option value="5,4">5 : 4</option></select></label>
+</div>
+<p style="margin:0">Logit x = <b id="xv">0.00</b>, P(Blue gewinnt mindestens knapp) = <b id="pw">33 %</b></p>
+<div class="bars" id="bars"></div>
+<p class="note" id="exp" style="margin:0"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="vision"><div class="wrap two">
+<div>
+<h2>Vision regelt, was ein Team sieht und wer den ersten Hit hat</h2>
+<ul>
+<li><b>Ward-Charges</b> pro Team: maximal 3, Start mit 2, +1 alle 60 s.</li>
+<li><b>Ward setzen:</b> Ein Ward wird gesetzt, wenn eine eigene Einheit die Zielzone des Plans erreicht oder durchläuft und eine Charge frei ist. Er wirkt ab dem nächsten Tick für 120 s.</li>
+<li><b>Sweep:</b> Ein Sweep entfernt gegnerische Wards in der Pit-Zone, bevor Fights aufgelöst werden.</li>
+</ul>
+<p>Ein Team sieht eine Zone am Tick-Ende, wenn mindestens eins davon gilt:</p>
+<ul>
+<li>eine eigene lebende Einheit steht dort,</li>
+<li>ein eigener aktiver Ward steht dort,</li>
+<li>es ist eine Lane und die Turm-Sicht-Regel greift.</li>
+</ul>
+<p class="note">Nicht in v1: Sichtungen unterwegs auf dem Pfad, Control Wards, Ward-Erkennung.</p>
+</div>
+<div>
+<h3>Observation pro Team</h3>
+<table class="stack">
+<thead><tr><th>Information</th><th>Sichtbar für</th></tr></thead>
+<tbody>
+<tr><td>Uhr, Türme, Inhibs, Nexus, alle Wave-Zustände</td><td>beide</td></tr>
+<tr><td>Objectives (lebt, Spawn-Timer), Drake-Stacks, Soul, Baron-Buff</td><td>beide</td></tr>
+<tr><td>Verdientes Gold pro Einheit, Kills, Tode, Respawn-Timer</td><td>beide (Scoreboard)</td></tr>
+<tr><td>Fight-Ergebnisse, genommene Objectives</td><td>beide (Kill-Feed)</td></tr>
+<tr><td>Eigene Einheiten komplett, eigene Wards, Camp-Werte eigener Quadranten</td><td>eigenes Team</td></tr>
+<tr><td>Gegnerische Einheit: Zone und hp</td><td>nur bei Sicht, sonst „last seen“ (Zone, Sekunden her)</td></tr>
+<tr><td>Gegnerisches unspent, gegnerische Wards</td><td>niemand</td></tr>
+</tbody>
+</table>
+<p><b>Information Set</b> = Folge der eigenen Observations plus eigene Pläne. Damit ist perfect recall gegeben, wie tabulares CFR ihn verlangt.</p>
+</div>
+</div></section>
+
+<section class="band" id="start"><div class="wrap two">
+<div>
+<h2>Startzustand bei 1:30</h2>
+<ul>
+<li><b>Positionen:</b> TOP Top, MID Mid, ADC und SUP Bot, JGL im eigenen Top-Jgl-Quadranten.</li>
+<li><b>Einheiten:</b> alle healthy, spent = 500, unspent = 0.</li>
+<li><b>Map:</b> alle Bauten voll, alle Waves p = 0 und s = 1, alle Camp-Werte 1.</li>
+<li><b>Vision:</b> 2 Ward-Charges pro Team, keine Wards gesetzt.</li>
+<li><b>Objectives:</b> Drake 5:00, Grubs 6:00, Baron 20:00.</li>
+</ul>
+</div>
+<div>
+<h3>Spots</h3>
+<p>Ein Spot ist ein Ausschnitt aus dem vollen Spiel:</p>
+<ul>
+<li>ein beliebiger Startzustand,</li>
+<li>eine eingeschränkte Planliste pro Team,</li>
+<li>ein Horizont in Ticks,</li>
+<li>eine Blatt-Bewertung (anfangs der Zeitlimit-Payoff).</li>
+</ul>
+<p>Die Regeln sind dieselben wie im vollen Spiel. Nur deshalb sagt ein Spot-Ergebnis etwas über das volle Modell aus.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="konstanten"><div class="wrap">
+<h2>Alle Konstanten an einem Ort</h2>
+<p>Diese Werte kommen 1:1 in <code>configs/default.yaml</code> und sind zum Kalibrieren mit eurem Team gedacht. Es sind Startwerte, keine gemessenen Werte.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Name</th><th>Default</th><th>Bedeutung</th></tr></thead>
+<tbody>
+<tr><td><code>tick_seconds</code></td><td class="n">60</td><td>Normale Tick-Länge</td></tr>
+<tr><td><code>min_tick_seconds</code></td><td class="n">15</td><td>Mindestabstand zu einem Spawn, damit er einen eigenen Tick bekommt</td></tr>
+<tr><td><code>start_time / time_cap</code></td><td class="n">90 / 3000 s</td><td>Spielbeginn und Zeitlimit</td></tr>
+<tr><td><code>recall_seconds</code></td><td class="n">8</td><td>Recall-Kanal</td></tr>
+<tr><td><code>mobility_step</code></td><td class="n">0.06</td><td>Laufzeit-Änderung pro Mobilitätspunkt über/unter 3</td></tr>
+<tr><td><code>gold_power_scale</code></td><td class="n">3000</td><td>u ∝ 1 + spent / Skala</td></tr>
+<tr><td><code>low_hp_factor</code></td><td class="n">0.6</td><td>Power-Faktor bei hp = low</td></tr>
+<tr><td><code>phase_anchors</code></td><td class="n">8 / 20 / 32 min</td><td>Stützstellen für tf_early, tf_mid, tf_late</td></tr>
+<tr><td><code>drake_stack / soul / baron</code></td><td class="n">0.04 / 0.10 / 0.25</td><td>Team-Power-Boni</td></tr>
+<tr><td><code>fight_beta</code></td><td class="n">4.0</td><td>Steilheit auf ln(Power-Verhältnis)</td></tr>
+<tr><td><code>fight_thresholds</code></td><td class="n">±2.5, ±0.7</td><td>Ordered-Logit-Schwellen</td></tr>
+<tr><td><code>vision_bonus / tower_bonus</code></td><td class="n">0.4 / 0.6</td><td>Logit-Boni</td></tr>
+<tr><td><code>respawn</code></td><td class="n">10 + 1.4·min</td><td>Sekunden, Minute gekappt bei 40</td></tr>
+<tr><td><code>passive_gpm</code></td><td class="n">120</td><td>Passives Gold pro Minute</td></tr>
+<tr><td><code>lane_gpm</code></td><td class="n">330</td><td>Lane-Gold pro Minute und Teamseite</td></tr>
+<tr><td><code>lane_duel_gamma / bully_threshold</code></td><td class="n">2.0 / 0.35</td><td>Farm-Teilung in der Lane; Anteil, ab dem hp = low wird</td></tr>
+<tr><td><code>sup_share_weight</code></td><td class="n">0.2</td><td>SUP-Gewicht beim Teilen von Lane-Gold</td></tr>
+<tr><td><code>camp_gold / regen / nonjgl_factor</code></td><td class="n">260 / 0.45 / 0.5</td><td>Jungle-Gold pro Farm, Nachwuchs pro Minute, Faktor für Nicht-Jungler</td></tr>
+<tr><td><code>kill / tower gold</code></td><td class="n">300 / 250</td><td>Geteilt auf die Sieger bzw. das ganze Team</td></tr>
+<tr><td><code>push_thresholds</code></td><td class="n">1 / 6</td><td>|F| für Δp = 1 bzw. 2</td></tr>
+<tr><td><code>super_minion / baron_push</code></td><td class="n">3 / 2</td><td>Zusätzliche Push-Kraft</td></tr>
+<tr><td><code>structure_hp</code></td><td class="n">3/3/3/2, 4, 3</td><td>Outer/Inner/Inhib-Turm/Inhibitor, Nexus-Türme, Nexus</td></tr>
+<tr><td><code>inhib_respawn</code></td><td class="n">300 s</td><td>Respawn eines Inhibitors</td></tr>
+<tr><td><code>objective W0</code></td><td class="n">300 / 250 / 900</td><td>Drake, Grubs, Baron</td></tr>
+<tr><td><code>objective spawns</code></td><td class="n">5:00 / 6:00 / 20:00</td><td>Respawn: Drake 300 s, Baron 360 s</td></tr>
+<tr><td><code>baron_buff_seconds</code></td><td class="n">180</td><td>Dauer des Baron-Buffs</td></tr>
+<tr><td><code>ward_max / start / regen / duration</code></td><td class="n">3 / 2 / 60 s / 120 s</td><td>Ward-Pool pro Team</td></tr>
+<tr><td><code>cap_payoff weights</code></td><td class="n">4000, 0.4, 0.6, 0.5</td><td>Gold, Türme, Soul, Baron bei Zeitlimit</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+</main>
+<footer>Regelentwurf v1. Wenn sich eine Regel ändert, werden diese Seite, die <code>CLAUDE.md</code> und <code>configs/default.yaml</code> gemeinsam aktualisiert.</footer>
+
+<script>
+{
+const sig=x=>1/(1+Math.exp(-x));
+const $=id=>document.getElementById(id);
+const cols={bs:'var(--blue)',bw:'color-mix(in srgb,var(--blue) 55%,var(--bg))',e:'var(--mute)',rw:'color-mix(in srgb,var(--red) 55%,var(--bg))',rs:'var(--red)'};
+const draw=()=>{
+  const lr=+$('ratio').value, r=Math.exp(lr);
+  const [nb,nr]=$('nb').value.split(',').map(Number);
+  const x=4*(lr+Math.log(nb/nr))+0.4*(+$('vis').value)+0.6*(+$('tow').value);
+  const a=sig(x-2.5),b=sig(x-0.7),c=sig(x+0.7),d=sig(x+2.5);
+  const o=[['Blue Stomp',a,'bs'],['Blue Win',b-a,'bw'],['Even',c-b,'e'],['Red Win',d-c,'rw'],['Red Stomp',1-d,'rs']];
+  $('rv').textContent=r.toFixed(2);
+  $('xv').textContent=x.toFixed(2);
+  $('pw').textContent=Math.round(b*100)+' %';
+  $('bars').innerHTML=o.map(([n,p,k])=>`<div class="bar"><span>${n}</span><i style="width:${(p*100).toFixed(1)}%;background:${cols[k]}"></i><em>${Math.round(p*100)} %</em></div>`).join('');
+  const deadB=a*0+ (b-a)*Math.floor(nb/3)+(c-b)*Math.floor(nb/3)+(d-c)*Math.ceil(nb/2)+(1-d)*nb;
+  const deadR=a*nr+(b-a)*Math.ceil(nr/2)+(c-b)*Math.floor(nr/3)+(d-c)*Math.floor(nr/3);
+  $('exp').textContent=`Erwartete Tote: Blue ${deadB.toFixed(2)}, Red ${deadR.toFixed(2)}. Die Anzahl der Einheiten geht über die summierte Power ein.`;
+};
+['ratio','vis','tow','nb'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+}
+</script>
+</body>
+</html>

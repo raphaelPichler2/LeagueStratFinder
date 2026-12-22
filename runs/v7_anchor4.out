@@ -1,0 +1,38 @@
+league: 19 snapshots from runs/pool_a4
+league: snapshot 20 (pool 20)
+112 envs, device cuda
+upd    5 |   0.9 min |   143360 steps |  2740/s | games   432 | win 0.56 | ret +0.23 | ticks 148 | ent 0.78 | eps 0.00 | kl 0.0037 clip 0.04 | anchor ce 0.48 | win/ret vs self 0.47/+0.09 snap 0.40/-0.00 heur 0.90/+0.80 heur2 0.98/+0.96
+upd   10 |   1.7 min |   286720 steps |  2762/s | games   902 | win 0.56 | ret +0.29 | ticks 151 | ent 0.76 | eps 0.00 | kl 0.0040 clip 0.04 | anchor ce 0.48 | win/ret vs self 0.35/-0.03 snap 0.44/+0.04 heur 0.92/+0.86 heur2 0.99/+0.98
+upd   15 |   2.5 min |   430080 steps |  2841/s | games  1387 | win 0.64 | ret +0.41 | ticks 146 | ent 0.78 | eps 0.00 | kl 0.0035 clip 0.04 | anchor ce 0.48 | win/ret vs self 0.42/+0.04 snap 0.43/+0.03 heur 0.93/+0.87 heur2 0.97/+0.97
+upd   20 |   3.3 min |   573440 steps |  2881/s | games  1859 | win 0.54 | ret +0.24 | ticks 153 | ent 0.77 | eps 0.00 | kl 0.0041 clip 0.04 | anchor ce 0.50 | win/ret vs self 0.42/+0.09 snap 0.43/+0.10 heur 0.91/+0.83 heur2 0.98/+0.97
+upd   25 |   4.1 min |   716800 steps |  2911/s | games  2340 | win 0.52 | ret +0.19 | ticks 149 | ent 0.77 | eps 0.00 | kl 0.0039 clip 0.04 | anchor ce 0.51 | win/ret vs self 0.41/+0.00 snap 0.40/+0.04 heur 0.90/+0.80 heur2 0.95/+0.94
+upd   30 |   5.0 min |   860160 steps |  2891/s | games  2819 | win 0.57 | ret +0.30 | ticks 150 | ent 0.76 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.48 | win/ret vs self 0.41/+0.03 snap 0.41/+0.04 heur 0.89/+0.80 heur2 0.97/+0.96
+upd   35 |   5.8 min |  1003520 steps |  2884/s | games  3303 | win 0.56 | ret +0.24 | ticks 146 | ent 0.76 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.48 | win/ret vs self 0.36/-0.07 snap 0.45/+0.08 heur 0.92/+0.83 heur2 0.98/+0.98
+upd   40 |   6.6 min |  1146880 steps |  2888/s | games  3774 | win 0.57 | ret +0.31 | ticks 152 | ent 0.75 | eps 0.00 | kl 0.0034 clip 0.03 | anchor ce 0.45 | win/ret vs self 0.42/+0.07 snap 0.52/+0.21 heur 0.90/+0.79 heur2 0.99/+1.00
+upd   45 |   7.4 min |  1290240 steps |  2889/s | games  4262 | win 0.49 | ret +0.13 | ticks 148 | ent 0.76 | eps 0.00 | kl 0.0034 clip 0.03 | anchor ce 0.52 | win/ret vs self 0.32/-0.12 snap 0.41/-0.03 heur 0.89/+0.78 heur2 0.99/+0.99
+league: snapshot 21 (pool 20)
+upd   50 |   8.3 min |  1433600 steps |  2888/s | games  4739 | win 0.54 | ret +0.22 | ticks 145 | ent 0.75 | eps 0.00 | kl 0.0037 clip 0.04 | anchor ce 0.49 | win/ret vs self 0.41/+0.02 snap 0.45/+0.07 heur 0.88/+0.77 heur2 0.96/+0.95
+upd   55 |   9.1 min |  1576960 steps |  2886/s | games  5225 | win 0.57 | ret +0.31 | ticks 149 | ent 0.76 | eps 0.00 | kl 0.0036 clip 0.04 | anchor ce 0.48 | win/ret vs self 0.34/-0.12 snap 0.48/+0.16 heur 0.89/+0.79 heur2 0.95/+0.92
+upd   60 |   9.9 min |  1720320 steps |  2886/s | games  5705 | win 0.51 | ret +0.19 | ticks 148 | ent 0.76 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.49 | win/ret vs self 0.33/-0.11 snap 0.45/+0.11 heur 0.90/+0.80 heur2 0.93/+0.88
+upd   65 |  10.8 min |  1863680 steps |  2888/s | games  6184 | win 0.55 | ret +0.29 | ticks 152 | ent 0.75 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.46 | win/ret vs self 0.35/-0.04 snap 0.41/+0.04 heur 0.92/+0.83 heur2 0.94/+0.92
+upd   70 |  11.6 min |  2007040 steps |  2885/s | games  6675 | win 0.59 | ret +0.29 | ticks 146 | ent 0.74 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.48 | win/ret vs self 0.41/-0.00 snap 0.47/+0.12 heur 0.91/+0.82 heur2 0.95/+0.92
+upd   75 |  12.4 min |  2150400 steps |  2899/s | games  7159 | win 0.55 | ret +0.25 | ticks 149 | ent 0.73 | eps 0.00 | kl 0.0042 clip 0.05 | anchor ce 0.44 | win/ret vs self 0.40/-0.01 snap 0.36/-0.03 heur 0.90/+0.79 heur2 0.97/+0.95
+upd   80 |  13.1 min |  2293760 steps |  2912/s | games  7647 | win 0.58 | ret +0.29 | ticks 144 | ent 0.74 | eps 0.00 | kl 0.0035 clip 0.04 | anchor ce 0.50 | win/ret vs self 0.42/+0.03 snap 0.41/+0.03 heur 0.90/+0.80 heur2 0.97/+0.95
+upd   85 |  13.9 min |  2437120 steps |  2920/s | games  8116 | win 0.55 | ret +0.26 | ticks 151 | ent 0.73 | eps 0.00 | kl 0.0031 clip 0.03 | anchor ce 0.48 | win/ret vs self 0.38/-0.02 snap 0.45/+0.10 heur 0.91/+0.82 heur2 0.94/+0.88
+upd   90 |  14.7 min |  2580480 steps |  2927/s | games  8596 | win 0.59 | ret +0.36 | ticks 147 | ent 0.73 | eps 0.00 | kl 0.0043 clip 0.04 | anchor ce 0.50 | win/ret vs self 0.40/+0.02 snap 0.41/-0.00 heur 0.92/+0.83 heur2 0.94/+0.90
+upd   95 |  15.5 min |  2723840 steps |  2932/s | games  9073 | win 0.60 | ret +0.37 | ticks 148 | ent 0.74 | eps 0.00 | kl 0.0041 clip 0.04 | anchor ce 0.52 | win/ret vs self 0.41/+0.02 snap 0.40/+0.05 heur 0.91/+0.81 heur2 0.95/+0.92
+league: snapshot 22 (pool 20)
+upd  100 |  16.3 min |  2867200 steps |  2927/s | games  9568 | win 0.57 | ret +0.30 | ticks 147 | ent 0.74 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.46 | win/ret vs self 0.40/-0.05 snap 0.48/+0.20 heur 0.90/+0.80 heur2 0.97/+0.94
+upd  105 |  17.2 min |  3010560 steps |  2924/s | games 10045 | win 0.63 | ret +0.41 | ticks 146 | ent 0.76 | eps 0.00 | kl 0.0041 clip 0.04 | anchor ce 0.52 | win/ret vs self 0.39/-0.03 snap 0.47/+0.17 heur 0.90/+0.82 heur2 0.97/+0.96
+upd  110 |  18.1 min |  3153920 steps |  2912/s | games 10517 | win 0.66 | ret +0.40 | ticks 144 | ent 0.76 | eps 0.00 | kl 0.0037 clip 0.04 | anchor ce 0.52 | win/ret vs self 0.40/+0.06 snap 0.44/+0.13 heur 0.90/+0.81 heur2 0.96/+0.93
+upd  115 |  18.9 min |  3297280 steps |  2909/s | games 11006 | win 0.59 | ret +0.34 | ticks 149 | ent 0.74 | eps 0.00 | kl 0.0044 clip 0.05 | anchor ce 0.48 | win/ret vs self 0.41/+0.01 snap 0.47/+0.10 heur 0.93/+0.86 heur2 0.94/+0.90
+upd  120 |  19.7 min |  3440640 steps |  2905/s | games 11486 | win 0.58 | ret +0.31 | ticks 148 | ent 0.72 | eps 0.00 | kl 0.0037 clip 0.04 | anchor ce 0.44 | win/ret vs self 0.39/+0.03 snap 0.47/+0.12 heur 0.91/+0.82 heur2 0.94/+0.90
+upd  125 |  20.6 min |  3584000 steps |  2905/s | games 11965 | win 0.61 | ret +0.35 | ticks 145 | ent 0.75 | eps 0.00 | kl 0.0033 clip 0.03 | anchor ce 0.45 | win/ret vs self 0.41/+0.02 snap 0.46/+0.10 heur 0.92/+0.86 heur2 0.96/+0.93
+upd  130 |  21.4 min |  3727360 steps |  2903/s | games 12443 | win 0.58 | ret +0.28 | ticks 150 | ent 0.72 | eps 0.00 | kl 0.0038 clip 0.04 | anchor ce 0.45 | win/ret vs self 0.40/-0.03 snap 0.48/+0.14 heur 0.92/+0.85 heur2 0.97/+0.96
+upd  135 |  22.2 min |  3870720 steps |  2903/s | games 12926 | win 0.53 | ret +0.25 | ticks 150 | ent 0.72 | eps 0.00 | kl 0.0035 clip 0.04 | anchor ce 0.46 | win/ret vs self 0.30/-0.11 snap 0.47/+0.13 heur 0.89/+0.79 heur2 0.97/+0.96
+upd  140 |  23.1 min |  4014080 steps |  2902/s | games 13396 | win 0.59 | ret +0.34 | ticks 146 | ent 0.74 | eps 0.00 | kl 0.0039 clip 0.04 | anchor ce 0.46 | win/ret vs self 0.36/-0.02 snap 0.43/+0.07 heur 0.88/+0.77 heur2 0.95/+0.93
+upd  145 |  23.9 min |  4157440 steps |  2894/s | games 13868 | win 0.59 | ret +0.40 | ticks 151 | ent 0.74 | eps 0.00 | kl 0.0038 clip 0.04 | anchor ce 0.49 | win/ret vs self 0.36/+0.03 snap 0.39/+0.05 heur 0.91/+0.83 heur2 0.96/+0.93
+league: snapshot 23 (pool 20)
+upd  150 |  24.9 min |  4300800 steps |  2878/s | games 14349 | win 0.52 | ret +0.21 | ticks 152 | ent 0.74 | eps 0.00 | kl 0.0041 clip 0.04 | anchor ce 0.47 | win/ret vs self 0.38/-0.02 snap 0.48/+0.18 heur 0.92/+0.84 heur2 0.97/+0.95
+upd  155 |  25.7 min |  4444160 steps |  2879/s | games 14823 | win 0.59 | ret +0.32 | ticks 149 | ent 0.75 | eps 0.00 | kl 0.0034 clip 0.04 | anchor ce 0.48 | win/ret vs self 0.37/-0.01 snap 0.42/+0.07 heur 0.92/+0.83 heur2 0.99/+0.98
+upd  160 |  26.6 min |  4587520 steps |  2879/s | games 15287 | win 0.56 | ret +0.28 | ticks 153 | ent 0.73 | eps 0.00 | kl 0.0035 clip 0.04 | anchor ce 0.42 | win/ret vs self 0.40/+0.04 snap 0.42/+0.05 heur 0.92/+0.83 heur2 0.98/+0.96
