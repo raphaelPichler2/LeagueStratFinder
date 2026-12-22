@@ -51,8 +51,8 @@ comp:
   # Matchup triangle mobility > range > stat-check > mobility (Raphi 2026-12-21)
   tri_k: 0.0                  # PARKED
   # Self-sustain (Raphi 2026-12-22): regen outside fights (only ticks without damage) + poke damping, sus 1 = none
-  sus_regen_pm: 0.0           # PARKED; proposal 0.3 HP/min at sus 5 (max HP 3)
-  sus_poke: 0.0               # PARKED; proposal 1.0 = sus 5 takes half the poke
+  sus_regen_pm: 0.3           # sustain on (Raphi 2026-12-22)
+  sus_poke: 1.0               # sus 5 takes half the poke
 
 fight:
   # Round-based fight (lolgame/fight.py). Damage per round in HP units, relative to the

@@ -27,6 +27,27 @@ from .env import VecEnv
 from .model import MixedStack, load_policy, make_policy
 
 
+
+def _fit_adam_state(opt) -> None:
+    """Observation blocks appended since the checkpoint grew some input layers: pad the saved Adam moments
+    (new slots: first moment 0, second moment = mean of the old slots in that row, so steps stay normal-sized)."""
+    for g in opt.param_groups:
+        for p in g["params"]:
+            st = opt.state.get(p)
+            if not st:
+                continue
+            for k in ("exp_avg", "exp_avg_sq"):
+                old = st.get(k)
+                if old is None or old.shape == p.shape:
+                    continue
+                if old.dim() != p.dim() or any(o > n for o, n in zip(old.shape, p.shape)):
+                    raise ValueError(f"optimizer state {tuple(old.shape)} does not fit parameter {tuple(p.shape)}")
+                fill = old.mean(dim=-1, keepdim=True).expand(*p.shape[:-1], 1) if (k == "exp_avg_sq" and old.dim() > 1
+                                                                                   and old.shape[:-1] == p.shape[:-1]) else None
+                new = torch.zeros_like(p) if fill is None else fill.expand_as(p).clone()
+                new[tuple(slice(0, o) for o in old.shape)] = old
+                st[k] = new
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=20)
@@ -89,6 +110,7 @@ def main() -> None:
         try:
             lrs = [(g["lr"], g.get("base_lr")) for g in opt.param_groups]
             opt.load_state_dict(torch.load(opt_path, map_location=dev))
+            _fit_adam_state(opt)
             for g, (lr, blr) in zip(opt.param_groups, lrs):
                 g["lr"] = lr
                 if blr is not None:
