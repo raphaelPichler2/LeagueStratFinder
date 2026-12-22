@@ -160,8 +160,22 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
 </div></header>
 
 <nav class="scroll" aria-label="Abschnitte">
-<a href="#v72">v7.2</a><a href="#v7">v7</a><a href="#v7beispiele">v7 Beispiele</a><a href="#v6">v6</a><a href="#aenderungen">Änderungen</a><a href="#beispiel">Beispiel</a><a href="#map">Map</a><a href="#einheiten">Einheiten</a><a href="#ablauf">Tick-Ablauf</a><a href="#kampf">Kampf</a><a href="#waves">Wellen</a><a href="#tuerme">Türme &amp; Nexus</a><a href="#gold">Gold</a><a href="#objectives">Objectives</a><a href="#vision">Vision</a><a href="#konstanten">Konstanten</a><a href="#offen">Offen</a>
+<a href="#v73">v7.3</a><a href="#v72">v7.2</a><a href="#v7">v7</a><a href="#v7beispiele">v7 Beispiele</a><a href="#v6">v6</a><a href="#aenderungen">Änderungen</a><a href="#beispiel">Beispiel</a><a href="#map">Map</a><a href="#einheiten">Einheiten</a><a href="#ablauf">Tick-Ablauf</a><a href="#kampf">Kampf</a><a href="#waves">Wellen</a><a href="#tuerme">Türme &amp; Nexus</a><a href="#gold">Gold</a><a href="#objectives">Objectives</a><a href="#vision">Vision</a><a href="#konstanten">Konstanten</a><a href="#offen">Offen</a>
 </nav>
+
+<section class="band" id="v73"><div class="wrap">
+<h2>Nachträge v7.3 (21.–22.12.2026): Enchanter, Burst, GA neutral, Sustain, Minion-Sicht</h2>
+<p><b>Geht v7.2 und allem darunter vor.</b> Champion-Werte dürfen Kommazahlen sein. Werte in <code>configs/default.yaml</code> (Abschnitt <code>comp</code>, <code>power</code>, <code>vision</code>).</p>
+<ul>
+<li><b>Minion-Sicht:</b> Eigene Minions an der Front und unterwegs sehen ihr Feld.</li>
+<li><b>Enchanter (<code>ench</code>, 1 = keiner, Lulu/Soraka 5):</b> Die (ench − 1)/4 jedes anderen Verbündeten im selben Fight gehen zu 25 % gleichmäßig und zu 75 % nach Schadensanteil an die Verbündeten (Lulu auf den Carry), Sättigung bei 2. Schaden × (1 + 0.8 · Effekt), erhaltener Schaden ÷ (1 + 0.6 · Effekt). Ein Enchanter bufft sich nicht selbst.</li>
+<li><b>Burst (<code>burst</code>, 5 = Zed/Syndra, 1 = Vayne/Kog'Maw):</b> Schaden über die Runden: Runde 1 × (1 + 0.05 · (b − 3)/2), letzte Runde × (1 − …). Haltbarkeits-Exponent × (1 + 0.7 · (Team-Burst − 3)/2): Burst prallt an Tanks ab und zerlegt Squishies, Dauerschaden ignoriert Haltbarkeit eher.</li>
+<li><b>GA neutral:</b> GA kippt die Gold-Kurve um 24 000 Kampf-Gold (~Minute 18) mit Steigung 0.25: hohes GA früh schwächer, spät stärker, im Schnitt gleich stark (ganzes Team GA + 1: +0.01). Vorher war höheres GA seit dem Level-Gold immer stärker.</li>
+<li><b>Sustain (<code>sus</code>, 1 = keiner, Vladimir/Aatrox/Mundo/Warwick/Briar 5, ab anchor12):</b> außerhalb der Base +0.3 HP pro Minute × (sus − 1)/4 (max. HP 3), nur in Ticks ohne erlittenen Schaden; Poke-Schaden ÷ (1 + (sus − 1)/4), bei sus 5 also halbiert. Gemessen (Heuristik): ganzes Team sus + 2 +0.17 ± 0.10, nur Toplaner sus 5 +0.03.</li>
+<li><b>Reichweite (<code>range</code>) und Dreieck Mobilität &gt; Reichweite &gt; Stat-Check:</b> eingebaut, aber aus (<code>tri_k</code> 0), nicht kalibriert.</li>
+<li><b>Wert-Gruppen:</b> „mehr ist besser“ (tf, du, wc, eng, dis, dur, reach, poke, cc, ench, sus) über Budget/Balance; Stil-Werte (ga, burst, ap, range) neutral.</li>
+</ul>
+</div></section>
 
 <section class="band" id="v72"><div class="wrap">
 <h2>Nachträge v7.2 (18.–21.12.2026): Level-Gold, Fight-Feinschliff, Objectives, Comp</h2>

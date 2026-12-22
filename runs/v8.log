@@ -91,3 +91,17 @@ v7_anchor8      +0.19        --     -0.08     -0.00
 v7_anchor9b     +0.27     +0.08        --     -0.10
 v7_anchor10     +0.24     +0.00     +0.10        --
 Elo: v7_anchor10 1532, v7_anchor9b 1522, v7_anchor8 1508, v7_anchor7 1438
+== v7_anchor11 (240 min am Stück, init + Pool anchor10, lr 6e-5→1.5e-5, ent 0.006→0.002, Adam-Zustand wird ab jetzt gespeichert)
+runs/v7_anchor11/model.pt vs runs/v7_anchor10/model.pt: payoff +0.093 +- 0.048 | wins 201/400 | Mid-Champs erste 5 min 1.36
+runs/v7_anchor11/model.pt vs runs/v7_anchor8/model.pt: payoff +0.236 +- 0.046 | wins 223/400 | Mid-Champs erste 5 min 1.46
+runs/v7_anchor11/model.pt vs runs/v7_anchor10/model.pt (champ_rand 1): payoff -0.012 +- 0.049 | wins 186/400 | Mid-Champs erste 5 min 1.38
+runs/v7_anchor11/model.pt vs heur: payoff +0.940 +- 0.024 | wins 194/200 | Mid-Champs erste 5 min 1.67
+runs/v7_anchor11/model.pt: Top in Top-Lane erste 5 min 98%
+== Turnier nach anchor11 (200 pro Paar)
+Payoff Zeile vs Spalte (200 Spiele pro Paar, � ~0.07)
+             _anchor8  anchor9b  anchor10  anchor11
+v7_anchor8         --     -0.08     -0.00     -0.14
+v7_anchor9b     +0.08        --     -0.10     -0.13
+v7_anchor10     +0.00     +0.10        --     -0.00
+v7_anchor11     +0.14     +0.13     +0.00        --
+Elo: v7_anchor11 1526, v7_anchor10 1510, v7_anchor9b 1486, v7_anchor8 1478
