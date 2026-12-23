@@ -24,6 +24,11 @@ class TeamPolicy(nn.Module):
         self.stance = nn.Sequential(nn.Linear(unit_in + ACT_EMB, head), nn.ReLU(), nn.Linear(head, N_STANCES))
         self.value = nn.Sequential(nn.Linear(hidden, head), nn.ReLU(), nn.Linear(head, 1))
         self.register_buffer("slots", torch.eye(5))
+        # per-unit value of the solo shaping (team spirit, research rec. 3); registered last so optimizer states
+        # saved before it still line up, output layer zero so it starts neutral
+        self.uvalue = nn.Sequential(nn.Linear(unit_in, head), nn.ReLU(), nn.Linear(head, 1))
+        nn.init.zeros_(self.uvalue[2].weight)
+        nn.init.zeros_(self.uvalue[2].bias)
 
     def load_checkpoint(self, path, map_location=None) -> None:
         """Load a state dict. Input weights that are narrower than ours (observation features or the stance head's
@@ -38,6 +43,9 @@ class TeamPolicy(nn.Module):
                 sd[k] = torch.cat([w, pad], dim=1)
         if "act_emb.weight" not in sd:
             sd["act_emb.weight"] = own_sd["act_emb.weight"]
+        for k in own_sd:                   # checkpoints from before the solo value head
+            if k.startswith("uvalue.") and k not in sd:
+                sd[k] = own_sd[k]
         self.load_state_dict(sd)   # raises on any other shape change (e.g. map/vocab change): train fresh
 
     def heads(self, obs: torch.Tensor, units: torch.Tensor, mask: torch.Tensor):
@@ -46,6 +54,10 @@ class TeamPolicy(nn.Module):
         b = obs.shape[0]
         x = torch.cat([h.unsqueeze(1).expand(b, 5, h.shape[-1]), units, self.slots.expand(b, 5, 5)], dim=-1)
         return x, self.head(x).masked_fill(~mask, -1e9), self.value(h).squeeze(-1)
+
+    def unit_values(self, x: torch.Tensor) -> torch.Tensor:
+        """Per-unit input x [B, 5, X] -> solo-shaping value per unit [B, 5]."""
+        return self.uvalue(x).squeeze(-1)
 
     def stance_logits(self, x: torch.Tensor, actions: torch.Tensor) -> torch.Tensor:
         return self.stance(torch.cat([x, self.act_emb(actions)], dim=-1))
@@ -60,6 +72,7 @@ class TeamPolicy(nn.Module):
         """Draw command, then stance given the command. -> actions [B, 5], stances [B, 5], logits, stance logits,
         value."""
         x, logits, v = self.heads(obs, units, mask)
+        self.last_x = x                    # per-unit input of this call (team spirit reads the solo value off it)
         a = logits.argmax(-1) if greedy else torch.distributions.Categorical(logits=logits).sample()
         sl = self.stance_logits(x, a)
         st = sl.argmax(-1) if greedy else torch.distributions.Categorical(logits=sl).sample()

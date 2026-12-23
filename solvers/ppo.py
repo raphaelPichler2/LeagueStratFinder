@@ -85,6 +85,11 @@ def main() -> None:
     ap.add_argument("--credit-mode", default="base", choices=["inc", "base", "team", "joint"],
                     help="credit nets: inc = critic increment (biased, collapsed in v8_cr_league1), base = R - q_i "
                          "(unbiased prefix baseline), team = same GAE advantage for every unit")
+    ap.add_argument("--spirit", default=None,
+                    help="team spirit 'tau0,tau1' (research rec. 3, mlp only): unit advantage = team advantage + "
+                         "(1 - tau) * scale * solo advantage, tau linear tau0 -> tau1 over the run (off by default)")
+    ap.add_argument("--spirit-scale", type=float, default=0.75,
+                    help="weight of the solo shaping (gold/20k units) at tau = 0")
     ap.add_argument("--name", default="ppo")
     ap.add_argument("--init", default=None, help="checkpoint to start from")
     ap.add_argument("--arch", default="mlp", choices=["mlp", "entity", "entity_ar", "entity_cr"], help="fresh net (ignored with --init)")
@@ -102,14 +107,23 @@ def main() -> None:
     out = Path("runs") / args.name
     out.mkdir(parents=True, exist_ok=True)
     net = (load_policy(args.init, map_location=dev) if args.init else make_policy(args.arch)).to(dev)
+    uparams = list(net.uvalue.parameters()) if hasattr(net, "uvalue") else []
+    uids_ = {id(p_) for p_ in uparams}
     groups = (net.param_groups(args.lr, args.enc_lr_mult) if hasattr(net, "param_groups")
-              else [{"params": list(net.parameters()), "lr": args.lr, "base_lr": args.lr}])
+              else [{"params": [p_ for p_ in net.parameters() if id(p_) not in uids_], "lr": args.lr, "base_lr": args.lr}])
     opt = torch.optim.Adam(groups, lr=args.lr, eps=1e-5)
+
+    def add_uvalue_group() -> None:            # solo value head: own group, so older optimizer states still load
+        if uparams and len(opt.param_groups) == len(groups):
+            opt.add_param_group({"params": uparams, "lr": args.lr, "base_lr": args.lr})
     opt_path = Path(args.init).with_name("opt.pt") if args.init else None
     if opt_path is not None and opt_path.exists():   # carry Adam moments across runs (research rec. 2)
         try:
+            saved = torch.load(opt_path, map_location=dev)
+            if len(saved["param_groups"]) > len(opt.param_groups):
+                add_uvalue_group()
             lrs = [(g["lr"], g.get("base_lr")) for g in opt.param_groups]
-            opt.load_state_dict(torch.load(opt_path, map_location=dev))
+            opt.load_state_dict(saved)
             _fit_adam_state(opt)
             for g, (lr, blr) in zip(opt.param_groups, lrs):
                 g["lr"] = lr
@@ -118,6 +132,10 @@ def main() -> None:
             print(f"loaded optimizer state from {opt_path}")
         except (ValueError, KeyError, RuntimeError) as e:
             print(f"optimizer state not loaded ({e}), fresh Adam")
+    add_uvalue_group()
+    spirit = tuple(float(x) for x in args.spirit.split(",")) if args.spirit else None
+    if spirit is not None and not uparams:
+        raise SystemExit("--spirit needs the mlp TeamPolicy (per-unit solo value head)")
 
     mix = tuple(float(x) for x in args.mix.split(","))
     anchor = (args.anchor_ticks, frozenset(args.anchor_roles.split(","))) if args.anchor_coef > 0 else None
@@ -215,6 +233,7 @@ def main() -> None:
     games_at_eps = 0
     n, T = env.n, args.steps
     credit = getattr(net, "credit", False) and args.credit_mode != "joint"   # per-unit logp, critics q_0..q_5
+    perunit = credit or spirit is not None    # per-unit logp, advantage and PPO clip
     obs, units, mask, dec, sdec, _, _, _ = env.current()
 
     wins, rets, lens = deque(maxlen=200), deque(maxlen=200), deque(maxlen=200)
@@ -236,7 +255,9 @@ def main() -> None:
         b_act = np.zeros((T, n, 5), np.int64)
         b_sdec = np.zeros((T, n, 5), bool)
         b_st = np.zeros((T, n, 5), np.int64)
-        b_logp = np.zeros((T, n, 5) if credit else (T, n), np.float32)
+        b_logp = np.zeros((T, n, 5) if perunit else (T, n), np.float32)
+        b_uval = np.zeros((T, n, 5), np.float32)
+        b_urew = np.zeros((T, n, 5), np.float32)
         b_val = np.zeros((T, n), np.float32)
         b_q = np.zeros((T, n, 6), np.float32)
         b_rew = np.zeros((T, n), np.float32)
@@ -253,7 +274,7 @@ def main() -> None:
                 d = torch.from_numpy(dec).to(dev)
                 sd = torch.from_numpy(sdec).to(dev)
                 lp = dist.log_prob(a) * d + sdist.log_prob(st) * sd
-                if not credit:
+                if not perunit:
                     lp = lp.sum(-1)
             b_obs[t], b_units[t], b_mask[t], b_dec[t], b_sdec[t] = obs, units, mask, dec, sdec
             if anchor is not None:
@@ -266,9 +287,14 @@ def main() -> None:
                 b_val[t] = b_q[t, :, 0]
             else:
                 b_val[t] = (v[:, 0] if v.dim() == 2 else v).cpu().numpy()
+            if spirit is not None:
+                with torch.no_grad():
+                    b_uval[t] = net.unit_values(net.last_x).cpu().numpy()
             oa, ost = opponent_actions()
             obs, units, mask, dec, sdec, rew, done, infos = env.step(b_act[t], b_st[t], oa, ost)
             b_rew[t], b_done[t] = rew, done
+            if spirit is not None:
+                b_urew[t] = env.urewards()
             for info in infos:
                 if info:
                     games += 1
@@ -303,6 +329,24 @@ def main() -> None:
                 uadv = ret[..., None] - b_q[..., :5]
             else:
                 uadv = np.repeat(adv[..., None], 5, axis=-1)
+        frac_s = min(1.0, (time.time() - t0) / (args.minutes * 60))
+        tau = 0.0
+        if spirit is not None:                  # team spirit: GAE of each unit's solo shaping, mixed in by 1 - tau
+            with torch.no_grad():
+                x_, _, _ = net.heads(torch.from_numpy(obs).to(dev), torch.from_numpy(units).to(dev),
+                                     torch.from_numpy(mask).to(dev))
+                last_uv = net.unit_values(x_).cpu().numpy()
+            sadv = np.zeros((T, n, 5), np.float32)
+            sg = np.zeros((n, 5), np.float32)
+            for t in reversed(range(T)):
+                nxt = last_uv if t == T - 1 else b_uval[t + 1]
+                nonterm = (1.0 - b_done[t])[:, None]
+                delta = b_urew[t] + args.gamma * nxt * nonterm - b_uval[t]
+                sg = delta + args.gamma * args.lam * nonterm * sg
+                sadv[t] = sg
+            uret = sadv + b_uval
+            tau = spirit[0] + (spirit[1] - spirit[0]) * frac_s
+            uadv = adv[..., None] + (1.0 - tau) * args.spirit_scale * sadv
 
         N = T * n
         f = lambda x: torch.from_numpy(x.reshape((N,) + x.shape[2:])).to(dev)  # noqa: E731
@@ -312,7 +356,9 @@ def main() -> None:
         t_teach = f(b_teach) if anchor is not None else None
         anc_acc, anc_n = 0.0, 0
         kl_acc, clip_acc = 0.0, 0.0
-        if credit:
+        if spirit is not None:
+            t_uret = f(uret)
+        if perunit:
             t_adv = f(uadv)
             sel = t_dec > 0
             t_adv = (t_adv - t_adv[sel].mean()) / (t_adv[sel].std() + 1e-8)
@@ -335,16 +381,27 @@ def main() -> None:
             perm = torch.randperm(N, device=dev)
             for i in range(0, N, args.minibatch):
                 idx = perm[i:i + args.minibatch]
-                logits, slog, v = net(t_obs[idx], t_units[idx], t_mask[idx], t_act[idx], t_st[idx])
+                if spirit is not None:
+                    x_, logits, v = net.heads(t_obs[idx], t_units[idx], t_mask[idx])
+                    slog = net.stance_logits(x_, t_act[idx])
+                    uv = net.unit_values(x_)
+                else:
+                    logits, slog, v = net(t_obs[idx], t_units[idx], t_mask[idx], t_act[idx], t_st[idx])
                 dist = torch.distributions.Categorical(logits=logits)
                 sdist = torch.distributions.Categorical(logits=slog)
                 lp = dist.log_prob(t_act[idx]) * t_dec[idx] + sdist.log_prob(t_st[idx]) * t_sdec[idx]
-                if credit:                      # PPO clip per unit, averaged over deciding units
+                if perunit:                     # PPO clip per unit, averaged over deciding units
                     ratio = torch.exp(lp - t_logp[idx])
                     a_ = t_adv[idx]
                     obj = torch.min(ratio * a_, torch.clamp(ratio, 1 - args.clip, 1 + args.clip) * a_)
-                    pg = -(obj * t_dec[idx]).sum() / t_dec[idx].sum().clamp(min=1)
-                    vl = 0.5 * ((v - t_ret[idx].unsqueeze(-1)) ** 2).mean()
+                    if spirit is not None:      # sum over units, mean over samples: same scale as the team path
+                        pg = -(obj * t_dec[idx]).sum() / len(idx)
+                    else:
+                        pg = -(obj * t_dec[idx]).sum() / t_dec[idx].sum().clamp(min=1)
+                    if spirit is not None:
+                        vl = 0.5 * ((v - t_ret[idx]) ** 2).mean() + 0.5 * ((uv - t_uret[idx]) ** 2).mean()
+                    else:
+                        vl = 0.5 * ((v - t_ret[idx].unsqueeze(-1)) ** 2).mean()
                 else:
                     if v.dim() == 2:
                         v = v[:, 0]
@@ -409,6 +466,7 @@ def main() -> None:
                   f"win {wr:.2f} | ret {mr:+.2f} | ticks {ml:.0f} | ent {ent_acc / cnt:.2f} | eps {eps:.2f}"
                   + f" | kl {kl_acc / cnt:.4f} clip {clip_acc / cnt:.2f}"
                   + (f" | anchor ce {anc_acc / anc_n:.2f}" if anc_n else "")
+                  + (f" | tau {tau:.2f}" if spirit is not None else "")
                   + (" | win/ret vs " + " ".join(f"{k} {np.mean(v):.2f}/{np.mean(rets_by[k]):+.2f}"
                                                  for k, v in wins_by.items() if v)
                      if args.opponent == "league" else ""), flush=True)

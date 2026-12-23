@@ -19,7 +19,7 @@ from lolgame import Game, load_config
 from lolgame.agents import GroupHeuristicAgent, HeuristicAgent, NoisyAgent, RandomAgent
 from lolgame.engine import STANCES, FarmCmd, MoveCmd
 from lolgame.mapgraph import BASE, CAMP_OWNER, SCUTTLE_FIELDS, TOWER_FIELD, Field, Lane, Team
-from lolgame.rules import level
+from lolgame.rules import level, level_gold
 from lolgame.state import GameState, Phase
 
 N_FIELDS = len(Field)
@@ -285,6 +285,21 @@ def potential(game: Game, s: GameState, team: Team) -> float:
     return pb if team == Team.BLUE else -pb
 
 
+SOLO_GOLD_SCALE = 20000.0     # solo potential unit: gold / 20k (same scale as payoff.gold_scale)
+SOLO_DEATH_GOLD = 400.0       # a death counts as this much own gold lost (kill gold + respawn time)
+
+
+def solo_potential(game: Game, s: GameState, team: Team) -> np.ndarray:
+    """Per own unit (obs order): own economy (item gold + level gold above L1, as in Game.team_value) minus a
+    death price, in gold / 20k, as the deviation from the team mean. Sums to 0 over the team, so team-spirit
+    shaping built from it (research rec. 3) only moves credit between teammates, never the team's reward."""
+    cfg = game.cfg
+    l1 = level_gold(1, cfg)
+    phi = np.array([u.earned - u.xp_earned + level_gold(level(u.xp_earned, cfg), cfg) - l1 - SOLO_DEATH_GOLD * u.deaths
+                    for u in s.units if u.team == team], dtype=np.float32) / SOLO_GOLD_SCALE
+    return phi - phi.mean()
+
+
 # ------------------------------------------------------------------ single env (learner vs opponent)
 @dataclass
 class StepOut:
@@ -299,6 +314,7 @@ class StepOut:
     opp_id: int = -1            # league: -1 scripted opponent, 0 current net (self-play), k >= 1 snapshot k
     opp: tuple | None = None    # net opponent: (obs, units, mask, deciding, sdec) of the opponent team
     teach: np.ndarray | None = None   # anchor: [2, 5] teacher command / stance index per own unit, -1 = no label
+    ureward: np.ndarray | None = None  # [5] solo shaping per own unit (gamma*phi_i' - phi_i of solo_potential)
 
 
 LEAGUE_KINDS = ("self", "snap", "heur", "heur2")      # heur2 = GroupHeuristicAgent (groups, backports, sieges)
@@ -364,6 +380,7 @@ class MacroEnv:
         self.teacher = GroupHeuristicAgent(group_minute=99) if self.anchor else None
         self.phi = potential(self.game, self.s, self.team)
         self._advance_opponent_only()
+        self.uphi = solo_potential(self.game, self.s, self.team)
         return self._out(0.0, False, {})
 
     def _advance_opponent_only(self) -> None:
@@ -376,14 +393,15 @@ class MacroEnv:
             cmds = self.opp.act(self.game, self.s, uids, self.rng)
             self.game.apply(self.s, cmds, self.rng)
 
-    def _out(self, reward: float, done: bool, info: dict) -> StepOut:
+    def _out(self, reward: float, done: bool, info: dict, ureward: np.ndarray | None = None) -> StepOut:
         obs, units = encode(self.game, self.s, self.team, self.mem)
         mask, dec, sdec = masks(self.game, self.s, self.team)
         opp = None
         if self.opp is None:
             o_obs, o_units = encode(self.game, self.s, self.team.other, self.opp_mem)
             opp = (o_obs, o_units) + masks(self.game, self.s, self.team.other)
-        return StepOut(obs, units, mask, dec, sdec, reward, done, info, self.opp_id, opp, self._teach(dec))
+        return StepOut(obs, units, mask, dec, sdec, reward, done, info, self.opp_id, opp, self._teach(dec),
+                       np.zeros(5, np.float32) if ureward is None else ureward)
 
     def _teach(self, dec: np.ndarray) -> np.ndarray | None:
         if self.anchor is None:
@@ -427,6 +445,12 @@ class MacroEnv:
         old_phi = self.phi
         reward = self.shaping * (self.gamma * phi - old_phi)
         self.phi = phi
+        old_uphi = self.uphi
+        if not s.terminal:
+            self.uphi = solo_potential(g, s, self.team)
+            ureward = self.gamma * self.uphi - old_uphi
+        else:
+            ureward = -old_uphi                  # solo phi(terminal) = 0, like the team potential
         if s.terminal:
             ret = s.returns[self.team]
             info = {"return": ret, "win": float(s.winner == self.team), "ticks": s.tick, "nexus": s.winner is not None,
@@ -434,8 +458,8 @@ class MacroEnv:
             reward = ret - self.shaping * old_phi   # terminal: true payoff, phi(terminal) = 0
             out = self.reset()
             return StepOut(out.obs, out.units, out.mask, out.deciding, out.sdec, reward, True, info, out.opp_id, out.opp,
-                           out.teach)
-        return self._out(reward, False, {})
+                           out.teach, ureward)
+        return self._out(reward, False, {}, ureward)
 
 
 # ------------------------------------------------------------------ parallel vector env
@@ -500,6 +524,10 @@ class VecEnv:
         if self.last[0].teach is None:
             return None
         return np.stack([o.teach for o in self.last])
+
+    def urewards(self) -> np.ndarray:
+        """[n, 5] solo shaping per own unit of the last step (team spirit)."""
+        return np.stack([o.ureward for o in self.last])
 
     def step(self, actions: np.ndarray, stances: np.ndarray, opp_actions: np.ndarray | None = None,
              opp_stances: np.ndarray | None = None):
