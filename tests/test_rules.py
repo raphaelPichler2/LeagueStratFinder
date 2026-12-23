@@ -383,6 +383,8 @@ def test_regen_schedule(game, cfg):
 
 
 def test_regen_heals_outside_base(game):
+    import dataclasses
+    game.cfg = dataclasses.replace(game.cfg, comp=dataclasses.replace(game.cfg.comp, sus_regen=0.0))
     s = game.initial_state()
     rng = random.Random(0)
     u = s.units[0]
@@ -661,8 +663,9 @@ def _sus_match(cfg, sus):
 
 def test_sus_switches_off_keep_game_unchanged():
     """sus values do nothing while comp.sus_regen / comp.sus_poke are 0 (revert switch)."""
+    import dataclasses
     cfg = load_config()
-    assert cfg.comp.sus_regen == 0 and cfg.comp.sus_poke == 0
+    cfg = dataclasses.replace(cfg, comp=dataclasses.replace(cfg.comp, sus_regen=0.0, sus_poke=0.0))
     assert _sus_match(cfg, 1) == _sus_match(cfg, 5)
 
 
@@ -671,3 +674,19 @@ def test_sus_on_changes_game():
     cfg = load_config()
     cfg = dataclasses.replace(cfg, comp=dataclasses.replace(cfg.comp, sus_regen=0.075, sus_poke=1.0))
     assert _sus_match(cfg, 1) != _sus_match(cfg, 5)
+
+
+def test_sus_regen_only_after_tick_without_damage(game):
+    import dataclasses
+    from lolgame.mapgraph import Field
+    game.cfg = dataclasses.replace(game.cfg, comp=dataclasses.replace(game.cfg.comp, sus_regen=0.4))
+    s = game.initial_state()
+    u = s.units[0]
+    u.champ = dataclasses.replace(u.champ, sus=5)
+    u.field, u.hp, s.tick = Field.TOP_B1, 1.0, 200         # past the early regen window
+    u.hit_tick = 199
+    game._start_tick(s)
+    assert u.hp == pytest.approx(1.0)                      # damaged last tick: no regen
+    u.hit_tick = 150
+    game._start_tick(s)
+    assert u.hp == pytest.approx(1.4)

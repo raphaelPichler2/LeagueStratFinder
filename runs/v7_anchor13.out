@@ -1,0 +1,7 @@
+loaded optimizer state from runs\v7_anchor12\opt.pt
+league: 19 snapshots from runs/v7_anchor12
+league: snapshot 20 (pool 20)
+112 envs, device cuda
+upd    5 |   0.9 min |   143360 steps |  2595/s | games   511 | win 0.64 | ret +0.32 | ticks 129 | ent 0.53 | eps 0.00 | kl 0.0019 clip 0.02 | anchor ce 0.62 | win/ret vs self 0.47/+0.01 snap 0.52/+0.07 heur 0.89/+0.77 heur2 0.96/+0.93
+upd   10 |   1.9 min |   286720 steps |  2506/s | games  1063 | win 0.55 | ret +0.14 | ticks 127 | ent 0.56 | eps 0.00 | kl 0.0017 clip 0.02 | anchor ce 0.64 | win/ret vs self 0.52/+0.07 snap 0.48/+0.03 heur 0.85/+0.70 heur2 0.94/+0.89
+upd   15 |   2.9 min |   430080 steps |  2463/s | games  1633 | win 0.59 | ret +0.22 | ticks 126 | ent 0.55 | eps 0.00 | kl 0.0019 clip 0.02 | anchor ce 0.62 | win/ret vs self 0.43/-0.08 snap 0.45/-0.05 heur 0.88/+0.76 heur2 0.94/+0.87

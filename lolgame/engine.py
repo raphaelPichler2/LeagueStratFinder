@@ -970,6 +970,7 @@ class Game:
             back = self._objective_attack(obj.kind) / len(hitters)
             for u in hitters:
                 u.hp = max(0.1, u.hp - back)
+                u.hit_tick = s.tick  # counts as damage taken (no sustain regen this tick)
             obj.hp -= dmg[Team.BLUE] + dmg[Team.RED]
             if obj.hp <= 0:
                 # last hit: random, weighted by damage share; then an enemy Smite in the field can steal it
@@ -1423,10 +1424,10 @@ class Game:
             for u in s.units:
                 if u.alive and u.field != BASE[u.team]:
                     u.hp = min(cfg.power.max_hp, u.hp + 1.0 / every)
-        # champion self-sustain (comp.sus_regen): only in ticks without damage taken
+        # champion self-sustain (comp.sus_regen): only if the unit took no damage in the tick that just ended
         if cfg.comp.sus_regen > 0:
             for u in s.units:
-                if u.alive and u.field != BASE[u.team] and u.champ.sus > 1 and u.hit_tick != s.tick:
+                if u.alive and u.field != BASE[u.team] and u.champ.sus > 1 and u.hit_tick != s.tick - 1:
                     u.hp = min(cfg.power.max_hp, u.hp + cfg.comp.sus_regen * (u.champ.sus - 1) / 4)
         # base: buy and heal
         for u in s.units:
