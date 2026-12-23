@@ -18,9 +18,9 @@ def play(g, teams, seed):
 def team_up(team, d): return tuple(dataclasses.replace(c, sus=min(5, c.sus + d)) for c in team)
 def top5(team): return tuple(dataclasses.replace(c, sus=5 if c.role == "top" else c.sus) for c in team)
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 50
-for regen, poke in [(0.3, 1.0), (0.6, 1.0)]:
+for regen, poke in [(0.0, 0.0), (1.5, 1.0)]:
     g = Game(cfg(regen, poke))
-    for label, f in (("Team sus+2", lambda b: team_up(b, 2)), ("nur Top sus 5", top5)):
+    for label, f in (("Team sus+4 (alle 5)", lambda b: team_up(b, 4)), ("nur Top sus 5", top5)):
         res = []
         for i in range(N):
             b = g.draft_random(random.Random(2000 + i)).blue

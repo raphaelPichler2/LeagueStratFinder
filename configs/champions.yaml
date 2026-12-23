@@ -49,7 +49,7 @@ champions:
   - {name: "Darius",       roles: [top],              tf: 4, du: 5, ga: 2, wc: 3, eng: 3, dis: 1, dur: 4, reach: 2, var: 2, poke: 1, ap: 0.0, cc: 3, ccv: 4, burst: 3, range: 1, sus: 3}
   - {name: "Diana",        roles: [jungle, mid],      tf: 4, du: 3, ga: 3, wc: 4, eng: 4, dis: 2, dur: 3, reach: 4, var: 3, poke: 1, ap: 1.0, cc: 4, ccv: 3, burst: 4.5, range: 1, sus: 2}
   - {name: "Dr. Mundo",    roles: [top, jungle],      tf: 2, du: 4, ga: 4, wc: 3, eng: 2, dis: 2, dur: 5, reach: 2, var: 2, poke: 2, ap: 0.3, cc: 2, ccv: 2, burst: 1.5, range: 1.5, sus: 5}
-  - {name: "Draven",       roles: [adc],              tf: 4, du: 5, ga: 3, wc: 3, eng: 1, dis: 2, dur: 1, reach: 1, var: 5, poke: 2, ap: 0.0, cc: 2, ccv: 5, burst: 3.5, range: 3.5, sus: 2}
+  - {name: "Draven",       roles: [adc],              tf: 4, du: 5, ga: 3, wc: 3, eng: 1, dis: 2, dur: 1, reach: 1, var: 5, poke: 2, ap: 0.0, cc: 2, ccv: 5, burst: 3.5, range: 3.5, sus: 4}
   - {name: "Ekko",         roles: [jungle, mid],      tf: 3, du: 4, ga: 3, wc: 4, eng: 3, dis: 4, dur: 2, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 1, sus: 2}
   - {name: "Elise",        roles: [jungle],           tf: 3, du: 4, ga: 1, wc: 3, eng: 4, dis: 3, dur: 2, reach: 4, var: 4, poke: 2, ap: 1.0, cc: 3, ccv: 3, burst: 4, range: 3, sus: 2}
   - {name: "Evelynn",      roles: [jungle],           tf: 3, du: 4, ga: 3, wc: 3, eng: 3, dis: 4, dur: 1, reach: 5, var: 3, poke: 1, ap: 1.0, cc: 2, ccv: 4, burst: 5, range: 1}
@@ -59,7 +59,7 @@ champions:
   - {name: "Fizz",         roles: [mid],              tf: 3, du: 4, ga: 3, wc: 3, eng: 4, dis: 5, dur: 2, reach: 5, var: 4, poke: 1, ap: 1.0, cc: 2, ccv: 3, burst: 4.5, range: 1}
   - {name: "Galio",        roles: [mid, support],     tf: 2, du: 3, ga: 3, wc: 4, eng: 4, dis: 2, dur: 4, reach: 3, var: 3, poke: 2, ap: 1.0, cc: 5, ccv: 2, burst: 3, range: 2, ench: 1.5}
   - {name: "Gangplank",    roles: [top, mid],         tf: 4, du: 4, ga: 5, wc: 4, eng: 1, dis: 2, dur: 2, reach: 2, var: 5, poke: 4, ap: 0.0, cc: 2, ccv: 4, burst: 4, range: 3}
-  - {name: "Garen",        roles: [top],              tf: 3, du: 4, ga: 2, wc: 3, eng: 3, dis: 2, dur: 4, reach: 3, var: 1, poke: 1, ap: 0.0, cc: 2, ccv: 2, burst: 4, range: 1, sus: 4}
+  - {name: "Garen",        roles: [top],              tf: 3, du: 4, ga: 2, wc: 3, eng: 3, dis: 2, dur: 4, reach: 3, var: 1, poke: 1, ap: 0.0, cc: 2, ccv: 2, burst: 4, range: 1, sus: 5}
   - {name: "Gnar",         roles: [top],              tf: 3, du: 3, ga: 3, wc: 3, eng: 3, dis: 4, dur: 4, reach: 2, var: 4, poke: 4, ap: 0.0, cc: 4, ccv: 2, burst: 3, range: 3}
   - {name: "Gragas",       roles: [jungle, top, support], tf: 3, du: 3, ga: 2, wc: 4, eng: 4, dis: 3, dur: 4, reach: 3, var: 4, poke: 3, ap: 1.0, cc: 4, ccv: 2, burst: 4, range: 2.5, sus: 3}
   - {name: "Graves",       roles: [jungle],           tf: 4, du: 5, ga: 3, wc: 5, eng: 2, dis: 3, dur: 3, reach: 2, var: 3, poke: 2, ap: 0.0, cc: 1, ccv: 4, burst: 3.5, range: 2.5, sus: 2}

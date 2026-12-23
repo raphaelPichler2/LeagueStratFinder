@@ -1428,7 +1428,7 @@ class Game:
         if cfg.comp.sus_regen > 0:
             for u in s.units:
                 if u.alive and u.field != BASE[u.team] and u.champ.sus > 1 and u.hit_tick != s.tick - 1:
-                    u.hp = min(cfg.power.max_hp, u.hp + cfg.comp.sus_regen * (u.champ.sus - 1) / 4)
+                    u.hp = min(cfg.power.max_hp, u.hp + cfg.comp.sus_regen * ((u.champ.sus - 1) / 4) ** cfg.comp.sus_curve)
         # base: buy and heal
         for u in s.units:
             if u.alive and u.field == BASE[u.team]:

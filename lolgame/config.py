@@ -108,6 +108,7 @@ class CompCfg:
     shred_k: float = 0.0     # durability exponent x (1 + shred_k * (team burst-3)/2): DPS ignores durability more
     tri_k: float = 0.0       # mobility > range > stat-check > mobility: damage x (1 + tri_k * matchup score)
     sus_regen: float = 0.0   # HP per tick at sus 5 (x (sus-1)/4) outside the base, only in ticks without damage taken
+    sus_curve: float = 1.0   # regen x ((sus-1)/4) ^ this: > 1 keeps low sus negligible, only real sustain champs heal
     sus_poke: float = 0.0    # poke taken / (1 + sus_poke * (sus-1)/4): sustain heals through chip damage
 
 

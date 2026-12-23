@@ -51,7 +51,10 @@ comp:
   # Matchup triangle mobility > range > stat-check > mobility (Raphi 2026-12-21)
   tri_k: 0.0                  # PARKED
   # Self-sustain (Raphi 2026-12-22): regen outside fights (only ticks without damage) + poke damping, sus 1 = none
-  sus_regen_pm: 0.3           # sustain on (Raphi 2026-12-22)
+  # Raphi 2026-12-23: calibrated to real values, Garen passive 1.5-10.1 % max HP per 5 s (~60 %/min mid game)
+  # -> sus 5 = 1.5 HP/min (50 %/min of 3 HP), convex so sus 2-3 barely heal; nothing inside fights (that is ench)
+  sus_regen_pm: 1.5
+  sus_curve: 2.0              # sus 5: 1.5, sus 4: 0.84, sus 3: 0.38, sus 2: 0.09 HP/min
   sus_poke: 1.0               # sus 5 takes half the poke
 
 fight:
